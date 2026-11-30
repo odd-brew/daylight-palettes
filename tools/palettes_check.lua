@@ -1396,9 +1396,9 @@ local moods = {
 for i = 1, #moods do
     if not looksSource:find(moods[i], 1, true) then fail("missing preset mood: " .. moods[i]) end
 end
-local OFF_LINE = "Looks: off. Type /looks flagon, trestle, beam, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, or off."
-local BEAM_LINE = "Looks: Beam is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, or off."
-local HEARTH_LINE = "Looks: Hearthnight is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, or off."
+local OFF_LINE = "Looks: off. Type /looks flagon, trestle, beam, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hotrod, horizon, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, spitfire, outrun_grid, or off."
+local BEAM_LINE = "Looks: Beam is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hotrod, horizon, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, spitfire, outrun_grid, or off."
+local HEARTH_LINE = "Looks: Hearthnight is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hotrod, horizon, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, spitfire, outrun_grid, or off."
 local CHANGED_LINE = "Looks: Hearthnight (changed) is on. Type /looks flagon, trestle, stream, ledger, crest, slate, hearthnight, harvestide, tidemark, oldroad, vigil, snug, or off."
 
 local function piece()
@@ -1994,7 +1994,7 @@ ns.looksGuard = nil
 if type(body) == "table" and type(body.build) == "function" then
     local built, buildErr = pcall(body.build, row)
     if not built then fail("looks tab did not build: " .. tostring(buildErr)) end
-    check(type(row.lines) == "table" and #row.lines or 0, 69, "all 8 Looks categories register 69 option cards")
+    check(type(row.lines) == "table" and #row.lines or 0, 73, "all 8 Looks categories register 73 option cards")
     check(row.lines[1] and row.lines[1].id, "daylight_standard", "frame row 1 is daylight_standard")
     check(row.lines[1] and row.lines[1].kind, "frame", "frame row 1 is a frame")
     for i = 1, #FRAME_IDS do
@@ -2315,7 +2315,7 @@ local themeBody = themeGroups[1].items[1]
 if type(themeBody) == "table" and type(themeBody.build) == "function" then
     local builtTheme, themeErr = pcall(themeBody.build, themeRow)
     if not builtTheme then fail("themes tab did not build: " .. tostring(themeErr)) end
-    check(type(themeRow.lines) == "table" and #themeRow.lines or 0, 12, "twelve core theme rows")
+    check(type(themeRow.lines) == "table" and #themeRow.lines or 0, 14, "fourteen core theme rows")
     local hearth = themeRow.lines[1]
     local lastTheme = themeRow.lines[6]
     check(hearth.baseName, "Hearthnight", "theme order still starts with Hearthnight")
@@ -2837,8 +2837,8 @@ end
 
 -- Issues #34, #41-#44 regression checks
 do
-    -- #41, #34, #53 & #59: 12 core presets exact 9-layer recipes
-    check(#ns.themes, 12, "#41 twelve core presets")
+    -- #41, #34, #53, #59 & #64: 14 core presets exact 9-layer recipes
+    check(#ns.themes, 14, "#41 fourteen core presets")
     local wantRecipes = {
         hearthnight = { "ember", "beam", "compact_beam", "compact_pill", "framed", "framed", "molten", "classic", "sculpted" },
         harvestide = { "vanilla", "stream", "slim_ribbon", "compact_pill", "standard", "tiles", "silk", "classic", "standard" },
@@ -2852,6 +2852,8 @@ do
         blackrockledger = { "blackrock", "ledger", "minimal_slate", "slim_bar", "compact", "triage_cells", "matte", "borderless", "razor" },
         sunwell_prism = { "sunspire", "chevron", "twin_bevel", "mirror_wedge", "squad_ribbon", "tiles", "daybreak_prism", "shield", "split_chevron" },
         abyssal_forge = { "abyssal", "monolith", "borderless_strip", "wide_badge", "ward_stack", "triage_cells", "pixel_arc", "hex_cell", "ward_triage" },
+        spitfire = { "spitfire", "hotrod", "compact_beam", "angled_chip", "framed", "framed", "exhaust_flare", "heavy", "angled_blade" },
+        outrun_grid = { "outrun", "horizon", "watch_plate", "slim_bar", "squad_ribbon", "tiles", "laser_prism", "hex_cell", "flat" },
     }
     for i = 1, #ns.themes do
         local t = ns.themes[i]
@@ -3062,7 +3064,7 @@ do
     check(#ns.extraLooks.tot, 8, "#59 tot has 8 looks (4x2)")
     check(#ns.extraLooks.party, 6, "#53 party has 6 looks (3x2)")
     check(#ns.extraLooks.raid, 6, "#53 raid has 6 looks (3x2)")
-    check(#ns.extraLooks.castbars, 12, "#59 castbars has 12 looks (4x3)")
+    check(#ns.extraLooks.castbars, 14, "#64 castbars has 14 looks")
     check(#ns.extraLooks.actionbars, 9, "#53 actionbars has 9 looks (3x3)")
     check(#ns.extraLooks.nameplates, 8, "#59 nameplates has 8 looks (4x2)")
 
@@ -3510,6 +3512,97 @@ do
     check(palDb.palette, "outrun", "#62 /palettes outrun applies outrun")
     looksEnv.SlashCmdList.PALETTES("off")
     check(palDb.palette, "off", "#62 /palettes off restores daylight")
+end
+
+-- Issue #64: Border/Shadow Accent Showcase + Spitfire & Synthwave Presets
+do
+    seedFrames()
+
+    -- 1. Player & Target Showcase Looks: Hot-Rod Flame & Horizon Grid
+    ns.looksSlash("hotrod")
+    check(sets.UnitFrames["player.height"], 32, "#64 hotrod sets player.height = 32")
+    check(sets.UnitFrames["player.slant"], true, "#64 hotrod sets player.slant = true")
+    check(sets.UnitFrames["player.portrait"], "3d", "#64 hotrod sets player.portrait = 3d")
+    check(sets.UnitFrames["player.portraitShape"], "angled", "#64 hotrod sets player.portraitShape = angled")
+    check(sets.UnitFrames["player.shell.borderPx"], 3, "#64 hotrod sets player.shell.borderPx = 3")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#64 hotrod sets player.shell.borderColor = accent")
+    check(sets.UnitFrames["player.shell.shadowPx"], 5, "#64 hotrod sets player.shell.shadowPx = 5")
+    check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#64 hotrod sets player.shell.shadowColor = accent")
+    check(sets.UnitFrames["player.barFx.health.style"], "flow", "#64 hotrod sets player.barFx.health.style = flow")
+
+    ns.looksSlash("horizon")
+    check(sets.UnitFrames["player.style"], "ribbon", "#64 horizon sets player.style = ribbon")
+    check(sets.UnitFrames["player.height"], 28, "#64 horizon sets player.height = 28")
+    check(sets.UnitFrames["player.portraitRingWidth"], "hairline", "#64 horizon sets player.portraitRingWidth = hairline")
+    check(sets.UnitFrames["player.shell.borderPx"], 1, "#64 horizon sets player.shell.borderPx = 1")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#64 horizon sets player.shell.borderColor = accent")
+    check(sets.UnitFrames["player.shell.shadowPx"], 4, "#64 horizon sets player.shell.shadowPx = 4")
+    check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#64 horizon sets player.shell.shadowColor = accent")
+
+    -- Switching back to beam resets shell borderColor/shadowColor cleanly (no leak)
+    ns.looksSlash("beam")
+    check(sets.UnitFrames["player.shell.borderColor"], "shell", "#64 switching to beam resets shell.borderColor = shell")
+    check(sets.UnitFrames["player.shell.shadowColor"], "black", "#64 switching to beam resets shell.shadowColor = black")
+
+    -- 2. Cast Bars Showcase Looks: Exhaust Flare & Laser Prism (partyCastbar <= 14)
+    ns.looksSlash("exhaust_flare")
+    check(sets.UnitFrames["playerCastbar.height"], 24, "#64 exhaust_flare sets playerCastbar.height = 24")
+    check(sets.UnitFrames["playerCastbar.slant"], true, "#64 exhaust_flare sets playerCastbar.slant = true")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelsparks", "#64 exhaust_flare sets pixelsparks FX")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#64 exhaust_flare sets accent border")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#64 exhaust_flare sets accent shadow")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#64 exhaust_flare clamps partyCastbar height <= 14")
+
+    ns.looksSlash("laser_prism")
+    check(sets.UnitFrames["playerCastbar.height"], 20, "#64 laser_prism sets playerCastbar.height = 20")
+    check(sets.UnitFrames["playerCastbar.slant"], true, "#64 laser_prism sets slant = true")
+    check(sets.UnitFrames["playerCastbar.slantLeft"], true, "#64 laser_prism sets slantLeft = true")
+    check(sets.UnitFrames["playerCastbar.slantUnder"], true, "#64 laser_prism sets slantUnder = true")
+    check(sets.UnitFrames["playerCastbar.slantUnderLeft"], true, "#64 laser_prism sets slantUnderLeft = true")
+    check(sets.UnitFrames["playerCastbar.lean"], 0.8, "#64 laser_prism sets lean = 0.8")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "comet", "#64 laser_prism sets comet FX")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#64 laser_prism sets accent border")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#64 laser_prism sets accent shadow")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#64 laser_prism clamps partyCastbar height <= 14")
+
+    -- 3. Showcase Core Presets: Spitfire & Synthwave (with accentBorders & tintedShadows)
+    ns.looksSlash("spitfire")
+    check(palDb.palette, "spitfire", "#64 spitfire preset sets spitfire palette")
+    check(palDb.accentBorders, true, "#64 spitfire preset enables accentBorders")
+    check(palDb.tintedShadows, true, "#64 spitfire preset enables tintedShadows")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#64 spitfire preset applies hotrod accent border")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelsparks", "#64 spitfire preset applies exhaust_flare castbar")
+    check(sets.Nameplates["slant"], true, "#64 spitfire preset applies angled_blade nameplates")
+
+    ns.looksSlash("synthwave")
+    check(palDb.palette, "outrun", "#64 /looks synthwave resolves outrun_grid preset and sets outrun palette")
+    check(palDb.accentBorders, true, "#64 synthwave preset enables accentBorders")
+    check(palDb.tintedShadows, true, "#64 synthwave preset enables tintedShadows")
+    check(sets.UnitFrames["player.style"], "ribbon", "#64 synthwave preset applies horizon frame")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "comet", "#64 synthwave preset applies laser_prism castbar")
+    check(sets.ActionBars["look.shape"], "hexagon", "#64 synthwave preset applies hex_cell actionbars")
+
+    -- Switching to a non-showcase preset resets accentBorders & tintedShadows cleanly
+    ns.looksSlash("hearthnight")
+    check(palDb.palette, "ember", "#64 hearthnight sets ember palette")
+    check(palDb.accentBorders, false, "#64 hearthnight resets accentBorders to false")
+    check(palDb.tintedShadows, false, "#64 hearthnight resets tintedShadows to false")
+
+    -- 4. Live Preview Deck parity when staging a showcase Core Preset
+    ns.stagePick("theme", "spitfire", function() end, false, "Spitfire")
+    local stAb, stTs = ns.activeChromeToggles()
+    check(stAb, true, "#64 staging spitfire enables accentBorders in activeChromeToggles")
+    check(stTs, true, "#64 staging spitfire enables tintedShadows in activeChromeToggles")
+    ns.cancelStaged()
+    local revAb, revTs = ns.activeChromeToggles()
+    check(revAb, false, "#64 cancelStaged reverts accentBorders in activeChromeToggles")
+    check(revTs, false, "#64 cancelStaged reverts tintedShadows in activeChromeToggles")
+
+    -- 5. Clean restore
+    ns.looksSlash("off")
+    looksEnv.SlashCmdList.PALETTES("off")
+    check(userRestored(), true, "#64 off restores original frame snapshot cleanly")
+    check(palDb.palette, "off", "#64 /palettes off restores daylight cleanly")
 end
 
 if failures > 0 then

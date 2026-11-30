@@ -129,6 +129,30 @@ local LOOK_SPECS = {
         showPowerText = false, powerFormat = "value", targetLevel = "foot",
         percent = 11, big = 18, barFxStyle = "molten", playerBarFxFlip = false, targetBarFxFlip = true,
     },
+    hotrod = {
+        style = "daylight", width = 187, height = 32, powerHeight = 11, ribbonGap = 2, tabHeight = 16,
+        slant = true, slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+        border = 3, corner = 6, shadow = 5, shellBorderColor = "accent", shellShadowColor = "accent",
+        portrait = "3d", portraitLook = "socket", portraitShape = "angled", portraitBox = "square",
+        ring = "class", ringWidth = "thin", scale = 0.90,
+        dragon = false, nameOnBar = true, namePos = "bar",
+        tabWidth = "fit", tabSlant = "frame", tabCorner = 6, tabShadow = 2,
+        bigNumber = false, playerHealth = "both", targetHealth = "percentboth",
+        showPowerText = false, powerFormat = "value", targetLevel = "foot",
+        percent = 11, big = 18, barFxStyle = "flow",
+    },
+    horizon = {
+        style = "ribbon", width = 210, height = 28, powerHeight = 5, ribbonGap = 3, tabHeight = 16,
+        slant = true, slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+        border = 1, corner = 2, shadow = 4, shellBorderColor = "accent", shellShadowColor = "accent",
+        portrait = "class", portraitLook = "socket", portraitShape = "round", portraitBox = "square",
+        ring = "class", ringWidth = "hairline", scale = 0.80,
+        dragon = false, nameOnBar = false, namePos = "bar",
+        tabWidth = "fit", tabSlant = "frame", tabCorner = 2, tabShadow = 2,
+        bigNumber = false, playerHealth = "value", targetHealth = "percent",
+        showPowerText = false, powerFormat = "value", targetLevel = "foot",
+        percent = 12, big = 18,
+    },
     daylight_standard = {
         style = "daylight", width = 187, height = 43, powerHeight = 11, ribbonGap = 4, tabHeight = 16,
         slant = true, slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
@@ -155,6 +179,8 @@ local FRAMES = {
     { id = "channel", name = "Channel", desc = "Rounded 28px ribbon with separated power rail, power numbers, and gentle tide fill FX.", bestFor = "Casters, Healing, All-Rounder" },
     { id = "chevron", name = "Chevron Blade", desc = "Opposing dual-slanted 30px bar with steep lean, tall 3D portrait, and hairline ring.", bestFor = "Melee DPS, Dungeons, PvP" },
     { id = "monolith", name = "Monolith", desc = "Wide 34px ringless-portrait frame with panoramic class card, accent rim, and mirrored molten fill FX.", bestFor = "Tanking, Solo Questing, High-Contrast Setups" },
+    { id = "hotrod", name = "Hot-Rod Flame", desc = "Slanted 32px charcoal bar with 3px accent-rimmed border, tinted shadow, angled 3D portrait, and animated flow fill.", bestFor = "Melee DPS, Dungeons, PvP" },
+    { id = "horizon", name = "Horizon Grid", desc = "Separated 28px neon-trimmed ribbons with 1px accent borders, accent shadow glow, and hairline class ring.", bestFor = "Ranged DPS, PvP, Raiding" },
 }
 
 -- Only these two frames are ever written. Everything else DaylightUI keeps is the player's.
@@ -408,6 +434,28 @@ local THEMES = {
         bestFor = "Tanking, Raiding, High-Contrast Triage",
         mood = "Wide ringless monolith bars, molten fills, and pixel-arc casts.",
         rationale = "Pairs Abyssal's deep trench tones with Monolith's panoramic ringless portraits and mirrored molten FX, Rimless Focus, Wide Crest ToT, Pixel Arc casts, and Ward Triage nameplates for clear raid awareness.",
+    },
+    {
+        id = "spitfire", name = "Spitfire",
+        palette = "spitfire", borderColor = "accent", shadowColor = "accent",
+        frame = "hotrod", focus = "compact_beam", tot = "angled_chip",
+        party = "framed", raid = "framed", castbars = "exhaust_flare", actionbars = "heavy",
+        nameplates = "angled_blade",
+        tags = { "Hot-Rod Flame", "Accent Rim" },
+        bestFor = "Melee DPS, Dungeons, PvP",
+        mood = "90s hot-rod flames, orange-rimmed frames, and spark-tipped casts.",
+        rationale = "Showcases Spitfire's crimson-to-yellow flame palette with hot-orange accent borders, tinted shadows, Hot-Rod Flame flow bars, Exhaust Flare casts, and slanted Angled Blade nameplates.",
+    },
+    {
+        id = "outrun_grid", name = "Synthwave",
+        palette = "outrun", borderColor = "accent", shadowColor = "accent",
+        frame = "horizon", focus = "watch_plate", tot = "slim_bar",
+        party = "squad_ribbon", raid = "tiles", castbars = "laser_prism", actionbars = "hex_cell",
+        nameplates = "flat",
+        tags = { "Horizon Grid", "Neon Rim" },
+        bestFor = "Ranged DPS, PvP, Raiding",
+        mood = "Midnight violet grid, electric cyan borders, and laser-prism casts.",
+        rationale = "Showcases Outrun's laser-pink and cyan palette with electric-cyan accent borders, tinted shadows, Horizon Grid ribbons, Laser Prism glass casts, Hex Cell buttons, and Crisp Flat plates.",
     },
 }
 ns.themes = THEMES
@@ -888,6 +936,26 @@ local EXTRA_LOOKS = {
               ["barFx.style"] = "slosh", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.85, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 8, ["shell.shadowPx"] = 3,
               ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+          } },
+        { id = "exhaust_flare", name = "Exhaust Flare",
+          desc = "Slanted 24px bar with accent border, tinted shadow, and pixel-spark exhaust trail.",
+          bestFor = "Melee DPS, Tanks, PvP Interrupts",
+          settings = {
+              height = 24, slant = true, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "matte",
+              ["barFx.style"] = "pixelsparks", ["barFx.speed"] = 1.3, ["barFx.strength"] = 1.0, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
+              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 4,
+              ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "accent",
+          } },
+        { id = "laser_prism", name = "Laser Prism",
+          desc = "Dual-slanted 20px glass bar with electric accent rim, tinted drop shadow, and comet sweep.",
+          bestFor = "Casters, Ranged DPS, Retro Themes",
+          settings = {
+              height = 20, slant = true, slantLeft = true, slantUnder = true, slantUnderLeft = true,
+              ownAngle = true, lean = 0.8, showIcon = true, ["media.bar"] = "glass",
+              ["barFx.style"] = "comet", ["barFx.speed"] = 1.1, ["barFx.strength"] = 0.9, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
+              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 4, ["shell.shadowPx"] = 4,
+              ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "accent",
           } },
     },
     actionbars = {
@@ -3243,6 +3311,8 @@ local function applyTheme(theme)
     local d = DaylightUI
     if type(d) == "table" and type(d.Set) == "function" then
         d:Set("Palettes", "palette", theme.palette)
+        d:Set("Palettes", "accentBorders", theme.borderColor == "accent")
+        d:Set("Palettes", "tintedShadows", theme.shadowColor == "accent")
     end
     local frameOk = true
     batch(function()
@@ -5036,7 +5106,8 @@ function ns.themesPage()
                             if type(row.UpdateLooks) == "function" then row.UpdateLooks() end
                         end,
                         height = function()
-                            return 4 + 2 * (PRESET_GRID_CARD_H + CARD_GAP_Y) + 8 + PRESET_FOOTER_H + 16
+                            local rows = math.max(2, math.ceil(#THEMES / 6))
+                            return 4 + rows * (PRESET_GRID_CARD_H + CARD_GAP_Y) + 8 + PRESET_FOOTER_H + 16
                         end,
                     },
                 },

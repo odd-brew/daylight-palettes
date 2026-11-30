@@ -519,6 +519,13 @@ end
 function ns.activeChromeToggles()
     local ab, ts = savedChromeToggles()
     if type(ns.staged) == "table" then
+        if ns.staged.baseKind == "theme" and type(ns.themeById) == "function" then
+            local baseTheme = ns.themeById(ns.staged.baseId)
+            if type(baseTheme) == "table" then
+                ab = baseTheme.borderColor == "accent"
+                ts = baseTheme.shadowColor == "accent"
+            end
+        end
         if type(ns.staged.accentBorders) == "boolean" then ab = ns.staged.accentBorders end
         if type(ns.staged.tintedShadows) == "boolean" then ts = ns.staged.tintedShadows end
     end
@@ -3928,12 +3935,21 @@ function ns.stagePick(kind, id, commit, live, label, recipe, catKey, overrides)
     if kind == "theme" or kind == "mypreset" or kind == "reset" then
         if live or (draft and draft.baseKind == kind and draft.baseId == id and draft.count == 1) then
             ns.staged = nil
+            ns.revertChromeToggles()
         else
             ns.staged = rebuildStagedSummary({
                 baseKind = kind, baseId = id, baseLabel = label or id,
                 baseCommit = commit, recipe = recipe, overrides = overrides,
                 looks = {}, lookLabels = {}, lookCommits = {},
             })
+            if kind == "theme" and type(ns.themeById) == "function" then
+                local th = ns.themeById(id)
+                if type(th) == "table" then
+                    ns.previewChromeToggles(th.borderColor == "accent", th.shadowColor == "accent")
+                end
+            elseif kind == "reset" then
+                ns.previewChromeToggles(false, false)
+            end
         end
         if type(ns.notePreview) == "function" then ns.notePreview() end
         return
@@ -3969,8 +3985,10 @@ function ns.stagePick(kind, id, commit, live, label, recipe, catKey, overrides)
     elseif kind == "chrome" and (id == "accentBorders" or id == "tintedShadows") then
         local want = (catKey == true)
         local curAb, curTs = savedChromeToggles()
-        local savedVal = (id == "accentBorders") and curAb or curTs
-        if want == savedVal then
+        local baseAb = baseTheme and (baseTheme.borderColor == "accent") or curAb
+        local baseTs = baseTheme and (baseTheme.shadowColor == "accent") or curTs
+        local baseVal = (id == "accentBorders") and baseAb or baseTs
+        if want == baseVal then
             if id == "accentBorders" then
                 draft.accentBorders = nil
                 draft.accentBordersCommit = nil
@@ -3987,7 +4005,9 @@ function ns.stagePick(kind, id, commit, live, label, recipe, catKey, overrides)
                 draft.tintedShadowsCommit = commit
             end
         end
-        ns.previewChromeToggles(draft.accentBorders, draft.tintedShadows)
+        local effAb = type(draft.accentBorders) == "boolean" and draft.accentBorders or (baseTheme and (baseTheme.borderColor == "accent") or nil)
+        local effTs = type(draft.tintedShadows) == "boolean" and draft.tintedShadows or (baseTheme and (baseTheme.shadowColor == "accent") or nil)
+        ns.previewChromeToggles(effAb, effTs)
     elseif kind == "frame" then
         local baseVal = (baseTheme and baseTheme.frame) or (baseRec and baseRec.frame)
         local isNoOp = hasBasePreset and (baseVal == id) or (not hasBasePreset and live)
