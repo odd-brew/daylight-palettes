@@ -1,26 +1,28 @@
-## Palettes v0.9.5
+## Palettes v0.10.0
 
-A UX polish release adding **inline-named My Presets**, full **Recipe pane sync**, **`(customized)` external DaylightUI edit detection**, and **custom override capture** inside `+ Save Current`.
+A visual and geometry upgrade adopting **DaylightUI v2.4.0–v2.5.2** features: global **Accent borders** and **Tinted shadows** toggles, **11 new Looks** showcasing dual-angled bars, wide/tall portraits, hairline/ringless portraits, and new bar animations, **2 showcase Core Presets**, and **`Style.RestColorsOf`** compatibility.
 
 ### Added
-- **Named My Presets (Inline Save & Rename):**
-  - Clicking `+ Save Current` on an empty **My Presets** slot opens a compact inline input box pre-filled with a smart default name (e.g., `Hearthnight 1`, `Snug 1`, or `Custom 1`) where `Enter` saves and `Esc` cancels.
-  - Existing **My Presets** slots can be renamed anytime via double-click or the subtle `Aa` rename button next to `×`.
-- **Recipe Pane Sync for My Presets:**
-  - Selecting or applying a **My Presets** slot updates the Recipe pane header to `[Slot Name] Recipe`, shows a concise auto-generated summary of its layers, and populates all 9 cells in the 3×3 Recipe grid (Colour + 8 Looks layers).
-- **Detect & Label `(customized)` External DaylightUI Edits:**
-  - Applying a Preset, My Preset, or Look records an applied fingerprint of the exact values written for Palettes-owned keys across all 8 Looks layers (strictly excluding frame anchors/positions, class/combat/reaction colors, `textOutline`, and `textShadow`).
-  - When the Palettes panel opens or DaylightUI settings change externally, modified layers are detected automatically—appending `(customized)` to the active Preset/Recipe header, noting which layers were modified in DaylightUI, labeling diverged base looks as `[Look Name] (customized)` on the **Looks** sub-tabs, and offering a compact `Re-apply [Preset]` link to reset back to clean values.
-- **Capture Custom DaylightUI Edits in `+ Save Current`:**
-  - Saving a **My Presets** slot captures both the 9 base layer IDs and any live overrides on Palettes-owned keys (never capturing frame positions/anchors or combat/class colors).
-  - Overridden layers are labeled `[Look Name] (customized)` in that saved preset's 3×3 Recipe grid, and previewing or applying the slot restores both base layers and saved overrides through the standard snapshot and combat-lockdown queue pipeline.
+- **Global Border & Shadow Toggles (`Colours` Tab):**
+  - **Accent borders** (`general.borderColor = "accent"`) and **Tinted shadows** (`general.shadowColor = "accent"`) sit right next to **Accent follows class**, managed via `DaylightUI.API` overrides with live Preview Deck updates and clean revert on **Cancel Preview**, **Reset Colours**, and **Restore Daylight**.
+- **11 New Looks Across 5 Categories (58 → 69 Total):**
+  - **Player/Target (10 → 12, 6×2):** **Chevron Blade** (opposing dual-slanted 30px bar, steep `0.85` lean, tall 3D portrait, `hairline` ring) and **Monolith** (wide ringless class portrait, accent rim, `molten` fill FX with mirrored target fill).
+  - **Focus (6 → 8, 4×2):** **Twin Bevel** (double-slanted 22px bar, tall hairline portrait, accent rim) and **Rimless Focus** (portrait-free 20px flat bar, 1px accent rim, `cinders` pulse FX).
+  - **ToT (6 → 8, 4×2):** **Mirror Wedge** (opposing-slant 18px wedge, inward-flipped fill, hairline accent rim) and **Wide Crest** (compact 22px capsule with wide ringless class card and `% HP`).
+  - **Cast Bars (9 → 12, 4×3):** **Daybreak Prism** (opposing-slant 22px glass bar, `daybreak` FX, accent rim), **Pixel Arc** (sharp 20px squared tube bar, `pixelarc` FX, accent-tinted shadow), and **Liquid Slosh** (rounded 18px glass bar, `slosh` FX, inward-flipped enemy/focus casts, `partyCastbar` height clamped `<= 14px`).
+  - **Nameplates (6 → 8, 4×2):** **Split Chevron** (dual-angled 164×14 plate, `slantAngle = 0.85`, `pixelblaze` cast bar FX) and **Ward Triage** (rounded 172×18 silk plate, debuff cooldown swipe, class-colored friendly levels).
+- **2 Showcase Core Presets (10 → 12, 6×2 Grid):**
+  - **Sunwell Prism** (*Silvermoon* + *Chevron Blade* + *Twin Bevel* + *Mirror Wedge* + *Daybreak Prism* + *Split Chevron*)
+  - **Abyssal Forge** (*Abyssal* + *Monolith* + *Rimless Focus* + *Wide Crest* + *Pixel Arc* + *Ward Triage*)
+- **Preview Deck Parity:** Live preview rendering for dual slants, flipped ends, `slantAngle`, **Accent borders**, and **Tinted shadows**.
 
 ### Fixed
-- **Seamless upgrade for existing profiles:** Installing v0.9.5 never modifies existing DaylightUI settings when no fingerprint is stored yet, and pre-v0.9.5 customized Player/Target looks (such as **Flagon**) resolve accurately as `[Look] (customized)` instead of falling back to **Beam**.
+- **`Style.RestColorsOf` Compatibility:** Snapshots `general.borderColor`, `general.borderCustom`, `general.shadowColor`, and `general.shadowCustom`, and detects external DaylightUI edits to global border/shadow colors—surfacing `(customized)` instead of silently letting DaylightUI bypass Palettes' border palette.
+- **Zero-Leak Look Switching:** Expanded all `player_target` looks and every category's **Daylight Standard** look with all new geometry, portrait box, border/shadow color, and flip keys so switching looks always resets cleanly.
 
 ### Install or update
-1. You need DaylightUI installed first.
-2. Download **Palettes-v0.9.5.zip** below.
+1. You need DaylightUI installed first (v2.4.5+ recommended for all new features).
+2. Download **Palettes-v0.10.0.zip** below.
 3. Unzip it into `Interface/AddOns`, replacing your old `Palettes` folder.
 4. In game, type `/reload`.
 
