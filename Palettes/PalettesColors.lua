@@ -314,6 +314,23 @@ sheet({
     c1 = C("#6468B8"), c2 = C("#8A8EE0"), c3 = C("#C8CAFA"),
     title = C("#F4F4FC"), text = C("#E4E4F2"), label = C("#A8A8CC"), off = C("#7C7CA0"),
 })
+-- Issue #62: Retro dark palettes (+2 -> 22 total).
+sheet({
+    id = "spitfire", name = "Spitfire", group = "dark",
+    mood = "Volcanic charcoal layered with 90s hot-rod crimson, orange, and yellow flame.",
+    window = C("#0B0B0D"), background = C("#111113"), border = C("#040405"),
+    band = C("#2B1212"), bandLit = C("#471C18"),
+    c1 = C("#D92626"), c2 = C("#FF7A1A"), c3 = C("#FFE033"),
+    title = C("#FFF7EB"), text = C("#F2E6D8"), label = C("#D4B29C"), off = C("#9E8272"),
+})
+sheet({
+    id = "outrun", name = "Outrun", group = "dark",
+    mood = "Midnight violet grid struck with electric cyan and laser-pink sunset.",
+    window = C("#0B0714"), background = C("#110B1E"), border = C("#040208"),
+    band = C("#231540"), bandLit = C("#372163"),
+    c1 = C("#FF2A85"), c2 = C("#38E8FF"), c3 = C("#FF9E2C"),
+    title = C("#F7F2FF"), text = C("#E8DFF7"), label = C("#B8A6D9"), off = C("#8A78AD"),
+})
 
 -- v3. Same dark path. Two accent gradients are nudged so near pairs stay apart.
 -- Priest's stops are bluer than the sheet, so the silver is not Nightglass or Ash.
@@ -529,6 +546,7 @@ ns.groups = {
         "forgeglow", "nightglass", "vesper", "carmine-night", "gilded", "phosphor", "ink", "sightline",
         "vanilla", "forever",
         "verdigris", "abyssal", "cinderclay", "lichen", "twilight",
+        "spitfire", "outrun",
     } },
     { key = "_class", label = "Class themes", ids = {
         "warrior", "mage", "paladin", "priest",
@@ -786,6 +804,8 @@ ns.shadeOf = {
         ["blackrock"] = "#C69B6D",
         ["stranglethorn"] = "#C69B6D",
         ["winterspring"] = "#C69B6D",
+        ["spitfire"] = "#C69B6D",
+        ["outrun"] = "#C69B6D",
     },
     PALADIN = {
         ["ember"] = "#F58CBA",
@@ -833,6 +853,8 @@ ns.shadeOf = {
         ["blackrock"] = "#F58CBA",
         ["stranglethorn"] = "#F58CBA",
         ["winterspring"] = "#F58CBA",
+        ["spitfire"] = "#F58CBA",
+        ["outrun"] = "#F58CBA",
     },
     HUNTER = {
         ["ember"] = "#ABD473",
@@ -880,6 +902,8 @@ ns.shadeOf = {
         ["blackrock"] = "#ABD473",
         ["stranglethorn"] = "#ABD473",
         ["winterspring"] = "#ABD473",
+        ["spitfire"] = "#ABD473",
+        ["outrun"] = "#ABD473",
     },
     ROGUE = {
         ["ember"] = "#FFF468",
@@ -927,6 +951,8 @@ ns.shadeOf = {
         ["blackrock"] = "#FFF468",
         ["stranglethorn"] = "#FFF468",
         ["winterspring"] = "#FFF468",
+        ["spitfire"] = "#FFF468",
+        ["outrun"] = "#FFF468",
     },
     PRIEST = {
         ["ember"] = "#FFFFFF",
@@ -974,6 +1000,8 @@ ns.shadeOf = {
         ["blackrock"] = "#FFFFFF",
         ["stranglethorn"] = "#FFFFFF",
         ["winterspring"] = "#FFFFFF",
+        ["spitfire"] = "#FFFFFF",
+        ["outrun"] = "#FFFFFF",
     },
     DEATHKNIGHT = {
         ["ember"] = "#CD2A41",
@@ -1021,6 +1049,8 @@ ns.shadeOf = {
         ["blackrock"] = "#C9253E",
         ["stranglethorn"] = "#D63448",
         ["winterspring"] = "#D23045",
+        ["spitfire"] = "#C41E3A",
+        ["outrun"] = "#C8233D",
     },
     SHAMAN = {
         ["ember"] = "#0070DD",
@@ -1068,6 +1098,8 @@ ns.shadeOf = {
         ["blackrock"] = "#0070DD",
         ["stranglethorn"] = "#0472DF",
         ["winterspring"] = "#0070DD",
+        ["spitfire"] = "#0070DD",
+        ["outrun"] = "#0070DD",
     },
     MAGE = {
         ["ember"] = "#3FC7EB",
@@ -1115,6 +1147,8 @@ ns.shadeOf = {
         ["blackrock"] = "#3FC7EB",
         ["stranglethorn"] = "#3FC7EB",
         ["winterspring"] = "#3FC7EB",
+        ["spitfire"] = "#3FC7EB",
+        ["outrun"] = "#3FC7EB",
     },
     WARLOCK = {
         ["ember"] = "#8788EE",
@@ -1162,6 +1196,8 @@ ns.shadeOf = {
         ["blackrock"] = "#8788EE",
         ["stranglethorn"] = "#8788EE",
         ["winterspring"] = "#8788EE",
+        ["spitfire"] = "#8788EE",
+        ["outrun"] = "#8788EE",
     },
     MONK = {
         ["ember"] = "#00FF96",
@@ -1209,6 +1245,8 @@ ns.shadeOf = {
         ["blackrock"] = "#00FF96",
         ["stranglethorn"] = "#00FF96",
         ["winterspring"] = "#00FF96",
+        ["spitfire"] = "#00FF96",
+        ["outrun"] = "#00FF96",
     },
     DRUID = {
         ["ember"] = "#FF7C0A",
@@ -1256,6 +1294,8 @@ ns.shadeOf = {
         ["blackrock"] = "#FF7C0A",
         ["stranglethorn"] = "#FF7C0A",
         ["winterspring"] = "#FF7C0A",
+        ["spitfire"] = "#FF7C0A",
+        ["outrun"] = "#FF7C0A",
     },
     DEMONHUNTER = {
         ["ember"] = "#A532CB",
@@ -1303,6 +1343,8 @@ ns.shadeOf = {
         ["blackrock"] = "#A330C9",
         ["stranglethorn"] = "#AE3DD5",
         ["winterspring"] = "#AB3AD1",
+        ["spitfire"] = "#A330C9",
+        ["outrun"] = "#A330C9",
     },
     EVOKER = {
         ["ember"] = "#33937F",
@@ -1350,6 +1392,8 @@ ns.shadeOf = {
         ["blackrock"] = "#33937F",
         ["stranglethorn"] = "#33937F",
         ["winterspring"] = "#33937F",
+        ["spitfire"] = "#33937F",
+        ["outrun"] = "#33937F",
     },
 }
 

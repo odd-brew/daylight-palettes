@@ -55,13 +55,14 @@ local function hex(id, key)
 end
 
 check(type(ns.byId), "table", "byId")
-check(ns.order and #ns.order or 0, 45, "palette count")
+check(ns.order and #ns.order or 0, 47, "palette count")
 
 local ids = {
     "ember", "tide", "dusk", "ash", "pine",
     "forgeglow", "nightglass", "vesper", "carmine-night", "gilded", "phosphor", "ink", "sightline",
     "vanilla", "forever",
     "verdigris", "abyssal", "cinderclay", "lichen", "twilight",
+    "spitfire", "outrun",
     "warrior", "mage", "paladin", "priest",
     "hunter", "rogue", "shaman", "warlock", "druid",
     "keepstone", "ironbanner", "sapphire-crown", "crownwall", "deepforge",
@@ -138,7 +139,7 @@ for id, want in pairs(v2) do
     end
 end
 
-for i = 1, 20 do
+for i = 1, 22 do
     local p = ns.byId[ids[i]]
     if p.group ~= "dark" then fail(ids[i] .. " should be a dark palette") end
     if p.windowAlpha ~= nil then fail(ids[i] .. " should not force window opacity") end
@@ -159,7 +160,7 @@ end
 
 check(ns.groups and #ns.groups, 3, "palette groups")
 check(ns.groups and ns.groups[1].label, "Dark", "dark group")
-check(ns.groups and #ns.groups[1].ids, 20, "dark count")
+check(ns.groups and #ns.groups[1].ids, 22, "dark count")
 check(ns.groups and ns.groups[2].label, "Class themes", "class group")
 check(ns.groups and #ns.groups[2].ids, 9, "class theme count")
 check(ns.groups and ns.groups[3].label, "Realm themes", "realm group")
@@ -527,7 +528,7 @@ else
         fail("PalettesCustom.lua failed: " .. tostring(customRunErr))
     end
 end
-check(ns.order and #ns.order or 0, 45, "custom does not add a forty-sixth palette")
+check(ns.order and #ns.order or 0, 47, "custom does not add a forty-eighth palette")
 check(ns.byId.custom and ns.byId.custom.name, "Custom", "custom palette name")
 check(ns.byId.custom and ns.byId.custom.mood, "Your own background, band and accent, saved at this character.", "custom palette description")
 
@@ -3436,6 +3437,79 @@ do
     -- 9. Clean up
     ns.looksSlash("off")
     check(userRestored(), true, "#59 off restores original frame snapshot cleanly")
+end
+
+-- Issue #62: Spitfire (90s Flame) & Outrun (Synthwave) dark palettes
+do
+    local retroSpecs = {
+        spitfire = {
+            name = "Spitfire",
+            group = "dark",
+            mood = "Volcanic charcoal layered with 90s hot-rod crimson, orange, and yellow flame.",
+            window = "#0B0B0D", background = "#111113", border = "#040405",
+            band = "#2B1212", bandLit = "#471C18",
+            c1 = "#D92626", c2 = "#FF7A1A", c3 = "#FFE033",
+            title = "#FFF7EB", text = "#F2E6D8", label = "#D4B29C", off = "#9E8272",
+        },
+        outrun = {
+            name = "Outrun",
+            group = "dark",
+            mood = "Midnight violet grid struck with electric cyan and laser-pink sunset.",
+            window = "#0B0714", background = "#110B1E", border = "#040208",
+            band = "#231540", bandLit = "#372163",
+            c1 = "#FF2A85", c2 = "#38E8FF", c3 = "#FF9E2C",
+            title = "#F7F2FF", text = "#E8DFF7", label = "#B8A6D9", off = "#8A78AD",
+        },
+    }
+    local function lin(c) return c <= 0.04045 and c / 12.92 or ((c + 0.055) / 1.055) ^ 2.4 end
+    local function lstar(col)
+        local Y = 0.2126 * lin(col[1]) + 0.7152 * lin(col[2]) + 0.0722 * lin(col[3])
+        return Y > 0.008856 and (116 * (Y ^ (1 / 3)) - 16) or (903.3 * Y)
+    end
+    for id, want in pairs(retroSpecs) do
+        local p = ns.byId[id]
+        check(type(p), "table", "#62 palette exists: " .. id)
+        if p then
+            check(p.name, want.name, "#62 " .. id .. " name")
+            check(p.group, want.group, "#62 " .. id .. " group")
+            check(p.mood, want.mood, "#62 " .. id .. " mood")
+            for i = 1, #v2Keys do
+                local key = v2Keys[i]
+                check(hex(id, key), want[key], "#62 " .. id .. " " .. key)
+            end
+            check(lstar(p.window) <= 28, true, "#62 " .. id .. " window L* <= 28")
+            check(lstar(p.background) <= 28, true, "#62 " .. id .. " background L* <= 28")
+            check(ns.ratio(p.text, p.background) >= 6.6, true, "#62 " .. id .. " text/bg >= 6.6")
+            check(ns.ratio(p.title, p.background) >= 4.5, true, "#62 " .. id .. " title/bg >= 4.5")
+            check(ns.ratio(p.title, p.band) >= 4.5, true, "#62 " .. id .. " title/band >= 4.5")
+            check(ns.ratio(p.text, p.band) >= 4.5, true, "#62 " .. id .. " text/band >= 4.5")
+            check(ns.ratio(p.label, p.background) >= 4.5, true, "#62 " .. id .. " label/bg >= 4.5")
+            check(ns.ratio(p.label, p.band) >= 4.5, true, "#62 " .. id .. " label/band >= 4.5")
+            check(ns.ratio(p.c2, p.background) >= 3.0, true, "#62 " .. id .. " c2/bg >= 3.0")
+            check(ns.ratio(p.c2, p.band) >= 3.0, true, "#62 " .. id .. " c2/band >= 3.0")
+            check(ns.ratio(p.off, p.background) >= 3.0, true, "#62 " .. id .. " off/bg >= 3.0")
+            check(ns.ratio(p.off, p.band) >= 3.0, true, "#62 " .. id .. " off/band >= 3.0")
+            for _, cls in ipairs(ns.classes) do
+                local sh = ns.shadeOf[cls.id] and ns.shadeOf[cls.id][id]
+                check(type(sh), "string", "#62 shadeOf[" .. cls.id .. "][" .. id .. "] exists")
+                if sh then
+                    check(ns.accentPasses(ns.hexColor(sh), p), true, "#62 shadeOf[" .. cls.id .. "][" .. id .. "] clears 3:1")
+                end
+            end
+        end
+    end
+
+    -- Slash commands resolve both IDs and display names, and /palettes off restores cleanly
+    looksEnv.SlashCmdList.PALETTES("spitfire")
+    check(palDb.palette, "spitfire", "#62 /palettes spitfire applies spitfire")
+    looksEnv.SlashCmdList.PALETTES("Outrun")
+    check(palDb.palette, "outrun", "#62 /palettes Outrun applies outrun")
+    looksEnv.SlashCmdList.PALETTES("Spitfire")
+    check(palDb.palette, "spitfire", "#62 /palettes Spitfire applies spitfire")
+    looksEnv.SlashCmdList.PALETTES("outrun")
+    check(palDb.palette, "outrun", "#62 /palettes outrun applies outrun")
+    looksEnv.SlashCmdList.PALETTES("off")
+    check(palDb.palette, "off", "#62 /palettes off restores daylight")
 end
 
 if failures > 0 then
