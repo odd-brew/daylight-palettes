@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.10.0] - 2026-11-30
+
+### Added
+- **DaylightUI v2.4.5 Global Border & Shadow Toggles:** Added opt-in **Accent borders** (`general.borderColor = "accent"`) and **Tinted shadows** (`general.shadowColor = "accent"`) checkboxes on the **Colours** tab right next to **Accent follows class**, backed by `DaylightUI.API.For("Palettes").Override(...)` with live staging, immediate Preview Deck updates, and clean revert on `Cancel Preview`, `Reset Colours`, and `Restore Daylight`.
+- **11 New Looks Across 5 Categories (58 → 69 Total):**
+  - **Player/Target (10 → 12, 6×2):** **Chevron Blade** (opposing dual-slanted 30px bar, `lean = 0.85`, tall 3D portrait, `hairline` ring) and **Monolith** (wide ringless class portrait, accent rim, `molten` health FX with target-only `barFx.health.flip = true`).
+  - **Focus (6 → 8, 4×2):** **Twin Bevel** (double-slanted 22px bar, tall hairline portrait, accent rim) and **Rimless Focus** (portrait-free 20px flat bar, 1px accent rim, `cinders` FX).
+  - **ToT (6 → 8, 4×2):** **Mirror Wedge** (opposing-slant 18px wedge, inward-flipped fill, hairline accent rim) and **Wide Crest** (compact 22px capsule with wide ringless class card and `% HP`).
+  - **Cast Bars (9 → 12, 4×3):** **Daybreak Prism** (opposing-slant 22px glass bar, `daybreak` FX, accent rim), **Pixel Arc** (sharp 20px squared tube bar, `pixelarc` FX, accent-tinted shadow), and **Liquid Slosh** (rounded 18px glass bar, `slosh` FX, inward-flipped enemy/focus casts, keeping `partyCastbar` height clamped `<= 14px`).
+  - **Nameplates (6 → 8, 4×2):** **Split Chevron** (dual-angled 164×14 plate, `slantAngle = 0.85`, `pixelblaze` cast bar FX) and **Ward Triage** (rounded 172×18 silk plate, `debuffSwipe = true`, class-colored friendly level text).
+- **2 Showcase Core Presets & 6×2 Grid (10 → 12 Total):** Added **Sunwell Prism** (`sunspire` + Chevron Blade + Twin Bevel + Mirror Wedge + Daybreak Prism + Split Chevron) and **Abyssal Forge** (`abyssal` + Monolith + Rimless Focus + Wide Crest + Pixel Arc + Ward Triage).
+- **Preview Deck Parity:** Updated the Preview Deck header, Action Bars slots, and Nameplates fallback renderer to reflect dual-end slants, flipped ends, `slantAngle`, **Accent borders**, and **Tinted shadows** live before applying.
+
+### Fixed
+- **`Style.RestColorsOf` Compatibility & External Edit Detection:** Snapshots `general.borderColor`, `general.borderCustom`, `general.shadowColor`, and `general.shadowCustom`, and detects external DaylightUI edits to global border/shadow colors—surfacing `(customized)` instead of silently letting `Style.RestColorsOf` bypass Palettes' border palette.
+- **Zero-Leak Geometry & FX Switching:** Expanded all `player_target` looks and every category's `Daylight Standard` look with `slantOuter`, `slantUnder`, `slantUnderOuter`, `ownAngle`, `lean`, `portraitBox`, `shell.borderColor`, `shell.shadowColor`, and `barFx.health.flip` so switching looks never leaves stale settings behind.
+
 ## [0.9.5] - 2026-11-29
 
 ### Added

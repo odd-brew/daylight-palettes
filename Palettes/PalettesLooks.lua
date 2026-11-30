@@ -105,10 +105,35 @@ local LOOK_SPECS = {
         showPowerText = true, powerFormat = "percent", targetLevel = "foot",
         percent = 11, big = 18, barFxStyle = "tide",
     },
+    chevron = {
+        style = "daylight", width = 196, height = 30, powerHeight = 8, ribbonGap = 2, tabHeight = 15,
+        slant = true, slantOuter = true, slantUnder = true, slantUnderOuter = true, ownAngle = true, lean = 0.85,
+        border = 3, corner = 2, shadow = 4, shellBorderColor = "shell", shellShadowColor = "black",
+        portrait = "3d", portraitLook = "socket", portraitShape = "square", portraitBox = "tall",
+        ring = "class", ringWidth = "hairline", scale = 0.95,
+        dragon = false, nameOnBar = false, namePos = "bar",
+        tabWidth = "fit", tabSlant = "frame", tabCorner = 2, tabShadow = 2,
+        bigNumber = false, playerHealth = "both", targetHealth = "percent",
+        showPowerText = false, powerFormat = "value", targetLevel = "foot",
+        percent = 11, big = 18,
+    },
+    monolith = {
+        style = "daylight", width = 204, height = 34, powerHeight = 9, ribbonGap = 2, tabHeight = 16,
+        slant = false, slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+        border = 3, corner = 2, shadow = 4, shellBorderColor = "accent", shellShadowColor = "black",
+        portrait = "class", portraitLook = "socket", portraitShape = "square", portraitBox = "wide",
+        ring = "dark", ringWidth = "none", scale = 0.95,
+        dragon = false, nameOnBar = true, namePos = "bar",
+        tabWidth = "fit", tabSlant = "off", tabCorner = 2, tabShadow = 2,
+        bigNumber = false, playerHealth = "both", targetHealth = "percentboth",
+        showPowerText = false, powerFormat = "value", targetLevel = "foot",
+        percent = 11, big = 18, barFxStyle = "molten", playerBarFxFlip = false, targetBarFxFlip = true,
+    },
     daylight_standard = {
-        style = "daylight", width = 187, height = 43, powerHeight = 11, ribbonGap = 4, tabHeight = 16, slant = true,
-        shellOwn = false, border = 8, corner = 6, shadow = 4,
-        portrait = "class", portraitLook = "socket", portraitShape = "round", ring = "class", ringWidth = "normal", scale = 1.0,
+        style = "daylight", width = 187, height = 43, powerHeight = 11, ribbonGap = 4, tabHeight = 16,
+        slant = true, slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+        shellOwn = false, border = 8, corner = 6, shadow = 4, shellBorderColor = "shell", shellShadowColor = "black",
+        portrait = "class", portraitLook = "socket", portraitShape = "round", portraitBox = "square", ring = "class", ringWidth = "normal", scale = 1.0,
         dragon = false, nameOnBar = false, namePos = "bar",
         tabOwn = false, tabWidth = "fit", tabSlant = "frame", tabCorner = 6, tabShadow = 4,
         bigNumber = true, playerHealth = "value", targetHealth = "percent",
@@ -128,6 +153,8 @@ local FRAMES = {
     { id = "slate", name = "Slate", desc = "Flat 22px portrait-free strip with hairline power bar for the smallest combat footprint.", bestFor = "20/40-Man Raiding, Minimalists" },
     { id = "anvil", name = "Anvil", desc = "Flat 32px squared bar with square 3D portrait and thick dark rim for sturdy tank/melee reads.", bestFor = "Tanking, Melee DPS, Solo Questing" },
     { id = "channel", name = "Channel", desc = "Rounded 28px ribbon with separated power rail, power numbers, and gentle tide fill FX.", bestFor = "Casters, Healing, All-Rounder" },
+    { id = "chevron", name = "Chevron Blade", desc = "Opposing dual-slanted 30px bar with steep lean, tall 3D portrait, and hairline ring.", bestFor = "Melee DPS, Dungeons, PvP" },
+    { id = "monolith", name = "Monolith", desc = "Wide 34px ringless-portrait frame with panoramic class card, accent rim, and mirrored molten fill FX.", bestFor = "Tanking, Solo Questing, High-Contrast Setups" },
 }
 
 -- Only these two frames are ever written. Everything else DaylightUI keeps is the player's.
@@ -146,6 +173,11 @@ local function unitPairs(unit, spec)
     put("ribbonGap", spec.ribbonGap)
     put("tabHeight", spec.tabHeight)
     put("slant", spec.slant)
+    put("slantOuter", spec.slantOuter == true)
+    put("slantUnder", spec.slantUnder == true)
+    put("slantUnderOuter", spec.slantUnderOuter == true)
+    put("ownAngle", spec.ownAngle == true)
+    put("lean", spec.lean or 0.21)
     put("strata", "MEDIUM")
     put("showPower", true)
     put("powerAt", "inside")
@@ -157,6 +189,8 @@ local function unitPairs(unit, spec)
     put("shell.borderPx", spec.border)
     put("shell.cornerPx", spec.corner)
     put("shell.shadowPx", spec.shadow)
+    put("shell.borderColor", spec.shellBorderColor or "shell")
+    put("shell.shadowColor", spec.shellShadowColor or "black")
     put("tab.own", spec.tabOwn ~= false)
     put("tab.width", spec.tabWidth)
     put("tab.at", "outer")
@@ -169,6 +203,7 @@ local function unitPairs(unit, spec)
     put("portrait", spec.portrait)
     put("portraitLook", spec.portraitLook)
     put("portraitShape", spec.portraitShape)
+    put("portraitBox", spec.portraitBox or "square")
     put("portraitRing", spec.ring)
     put("portraitRingWidth", spec.ringWidth)
     put("portraitRingLine", true)
@@ -200,7 +235,7 @@ local function unitPairs(unit, spec)
 end
 
 -- FRAME_KEYS is the one key list every look fills. The sizes keys keep a style
--- swap from writing old heights back over a look. Flagon alone adds the extras.
+-- swap from writing old heights back over a look. Flagon/Channel/Monolith add the extras.
 local FRAME_KEYS = {}
 local FRAME_VALUES = {}
 local SIZE_KEYS = {}
@@ -241,6 +276,7 @@ local function buildFrames()
         { "backHealth", "global" }, { "backPower", "global" },
         { "barFx.health.style", "flow" }, { "barFx.health.speed", 1 }, { "barFx.health.strength", 1 },
         { "barFx.health.colors", "bar" }, { "barFx.health.react", true }, { "barFx.health.reactSize", 1 },
+        { "barFx.health.flip", false },
     }
     for u = 1, #UNITS do
         for i = 1, #extras do
@@ -353,6 +389,26 @@ local THEMES = {
         mood = "Volcanic basalt darks, portrait-free dual readouts, and zero-distraction matte bars.",
         rationale = "Pairs Blackrock's soot-dark volcanic palette with Ledger's dual health/power numbers, Clean Matte iconless casts, and Borderless Zoom action bars to eliminate visual clutter across multi-hour raid nights.",
     },
+    {
+        id = "sunwell_prism", name = "Sunwell Prism",
+        palette = "sunspire", frame = "chevron", focus = "twin_bevel", tot = "mirror_wedge",
+        party = "squad_ribbon", raid = "tiles", castbars = "daybreak_prism", actionbars = "shield",
+        nameplates = "split_chevron",
+        tags = { "Chevron", "Daybreak" },
+        bestFor = "Dungeons, Cleave DPS, Radiant Themes",
+        mood = "Dual-slanted crimson-gold chevrons and radiant daybreak casts.",
+        rationale = "Unites Silvermoon's gilded crimson palette with Chevron Blade's steep opposing cuts, Twin Bevel focus, Mirror Wedge ToT, Daybreak Prism casts, and Split Chevron nameplates for sharp directional reads.",
+    },
+    {
+        id = "abyssal_forge", name = "Abyssal Forge",
+        palette = "abyssal", frame = "monolith", focus = "borderless_strip", tot = "wide_badge",
+        party = "ward_stack", raid = "triage_cells", castbars = "pixel_arc", actionbars = "hex_cell",
+        nameplates = "ward_triage",
+        tags = { "Monolith", "Pixel Arc" },
+        bestFor = "Tanking, Raiding, High-Contrast Triage",
+        mood = "Wide ringless monolith bars, molten fills, and pixel-arc casts.",
+        rationale = "Pairs Abyssal's deep trench tones with Monolith's panoramic ringless portraits and mirrored molten FX, Rimless Focus, Wide Crest ToT, Pixel Arc casts, and Ward Triage nameplates for clear raid awareness.",
+    },
 }
 ns.themes = THEMES
 
@@ -378,11 +434,14 @@ local EXTRA_LOOKS = {
           bestFor = "Daylight Default",
           settings = {
               style = "daylight", width = 153, height = 34, powerHeight = 7, slant = true,
-              portrait = "class", portraitLook = "socket", portraitShape = "round",
+              slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+              portrait = "class", portraitLook = "socket", portraitShape = "round", portraitBox = "square",
               portraitRing = "class", portraitRingWidth = "normal", portraitScale = 1.0,
               nameOnBar = false, namePos = "bar", tabHeight = 16, bigNumber = false,
               showPower = true, showPowerText = false, showLevel = true,
               ["tab.own"] = false, ["shell.own"] = false,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+              ["barFx.health.style"] = "none",
           } },
         { id = "match", name = "Match Player & Target", isMatch = true,
           desc = "Mirrors your active Player & Target style so focus stays visually unified with targets.",
@@ -392,45 +451,84 @@ local EXTRA_LOOKS = {
           bestFor = "DPS Interrupts, PvP",
           settings = {
               style = "daylight", width = 186, height = 28, powerHeight = 5, slant = true,
-              portrait = "class", portraitLook = "socket", portraitShape = "square",
+              slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+              portrait = "class", portraitLook = "socket", portraitShape = "square", portraitBox = "square",
               portraitRing = "class", portraitRingWidth = "normal", portraitScale = 0.9,
               nameOnBar = false, namePos = "above", tabHeight = 16, bigNumber = false,
               showPower = true, showPowerText = false, showLevel = false,
               ["tab.own"] = true, ["tab.width"] = "full", ["tab.slant"] = "frame", ["tab.cornerPx"] = 4, ["tab.shadowPx"] = 2,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 6, ["shell.shadowPx"] = 5,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+              ["barFx.health.style"] = "none",
           } },
         { id = "slim_ribbon", name = "Slim Ribbon",
           desc = "Light slanted ribbon with round class icon and fitted tab for low-clutter CC watches.",
           bestFor = "Healing, Crowd Control",
           settings = {
               style = "ribbon", width = 176, height = 20, powerHeight = 4, ribbonGap = 2, slant = true,
-              portrait = "class", portraitLook = "socket", portraitShape = "round",
+              slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+              portrait = "class", portraitLook = "socket", portraitShape = "round", portraitBox = "square",
               portraitRing = "class", portraitRingWidth = "thin", portraitScale = 0.85,
               nameOnBar = false, namePos = "above", tabHeight = 14, bigNumber = false,
               showPower = true, showPowerText = false, showLevel = false,
               ["tab.own"] = true, ["tab.width"] = "fit", ["tab.slant"] = "frame", ["tab.cornerPx"] = 4, ["tab.shadowPx"] = 2,
               ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 4, ["shell.shadowPx"] = 3,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+              ["barFx.health.style"] = "none",
           } },
         { id = "minimal_slate", name = "Minimal Slate",
           desc = "Flat, portrait-free bar with name on health and zero shadow for tight raid layouts.",
           bestFor = "Raiding, Minimalists",
           settings = {
               style = "ribbon", width = 164, height = 18, powerHeight = 3, ribbonGap = 1, slant = false,
-              portrait = "none", nameOnBar = true, namePos = "bar", bigNumber = false,
+              slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+              portrait = "none", portraitBox = "square", nameOnBar = true, namePos = "bar", bigNumber = false,
               showPower = true, showPowerText = false, showLevel = false,
               ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 0,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+              ["barFx.health.style"] = "none",
           } },
         { id = "watch_plate", name = "Watch Plate",
           desc = "Squared 24px portrait-free bar with full top name tab and crisp 2px rim for PvP/arena focus.",
           bestFor = "PvP, Arena, Co-Tank Tracking",
           settings = {
               style = "daylight", width = 180, height = 24, powerHeight = 5, ribbonGap = 2, tabHeight = 15, slant = false,
-              portrait = "none", portraitLook = "socket", portraitShape = "square",
+              slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+              portrait = "none", portraitLook = "socket", portraitShape = "square", portraitBox = "square",
               portraitRing = "dark", portraitRingWidth = "thin", portraitScale = 0.9,
               nameOnBar = false, namePos = "above", bigNumber = false,
               showPower = true, showPowerText = false, showLevel = false,
               ["tab.own"] = true, ["tab.width"] = "full", ["tab.slant"] = "off", ["tab.cornerPx"] = 0, ["tab.shadowPx"] = 2,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 3,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+              ["barFx.health.style"] = "none",
+          } },
+        { id = "twin_bevel", name = "Twin Bevel",
+          desc = "Double-slanted 22px bar with tall hairline portrait and accent-tinted border.",
+          bestFor = "Arena Focus, Interrupt Tracking",
+          settings = {
+              style = "daylight", width = 182, height = 22, powerHeight = 5, ribbonGap = 2, tabHeight = 15, slant = true,
+              slantOuter = true, slantUnder = false, slantUnderOuter = false, ownAngle = true, lean = 0.8,
+              portrait = "class", portraitLook = "socket", portraitShape = "square", portraitBox = "tall",
+              portraitRing = "class", portraitRingWidth = "hairline", portraitScale = 0.9,
+              nameOnBar = false, namePos = "above", bigNumber = false,
+              showPower = true, showPowerText = false, showLevel = false,
+              ["tab.own"] = true, ["tab.width"] = "fit", ["tab.slant"] = "frame", ["tab.cornerPx"] = 2, ["tab.shadowPx"] = 2,
+              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 2, ["shell.shadowPx"] = 3,
+              ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "black",
+              ["barFx.health.style"] = "none",
+          } },
+        { id = "borderless_strip", name = "Rimless Focus",
+          desc = "Portrait-free 20px bar with flat ends, 1px accent rim, and cinders pulse FX.",
+          bestFor = "Raiding, Low-Clutter Priority Targets",
+          settings = {
+              style = "ribbon", width = 172, height = 20, powerHeight = 4, ribbonGap = 1, slant = false,
+              slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+              portrait = "none", portraitBox = "square", nameOnBar = true, namePos = "bar", bigNumber = false,
+              showPower = true, showPowerText = false, showLevel = false,
+              ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 0,
+              ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "black",
+              ["barFx.health.style"] = "cinders",
           } },
     },
     tot = {
@@ -438,9 +536,12 @@ local EXTRA_LOOKS = {
           desc = "Restores DaylightUI's native 94x22 slanted Target of Target frame with global border settings.",
           bestFor = "Daylight Default",
           settings = {
-              width = 94, height = 22, slant = true, showPower = false, powerHeight = 4,
-              portrait = "none", namePos = "bar", showPercent = false,
-              ["shell.own"] = false,
+              width = 94, height = 22, slant = true, slantOuter = false, slantUnder = false, slantUnderOuter = false,
+              ownAngle = false, lean = 0.21, showPower = false, powerHeight = 4,
+              portrait = "none", portraitShape = "round", portraitBox = "square", portraitRingWidth = "normal",
+              namePos = "bar", showPercent = false,
+              ["shell.own"] = false, ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+              ["barFx.health.flip"] = false,
           } },
         { id = "match", name = "Match Player & Target", isMatch = true,
           desc = "Copies your Player & Target border and slant for a seamless target cluster.",
@@ -449,33 +550,73 @@ local EXTRA_LOOKS = {
           desc = "Rounded capsule with soft shadow and % HP to spot aggro swaps at a glance.",
           bestFor = "Dungeons, Tanking",
           settings = {
-              width = 118, height = 22, slant = false, showPower = false, powerHeight = 4,
-              portrait = "none", namePos = "bar", showPercent = true,
+              width = 118, height = 22, slant = false, slantOuter = false, slantUnder = false, slantUnderOuter = false,
+              ownAngle = false, lean = 0.21, showPower = false, powerHeight = 4,
+              portrait = "none", portraitShape = "round", portraitBox = "square", portraitRingWidth = "normal",
+              namePos = "bar", showPercent = true,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 8, ["shell.shadowPx"] = 4,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+              ["barFx.health.flip"] = false,
           } },
         { id = "slim_bar", name = "Slim Bar",
           desc = "Low-profile 16px strip with 1px border and no shadow to stay out of the way.",
           bestFor = "Raiding, DPS",
           settings = {
-              width = 112, height = 16, slant = false, showPower = false, powerHeight = 4,
-              portrait = "none", namePos = "bar", showPercent = false,
+              width = 112, height = 16, slant = false, slantOuter = false, slantUnder = false, slantUnderOuter = false,
+              ownAngle = false, lean = 0.21, showPower = false, powerHeight = 4,
+              portrait = "none", portraitShape = "round", portraitBox = "square", portraitRingWidth = "normal",
+              namePos = "bar", showPercent = false,
               ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 2, ["shell.shadowPx"] = 0,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+              ["barFx.health.flip"] = false,
           } },
         { id = "crisp_square", name = "Crisp Square",
           desc = "Sharp 90° frame with class icon and 2px border for fast tank target-swap reads.",
           bestFor = "Tanking, PvP",
           settings = {
-              width = 124, height = 22, slant = false, showPower = false, powerHeight = 4,
-              portrait = "class", namePos = "bar", showPercent = true,
+              width = 124, height = 22, slant = false, slantOuter = false, slantUnder = false, slantUnderOuter = false,
+              ownAngle = false, lean = 0.21, showPower = false, powerHeight = 4,
+              portrait = "class", portraitShape = "square", portraitBox = "square", portraitRingWidth = "normal",
+              namePos = "bar", showPercent = true,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 2,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+              ["barFx.health.flip"] = false,
           } },
         { id = "angled_chip", name = "Angled Chip",
           desc = "Slanted 20px chip with a hairline power strip and % HP to match slanted unit clusters.",
           bestFor = "Dungeons, Melee DPS",
           settings = {
-              width = 120, height = 20, slant = true, showPower = true, powerHeight = 3,
-              portrait = "none", namePos = "bar", showPercent = true,
+              width = 120, height = 20, slant = true, slantOuter = false, slantUnder = false, slantUnderOuter = false,
+              ownAngle = false, lean = 0.21, showPower = true, powerHeight = 3,
+              portrait = "none", portraitShape = "round", portraitBox = "square", portraitRingWidth = "normal",
+              namePos = "bar", showPercent = true,
               ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 3, ["shell.shadowPx"] = 2,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+              ["barFx.health.flip"] = false,
+          } },
+        { id = "mirror_wedge", name = "Mirror Wedge",
+          desc = "Opposing-slant 18px wedge with inward-flipped bar fill and hairline accent rim.",
+          bestFor = "Melee DPS, Tank Swap Reads",
+          settings = {
+              width = 118, height = 18, slant = true, slantOuter = true, slantUnder = false, slantUnderOuter = false,
+              ownAngle = true, lean = 0.85, showPower = false, powerHeight = 4,
+              portrait = "none", portraitShape = "round", portraitBox = "square", portraitRingWidth = "normal",
+              namePos = "bar", showPercent = true,
+              ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 2, ["shell.shadowPx"] = 2,
+              ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "black",
+              ["barFx.health.flip"] = true,
+          } },
+        { id = "wide_badge", name = "Wide Crest",
+          desc = "Compact 22px capsule featuring a wide ringless class card and % HP readout.",
+          bestFor = "Tanking, PvP Target-of-Target",
+          settings = {
+              width = 126, height = 22, slant = false, slantOuter = false, slantUnder = false, slantUnderOuter = false,
+              ownAngle = false, lean = 0.21, showPower = false, powerHeight = 4,
+              portrait = "class", portraitShape = "square", portraitBox = "wide", portraitRingWidth = "none",
+              namePos = "bar", showPercent = true,
+              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 6, ["shell.shadowPx"] = 3,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+              ["barFx.health.flip"] = false,
           } },
     },
     party = {
@@ -491,6 +632,7 @@ local EXTRA_LOOKS = {
               showRole = true, predictHeals = true, predictAbsorbs = true, showThreat = true,
               ["tab.own"] = true, ["tab.width"] = "fit", ["tab.slant"] = "frame", ["tab.cornerPx"] = 4, ["tab.shadowPx"] = 2,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 5, ["shell.shadowPx"] = 4,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "compact", name = "Clean Compact",
           desc = "Portrait-free 24px square bars with zero shadow to free up left-side screen space.",
@@ -501,6 +643,7 @@ local EXTRA_LOOKS = {
               showPower = true, showPowerText = false, showLevel = false,
               showRole = true, predictHeals = true, predictAbsorbs = false, showThreat = true,
               ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 0,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "healer", name = "Healer Grid",
           desc = "Tall 42px portrait-free bars with incoming heals, absorbs, and threat for fast triage.",
@@ -511,6 +654,7 @@ local EXTRA_LOOKS = {
               showPower = true, showPowerText = false, showLevel = false,
               showRole = true, predictHeals = true, predictAbsorbs = true, showThreat = true,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 3, ["shell.shadowPx"] = 2,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "framed", name = "Framed Classic",
           desc = "Thick-bordered slanted bars with square portraits and threat highlights for tanks.",
@@ -524,6 +668,7 @@ local EXTRA_LOOKS = {
               showRole = true, predictHeals = true, predictAbsorbs = true, showThreat = true,
               ["tab.own"] = true, ["tab.width"] = "full", ["tab.slant"] = "frame", ["tab.cornerPx"] = 3, ["tab.shadowPx"] = 3,
               ["shell.own"] = true, ["shell.borderPx"] = 3, ["shell.cornerPx"] = 4, ["shell.shadowPx"] = 6,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "squad_ribbon", name = "Squad Ribbon",
           desc = "Separated health/power ribbons with round portraits and floating names for airy 5-man groups.",
@@ -538,6 +683,7 @@ local EXTRA_LOOKS = {
               ["media.health"] = "silk", ["media.power"] = "silk",
               ["tab.own"] = true, ["tab.width"] = "fit", ["tab.slant"] = "off", ["tab.cornerPx"] = 3, ["tab.shadowPx"] = 1,
               ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 3, ["shell.shadowPx"] = 2,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "ward_stack", name = "Ward Stack",
           desc = "Squared 32px bars with left class icons, % HP, and crisp 2px borders for compact triage.",
@@ -552,6 +698,7 @@ local EXTRA_LOOKS = {
               ["media.health"] = "daylight", ["media.power"] = "daylight",
               ["tab.own"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 2,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
     },
     raid = {
@@ -563,7 +710,7 @@ local EXTRA_LOOKS = {
               showPower = true, powerHeight = 3, namePos = "bar", nameAlign = "center",
               showPercent = false, showRole = true, predictHeals = true, predictAbsorbs = true,
               showThreat = true, showDispel = true, ["media.health"] = "general",
-              ["shell.own"] = false,
+              ["shell.own"] = false, ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "tiles", name = "Daylight Tiles",
           desc = "Balanced rounded tiles with power strips, role icons, and dispels for 20-man raids.",
@@ -574,6 +721,7 @@ local EXTRA_LOOKS = {
               showPercent = false, showRole = true, predictHeals = true, predictAbsorbs = true,
               showThreat = true, showDispel = true, ["media.health"] = "daylight",
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 5, ["shell.shadowPx"] = 3,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "tight", name = "Tight Raid Grid",
           desc = "Dense 64x24 cells with 1px gaps and no power bars to fit 40-man rosters cleanly.",
@@ -584,6 +732,7 @@ local EXTRA_LOOKS = {
               showPercent = false, showRole = false, predictHeals = true, predictAbsorbs = false,
               showThreat = true, showDispel = true, ["media.health"] = "daylight",
               ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 0,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "matte", name = "Vertical Healer",
           desc = "Tall 72x42 silk cells with % HP, absorbs, and dispel alerts built for raid triage.",
@@ -594,6 +743,7 @@ local EXTRA_LOOKS = {
               showPercent = true, showRole = true, predictHeals = true, predictAbsorbs = true,
               showThreat = true, showDispel = true, ["media.health"] = "silk",
               ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 2, ["shell.shadowPx"] = 2,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "framed", name = "Sculpted Plates",
           desc = "Wide slanted plates with brushed texture and thick borders for high-contrast reads.",
@@ -604,6 +754,7 @@ local EXTRA_LOOKS = {
               showPercent = true, showRole = true, predictHeals = true, predictAbsorbs = true,
               showThreat = true, showDispel = true, ["media.health"] = "brushed",
               ["shell.own"] = true, ["shell.borderPx"] = 3, ["shell.cornerPx"] = 4, ["shell.shadowPx"] = 5,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "triage_cells", name = "Triage Cells",
           desc = "Compact 72x28 horizontal cells with power strip, % HP, and dispel borders for 20-man triage.",
@@ -614,6 +765,7 @@ local EXTRA_LOOKS = {
               showPercent = true, showRole = true, predictHeals = true, predictAbsorbs = true,
               showThreat = true, showDispel = true, ["media.health"] = "silk", ["media.power"] = "silk",
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 2, ["shell.shadowPx"] = 1,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
     },
     castbars = {
@@ -621,73 +773,121 @@ local EXTRA_LOOKS = {
           desc = "Restores DaylightUI's native 27px slanted Cast Bar with global bar texture and border settings.",
           bestFor = "Daylight Default",
           settings = {
-              height = 27, slant = true, showIcon = false, ["media.bar"] = "general",
-              ["barFx.style"] = "none", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.5, ["barFx.colors"] = "bar",
-              ["shell.own"] = false,
+              height = 27, slant = true, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = false, ["media.bar"] = "general",
+              ["barFx.style"] = "none", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.5, ["barFx.colors"] = "bar", ["barFx.flip"] = false,
+              ["shell.own"] = false, ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "matte", name = "Clean Matte",
           desc = "Flat 16px iconless bar with zero FX for distraction-free spell timing.",
           bestFor = "Minimalists, Raiding",
           settings = {
-              height = 16, slant = false, showIcon = false, ["media.bar"] = "matte",
-              ["barFx.style"] = "none", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.5, ["barFx.colors"] = "bar",
+              height = 16, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = false, ["media.bar"] = "matte",
+              ["barFx.style"] = "none", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.5, ["barFx.colors"] = "bar", ["barFx.flip"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 0,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "silk", name = "Silk Sheen",
           desc = "Smooth 18px slanted bar with spell icon and rounded ends for clear cast reads.",
           bestFor = "All-Rounder, Healing",
           settings = {
-              height = 18, slant = true, showIcon = true, ["media.bar"] = "silk",
-              ["barFx.style"] = "none", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.6, ["barFx.colors"] = "bar",
+              height = 18, slant = true, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "silk",
+              ["barFx.style"] = "none", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.6, ["barFx.colors"] = "bar", ["barFx.flip"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 8, ["shell.shadowPx"] = 3,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "brushed", name = "Brushed Metal",
           desc = "Tall 26px squared bar with heavy border and icon so enemy interrupts never blend in.",
           bestFor = "Tanking, Interrupt Tracking",
           settings = {
-              height = 26, slant = false, showIcon = true, ["media.bar"] = "brushed",
-              ["barFx.style"] = "none", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.6, ["barFx.colors"] = "bar",
+              height = 26, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "brushed",
+              ["barFx.style"] = "none", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.6, ["barFx.colors"] = "bar", ["barFx.flip"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 4, ["shell.cornerPx"] = 2, ["shell.shadowPx"] = 6,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "flow", name = "Living Flow",
           desc = "Slanted 22px tube bar with animated liquid flow to spotlight active channel/cast pace.",
           bestFor = "Casters, Solo & Dungeons",
           settings = {
-              height = 22, slant = true, showIcon = true, ["media.bar"] = "tube",
-              ["barFx.style"] = "flow", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.9, ["barFx.colors"] = "accent",
+              height = 22, slant = true, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "tube",
+              ["barFx.style"] = "flow", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.9, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 6, ["shell.shadowPx"] = 4,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "tide", name = "Tidal Glass",
           desc = "Slim 15px iconless glass strip with gentle wave motion for compact cast tracking.",
           bestFor = "DPS, Minimalists",
           settings = {
-              height = 15, slant = true, showIcon = false, ["media.bar"] = "glass",
-              ["barFx.style"] = "tide", ["barFx.speed"] = 0.9, ["barFx.strength"] = 0.7, ["barFx.colors"] = "bar",
+              height = 15, slant = true, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = false, ["media.bar"] = "glass",
+              ["barFx.style"] = "tide", ["barFx.speed"] = 0.9, ["barFx.strength"] = 0.7, ["barFx.colors"] = "bar", ["barFx.flip"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 4, ["shell.shadowPx"] = 2,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "molten", name = "Molten Ember",
           desc = "Bold 28px slanted bar with rising ember FX and thick rim for high-urgency casts.",
           bestFor = "Interrupt Tracking, PvP & Dungeons",
           settings = {
-              height = 28, slant = true, showIcon = true, ["media.bar"] = "grain",
-              ["barFx.style"] = "embers", ["barFx.speed"] = 1.15, ["barFx.strength"] = 1.1, ["barFx.colors"] = "accent",
+              height = 28, slant = true, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "grain",
+              ["barFx.style"] = "embers", ["barFx.speed"] = 1.15, ["barFx.strength"] = 1.1, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 4, ["shell.cornerPx"] = 4, ["shell.shadowPx"] = 6,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "arcane_comet", name = "Arcane Comet",
           desc = "Rounded 20px glass cast bar with trailing comet FX and spell icon for smooth caster rhythms.",
           bestFor = "Casters, Ranged DPS",
           settings = {
-              height = 20, slant = false, showIcon = true, ["media.bar"] = "glass",
-              ["barFx.style"] = "comet", ["barFx.speed"] = 1.1, ["barFx.strength"] = 0.85, ["barFx.colors"] = "accent",
+              height = 20, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "glass",
+              ["barFx.style"] = "comet", ["barFx.speed"] = 1.1, ["barFx.strength"] = 0.85, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 8, ["shell.shadowPx"] = 3,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
         { id = "interrupt_flare", name = "Interrupt Flare",
           desc = "Sharp 24px squared bar with crisp pixel-spark leading edge and icon for fast kick reactions.",
           bestFor = "Melee DPS, Tanks, PvP Interrupts",
           settings = {
-              height = 24, slant = false, showIcon = true, ["media.bar"] = "matte",
-              ["barFx.style"] = "pixelsparks", ["barFx.speed"] = 1.3, ["barFx.strength"] = 1.0, ["barFx.colors"] = "accent",
+              height = 24, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "matte",
+              ["barFx.style"] = "pixelsparks", ["barFx.speed"] = 1.3, ["barFx.strength"] = 1.0, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 4,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
+          } },
+        { id = "daybreak_prism", name = "Daybreak Prism",
+          desc = "Opposing-slant 22px glass cast bar with radiant daybreak sweep and accent rim.",
+          bestFor = "Healers, Casters, Radiant Themes",
+          settings = {
+              height = 22, slant = true, slantLeft = true, slantUnder = true, slantUnderLeft = true,
+              ownAngle = true, lean = 0.8, showIcon = true, ["media.bar"] = "glass",
+              ["barFx.style"] = "daybreak", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.9, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
+              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 4, ["shell.shadowPx"] = 3,
+              ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "black",
+          } },
+        { id = "pixel_arc", name = "Pixel Arc",
+          desc = "Sharp 20px squared tube bar with crisp pixel-arc discharge and accent-tinted shadow.",
+          bestFor = "Arcane/Tech Themes, Fast Casts",
+          settings = {
+              height = 20, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "tube",
+              ["barFx.style"] = "pixelarc", ["barFx.speed"] = 1.15, ["barFx.strength"] = 0.95, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
+              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 4,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "accent",
+          } },
+        { id = "slosh_vial", name = "Liquid Slosh",
+          desc = "Rounded 18px glass cast bar with fluid slosh motion and inward-flipped enemy/focus casts.",
+          bestFor = "Alchemy/Nature Themes, Dungeon DPS",
+          targetFlip = true,
+          settings = {
+              height = 18, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "glass",
+              ["barFx.style"] = "slosh", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.85, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
+              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 8, ["shell.shadowPx"] = 3,
+              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
           } },
     },
     actionbars = {
@@ -761,11 +961,12 @@ local EXTRA_LOOKS = {
           bestFor = "All-Rounder, Questing & Dungeons",
           preview = { borderPx = 2, corner = "round", shadow = true },
           settings = {
-              width = 170, height = 16, slant = true, backAlpha = 0.80,
-              ["media.health"] = "daylight", ["media.cast"] = "daylight",
+              width = 170, height = 16, slant = true, slantLeft = false, slantUnder = false, slantUnderLeft = false, slantAngle = 0.60,
+              backAlpha = 0.80,
+              ["media.health"] = "daylight", ["media.cast"] = "daylight", ["barFx.cast.style"] = "none",
               castHeight = 14, castIcon = true, castIconPos = "outleft",
               nameSize = 13, percent = true, healthFormat = "percent", percentSign = true,
-              level = true, eliteDragon = true,
+              level = true, eliteDragon = true, debuffSwipe = false, ["friendly.levelColor"] = "class",
               targetStyle = "outline", targetAccent = true, targetScale = true, ["target.scale"] = 1.15, targetArrows = "none",
           } },
         { id = "razor", name = "Razor Strip",
@@ -773,11 +974,12 @@ local EXTRA_LOOKS = {
           bestFor = "Mythic+, Dense Pulls, Raiding",
           preview = { borderPx = 1, corner = "square", shadow = false },
           settings = {
-              width = 138, height = 8, slant = false, backAlpha = 0.55,
-              ["media.health"] = "daylight", ["media.cast"] = "daylight",
+              width = 138, height = 8, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false, slantAngle = 0.60,
+              backAlpha = 0.55,
+              ["media.health"] = "daylight", ["media.cast"] = "daylight", ["barFx.cast.style"] = "none",
               castHeight = 9, castIcon = false, castIconPos = "outleft",
               nameSize = 10, percent = false, healthFormat = "percent", percentSign = true,
-              level = false, eliteDragon = false,
+              level = false, eliteDragon = false, debuffSwipe = false, ["friendly.levelColor"] = "class",
               targetStyle = "outline", targetAccent = true, targetScale = true, ["target.scale"] = 1.08, targetArrows = "none",
           } },
         { id = "sculpted", name = "Sculpted Plate",
@@ -785,11 +987,12 @@ local EXTRA_LOOKS = {
           bestFor = "Tanking, Interrupt Tracking",
           preview = { borderPx = 3, corner = "round", shadow = true },
           settings = {
-              width = 204, height = 24, slant = true, backAlpha = 0.92,
-              ["media.health"] = "brushed", ["media.cast"] = "brushed",
+              width = 204, height = 24, slant = true, slantLeft = false, slantUnder = false, slantUnderLeft = false, slantAngle = 0.60,
+              backAlpha = 0.92,
+              ["media.health"] = "brushed", ["media.cast"] = "brushed", ["barFx.cast.style"] = "none",
               castHeight = 20, castIcon = true, castIconPos = "outleft",
               nameSize = 15, percent = true, healthFormat = "percent", percentSign = true,
-              level = true, eliteDragon = true,
+              level = true, eliteDragon = true, debuffSwipe = false, ["friendly.levelColor"] = "class",
               targetStyle = "glow", targetAccent = true, targetScale = true, ["target.scale"] = 1.25, targetArrows = "sides",
           } },
         { id = "flat", name = "Crisp Flat",
@@ -797,11 +1000,12 @@ local EXTRA_LOOKS = {
           bestFor = "Cleave DPS, PvP, Minimalists",
           preview = { borderPx = 1, corner = "square", shadow = false },
           settings = {
-              width = 160, height = 12, slant = false, backAlpha = 0.95,
-              ["media.health"] = "glass", ["media.cast"] = "glass",
+              width = 160, height = 12, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false, slantAngle = 0.60,
+              backAlpha = 0.95,
+              ["media.health"] = "glass", ["media.cast"] = "glass", ["barFx.cast.style"] = "none",
               castHeight = 12, castIcon = true, castIconPos = "outleft",
               nameSize = 12, percent = true, healthFormat = "percent", percentSign = false, healthSize = 0,
-              level = false, eliteDragon = false,
+              level = false, eliteDragon = false, debuffSwipe = false, ["friendly.levelColor"] = "class",
               targetStyle = "outline", targetAccent = true, targetScale = true, ["target.scale"] = 1.12, targetArrows = "none",
           } },
         { id = "triage", name = "Triage Bar",
@@ -809,11 +1013,12 @@ local EXTRA_LOOKS = {
           bestFor = "Healing, Friendly Plates, Debuff Triage",
           preview = { borderPx = 2, corner = "round", shadow = true },
           settings = {
-              width = 178, height = 21, slant = true, backAlpha = 0.85,
-              ["media.health"] = "silk", ["media.cast"] = "silk",
+              width = 178, height = 21, slant = true, slantLeft = false, slantUnder = false, slantUnderLeft = false, slantAngle = 0.60,
+              backAlpha = 0.85,
+              ["media.health"] = "silk", ["media.cast"] = "silk", ["barFx.cast.style"] = "none",
               castHeight = 15, castIcon = true, castIconPos = "outleft",
               nameSize = 13, percent = true, healthFormat = "percent", percentSign = true,
-              level = true, eliteDragon = false,
+              level = true, eliteDragon = false, debuffSwipe = false, ["friendly.levelColor"] = "class",
               targetStyle = "outline", targetAccent = true, targetScale = true, ["target.scale"] = 1.15, targetArrows = "top",
               ["friendly.height"] = 14, ["friendly.percent"] = true,
           } },
@@ -822,12 +1027,41 @@ local EXTRA_LOOKS = {
           bestFor = "Melee DPS, 5-Man Dungeons",
           preview = { borderPx = 2, corner = "round", shadow = true },
           settings = {
-              width = 152, height = 12, slant = true, backAlpha = 0.90,
-              ["media.health"] = "matte", ["media.cast"] = "matte",
+              width = 152, height = 12, slant = true, slantLeft = false, slantUnder = false, slantUnderLeft = false, slantAngle = 0.60,
+              backAlpha = 0.90,
+              ["media.health"] = "matte", ["media.cast"] = "matte", ["barFx.cast.style"] = "none",
               castHeight = 11, castIcon = true, castIconPos = "outleft",
               nameSize = 12, percent = true, healthFormat = "percent", percentSign = true,
-              level = false, eliteDragon = false,
+              level = false, eliteDragon = false, debuffSwipe = false, ["friendly.levelColor"] = "class",
               targetStyle = "outline", targetAccent = true, targetScale = true, ["target.scale"] = 1.15, targetArrows = "none",
+          } },
+        { id = "split_chevron", name = "Split Chevron",
+          desc = "Dual-angled 164x14 plate with opposing slant ends, accent rim, and pixel-blaze cast bar.",
+          bestFor = "Cleave DPS, PvP, Fast Target Identification",
+          preview = { borderPx = 2, corner = "square", shadow = true, borderAccent = true },
+          settings = {
+              width = 164, height = 14, slant = true, slantLeft = true, slantUnder = true, slantUnderLeft = true, slantAngle = 0.85,
+              backAlpha = 0.88,
+              ["media.health"] = "daylight", ["media.cast"] = "daylight",
+              ["barFx.cast.style"] = "pixelblaze", ["barFx.cast.colors"] = "accent",
+              castHeight = 13, castIcon = true, castIconPos = "outleft",
+              nameSize = 12, percent = true, healthFormat = "percent", percentSign = true,
+              level = true, eliteDragon = false, debuffSwipe = false, ["friendly.levelColor"] = "class",
+              targetStyle = "outline", targetAccent = true, targetScale = true, ["target.scale"] = 1.15, targetArrows = "none",
+          } },
+        { id = "ward_triage", name = "Ward Triage",
+          desc = "Rounded 172x18 silk plate with class-colored friendly level text, debuff swipe overlay, and crisp borders.",
+          bestFor = "Healers, Dispel & Friendly Nameplate Tracking",
+          preview = { borderPx = 2, corner = "round", shadow = true },
+          settings = {
+              width = 172, height = 18, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false, slantAngle = 0.60,
+              backAlpha = 0.86,
+              ["media.health"] = "silk", ["media.cast"] = "silk", ["barFx.cast.style"] = "none",
+              castHeight = 14, castIcon = true, castIconPos = "outleft",
+              nameSize = 13, percent = true, healthFormat = "percent", percentSign = true,
+              level = true, eliteDragon = false, debuffSwipe = true, ["friendly.levelColor"] = "class",
+              targetStyle = "outline", targetAccent = true, targetScale = true, ["target.scale"] = 1.15, targetArrows = "none",
+              ["friendly.height"] = 14, ["friendly.percent"] = true,
           } },
     },
 }
@@ -852,7 +1086,7 @@ end
 
 local ICONS = {
     flagon = {}, trestle = {}, beam = {}, stream = {}, ledger = {}, crest = {}, slate = {},
-    anvil = {}, channel = {}, daylight_standard = {},
+    anvil = {}, channel = {}, chevron = {}, monolith = {}, daylight_standard = {},
 }
 
 -- Flagon: a small boss at the cup, the name on the lip.
@@ -897,6 +1131,17 @@ addBox(ICONS.channel, 1, 3, 11, 11)
 addEdge(ICONS.channel, 15, 2, 14, 1)
 addBox(ICONS.channel, 15, 5, 19, 6)
 addEdge(ICONS.channel, 15, 13, 19, 2)
+-- Chevron Blade: tall hairline portrait and opposing-slant chevron bar.
+addBox(ICONS.chevron, 1, 2, 9, 13)
+addEdge(ICONS.chevron, 13, 4, 19, 1)
+addEdge(ICONS.chevron, 12, 13, 21, 1)
+addEdge(ICONS.chevron, 12, 5, 1, 8)
+addEdge(ICONS.chevron, 32, 5, 1, 8)
+-- Monolith: wide ringless portrait card beside flat accent-rimmed bar.
+addBox(ICONS.monolith, 1, 4, 14, 9)
+addBox(ICONS.monolith, 16, 3, 18, 11)
+addEdge(ICONS.monolith, 18, 7, 12, 1)
+addEdge(ICONS.monolith, 17, 11, 16, 1)
 -- Daylight Standard: native round portrait socket, fitted tab, and balanced health/power bar.
 addBox(ICONS.daylight_standard, 1, 3, 11, 11)
 addBox(ICONS.daylight_standard, 14, 2, 12, 4)
@@ -1267,6 +1512,10 @@ local function extraPairs(id, saved)
             local val = EXTRA_VALUES[key]
             if string.sub(key, -19) == ".barFx.health.style" then
                 val = spec.barFxStyle
+            elseif key == "player.barFx.health.flip" then
+                val = spec.playerBarFxFlip == true
+            elseif key == "target.barFx.health.flip" then
+                val = spec.targetBarFxFlip == true
             end
             list[#list + 1] = { key, val }
         end
@@ -1278,7 +1527,10 @@ local function extraPairs(id, saved)
         local was = saved[key]
         local cur = readSetting("UnitFrames", key)
         local isFxStyleKey = (string.sub(key, -19) == ".barFx.health.style")
-        local matchesWritten = (cur == EXTRA_VALUES[key]) or (isFxStyleKey and isBarFxStyleValue(cur))
+        local isFxFlipKey = (string.sub(key, -18) == ".barFx.health.flip")
+        local matchesWritten = (cur == EXTRA_VALUES[key])
+            or (isFxStyleKey and isBarFxStyleValue(cur))
+            or (isFxFlipKey and type(cur) == "boolean")
         if was ~= nil and was ~= cur and matchesWritten then
             list[#list + 1] = { key, was }
         end
@@ -1468,9 +1720,15 @@ local function matchFocusSettings(ptId)
         ribbonGap = spec.ribbonGap,
         tabHeight = math.max(13, spec.tabHeight - 2),
         slant = spec.slant,
+        slantOuter = spec.slantOuter == true,
+        slantUnder = spec.slantUnder == true,
+        slantUnderOuter = spec.slantUnderOuter == true,
+        ownAngle = spec.ownAngle == true,
+        lean = spec.lean or 0.21,
         portrait = spec.portrait,
         portraitLook = spec.portraitLook,
         portraitShape = spec.portraitShape,
+        portraitBox = spec.portraitBox or "square",
         portraitRing = spec.ring,
         portraitRingWidth = spec.ringWidth,
         portraitScale = math.max(0.75, spec.scale * 0.9),
@@ -1489,6 +1747,9 @@ local function matchFocusSettings(ptId)
         ["shell.borderPx"] = math.max(1, math.floor(spec.border * 0.65)),
         ["shell.cornerPx"] = spec.corner,
         ["shell.shadowPx"] = spec.shadow,
+        ["shell.borderColor"] = spec.shellBorderColor or "shell",
+        ["shell.shadowColor"] = spec.shellShadowColor or "black",
+        ["barFx.health.style"] = spec.barFxStyle or "none",
     }
 end
 
@@ -1499,15 +1760,26 @@ local function matchTotSettings(ptId)
         width = 116,
         height = 20,
         slant = spec.slant,
+        slantOuter = spec.slantOuter == true,
+        slantUnder = spec.slantUnder == true,
+        slantUnderOuter = spec.slantUnderOuter == true,
+        ownAngle = spec.ownAngle == true,
+        lean = spec.lean or 0.21,
         showPower = false,
         powerHeight = 4,
         portrait = "none",
+        portraitShape = spec.portraitShape or "round",
+        portraitBox = spec.portraitBox or "square",
+        portraitRingWidth = spec.ringWidth or "normal",
         namePos = "bar",
         showPercent = true,
         ["shell.own"] = true,
         ["shell.borderPx"] = math.max(1, math.floor(spec.border * 0.5)),
         ["shell.cornerPx"] = spec.corner,
         ["shell.shadowPx"] = math.max(0, math.floor(spec.shadow * 0.75)),
+        ["shell.borderColor"] = spec.shellBorderColor or "shell",
+        ["shell.shadowColor"] = spec.shellShadowColor or "black",
+        ["barFx.health.flip"] = false,
     }
 end
 
@@ -1542,10 +1814,13 @@ local function categoryPairs(catKey, optId, activePT)
     elseif catKey == "castbars" then
         for u = 1, #CASTBAR_UNITS do
             local unit = CASTBAR_UNITS[u]
+            local isEnemyCast = (unit == "targetCastbar" or unit == "focusCastbar")
             for k, v in pairs(settings) do
                 local val = v
                 if unit == "partyCastbar" and k == "height" and type(v) == "number" then
                     val = math.min(14, v)
+                elseif k == "barFx.flip" and opt.targetFlip == true then
+                    val = isEnemyCast
                 end
                 list[#list + 1] = { "UnitFrames", unit .. "." .. k, val }
             end
@@ -1577,6 +1852,7 @@ end
 
 local ALL_LOOK_LAYERS = { "player_target", "focus", "tot", "party", "raid", "castbars", "actionbars", "nameplates" }
 local LAYER_DISPLAY_LABELS = {
+    colours = "Colours",
     player_target = "Player/Target",
     focus = "Focus",
     tot = "ToT",
@@ -1629,6 +1905,10 @@ local function addOwnedKey(layer, scope, path)
 end
 
 local function buildOwnedKeys()
+    addOwnedKey("colours", "general", "borderColor")
+    addOwnedKey("colours", "general", "borderCustom")
+    addOwnedKey("colours", "general", "shadowColor")
+    addOwnedKey("colours", "general", "shadowCustom")
     for i = 1, #FRAME_KEYS do addOwnedKey("player_target", "UnitFrames", FRAME_KEYS[i]) end
     for i = 1, #SIZE_KEYS do addOwnedKey("player_target", "UnitFrames", SIZE_KEYS[i]) end
     for i = 1, #EXTRA_KEYS do addOwnedKey("player_target", "UnitFrames", EXTRA_KEYS[i]) end
@@ -1665,8 +1945,9 @@ function ns.isOwnedLookKey(layerKey, scope, path)
         local scopeTbl = type(layerTbl) == "table" and layerTbl[scope] or nil
         return type(scopeTbl) == "table" and scopeTbl[path] == true
     end
-    for i = 1, #ALL_LOOK_LAYERS do
-        local lk = ALL_LOOK_LAYERS[i]
+    local checkLayers = { "colours", "player_target", "focus", "tot", "party", "raid", "castbars", "actionbars", "nameplates" }
+    for i = 1, #checkLayers do
+        local lk = checkLayers[i]
         local layerTbl = OWNED_KEYS_BY_LAYER[lk]
         local scopeTbl = type(layerTbl) == "table" and layerTbl[scope] or nil
         if type(scopeTbl) == "table" and scopeTbl[path] == true then
@@ -2370,6 +2651,32 @@ function ns.detectCustomizedLayers()
                     end
                 end
             end
+        end
+    end
+    local activePal = type(ns.screenPalette) == "function" and ns.screenPalette() or nil
+    if type(activePal) == "string" and activePal ~= "" and activePal ~= "off" then
+        local ab, ts = false, false
+        if type(ns.activeChromeToggles) == "function" then
+            ab, ts = ns.activeChromeToggles()
+        end
+        local expectedBorder = ab and "accent" or "shell"
+        local expectedShadow = ts and "accent" or "black"
+        local liveBorder, okB = readSetting("general", "borderColor")
+        local liveShadow, okS = readSetting("general", "shadowColor")
+        local colDiffs = nil
+        if okB and type(liveBorder) == "string" and liveBorder ~= expectedBorder then
+            customized.colours = true
+            colDiffs = colDiffs or { general = {} }
+            colDiffs.general.borderColor = liveBorder
+        end
+        if okS and type(liveShadow) == "string" and liveShadow ~= expectedShadow then
+            customized.colours = true
+            colDiffs = colDiffs or { general = {} }
+            colDiffs.general.shadowColor = liveShadow
+        end
+        if customized.colours then
+            ordered[#ordered + 1] = "colours"
+            diffs.colours = colDiffs
         end
     end
     return customized, ordered, diffs
@@ -4336,7 +4643,7 @@ local function buildPresetsPage(row)
     local function layout()
         local w = type(row.GetWidth) == "function" and row:GetWidth() or 0
         if type(w) ~= "number" or w < 240 then w = 760 end
-        local cols = w >= 600 and 5 or (w >= 400 and 3 or 2)
+        local cols = w >= 600 and 6 or (w >= 400 and 3 or 2)
         local gapX = cols >= 5 and 6 or CARD_GAP_X
         local cardW = math.floor((w - 8 - (cols - 1) * gapX) / cols)
         for i = 1, #cards do
@@ -4953,7 +5260,8 @@ local function buildLooksTabPage(row)
         end
 
         local activeList = catCards[activeLooksSubTab] or {}
-        local cols = (#activeList == 9 and w >= 600) and 3 or (w >= 520 and 2 or 1)
+        local use3Cols = (#activeList == 9 or (activeLooksSubTab == "castbars" and #activeList >= 9))
+        local cols = (use3Cols and w >= 600) and 3 or (w >= 520 and 2 or 1)
         local cardW = math.floor((w - 8 - (cols - 1) * CARD_GAP_X) / cols)
         local shownCount = 0
         for ck, list in pairs(catCards) do
@@ -5088,7 +5396,7 @@ function ns.looksPage()
                             if type(row.UpdateLooks) == "function" then row.UpdateLooks() end
                         end,
                         height = function()
-                            return SUBTAB_H + 14 + 5 * (LOOK_OPTION_H + CARD_GAP_Y) + 20
+                            return SUBTAB_H + 14 + 6 * (LOOK_OPTION_H + CARD_GAP_Y) + 20
                         end,
                     },
                 },

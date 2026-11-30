@@ -54,6 +54,7 @@ local listRow
 local undoButton
 local syncUndo
 local refreshList
+local previewDeckRefresh
 local applying -- true while we are writing, so our own saves are not treated as the player's edits
 local shutting -- true while the UI is logging out or reloading
 local warned -- the one chat line about a Daylight version we only partly understand
@@ -279,6 +280,10 @@ local function capture()
     end
     snap.accent = setting("accent")
     snap.windowTint = setting("windowTint")
+    snap.borderColor = setting("borderColor")
+    snap.borderCustom = copy3(setting("borderCustom"))
+    snap.shadowColor = setting("shadowColor")
+    snap.shadowCustom = copy3(setting("shadowCustom"))
     local gradient = setting("accentGradient")
     if type(gradient) == "table" then snap.count = gradient.count end
     return true
@@ -436,11 +441,17 @@ local handles = {}
 local holdingIcon
 
 local function override(path, value, scope)
-    for i = 1, #handles do
-        if handles[i].path == path then return end
-    end
     local d = dui()
     local api = type(d) == "table" and d.API
+    local off = type(api) == "table" and api.Off
+    for i = #handles, 1, -1 do
+        if handles[i].path == path and (handles[i].scope or "general") == (scope or "general") then
+            if handles[i].value == value then return end
+            local ref = handles[i].ref
+            table.remove(handles, i)
+            if type(off) == "function" then pcall(off, ref) end
+        end
+    end
     if type(api) ~= "table" or type(api.For) ~= "function" then
         skip("setting overrides")
         return
@@ -452,7 +463,7 @@ local function override(path, value, scope)
     end
     local ok, handle = pcall(view.Override, scope or "general", path, value)
     if ok and type(handle) == "table" then
-        handles[#handles + 1] = { ref = handle, path = path }
+        handles[#handles + 1] = { ref = handle, path = path, scope = scope or "general", value = value }
     else
         skip("setting overrides")
     end
@@ -496,11 +507,75 @@ local function syncMicro()
     holdingIcon = false
 end
 
+local holdingBorderShadow = false
+
+local function savedChromeToggles()
+    local d = dui()
+    local ab = type(d) == "table" and type(d.Get) == "function" and d:Get("Palettes", "accentBorders") == true
+    local ts = type(d) == "table" and type(d.Get) == "function" and d:Get("Palettes", "tintedShadows") == true
+    return ab, ts
+end
+
+function ns.activeChromeToggles()
+    local ab, ts = savedChromeToggles()
+    if type(ns.staged) == "table" then
+        if type(ns.staged.accentBorders) == "boolean" then ab = ns.staged.accentBorders end
+        if type(ns.staged.tintedShadows) == "boolean" then ts = ns.staged.tintedShadows end
+    end
+    return ab, ts
+end
+
+local function syncBorderShadow(previewBorders, previewShadows)
+    local ab, ts
+    if type(previewBorders) == "boolean" or type(previewShadows) == "boolean" then
+        local curAb, curTs = savedChromeToggles()
+        ab = type(previewBorders) == "boolean" and previewBorders or curAb
+        ts = type(previewShadows) == "boolean" and previewShadows or curTs
+    else
+        ab, ts = savedChromeToggles()
+    end
+    holdingBorderShadow = true
+    if ab then
+        override("borderColor", "accent", "general")
+    elseif paintedId or type(previewBorders) == "boolean" then
+        override("borderColor", "shell", "general")
+    else
+        release("borderColor")
+    end
+    if ts then
+        override("shadowColor", "accent", "general")
+    elseif paintedId or type(previewShadows) == "boolean" then
+        override("shadowColor", "black", "general")
+    else
+        release("shadowColor")
+    end
+    holdingBorderShadow = false
+end
+
 local function notify()
     local d = dui()
     if type(d) == "table" and type(d.NotifyStyleChanged) == "function" then
         pcall(d.NotifyStyleChanged)
     end
+end
+
+function ns.previewChromeToggles(previewBorders, previewShadows)
+    syncBorderShadow(previewBorders, previewShadows)
+    notify()
+    if type(previewDeckRefresh) == "function" then pcall(previewDeckRefresh) end
+end
+
+function ns.revertChromeToggles()
+    if paintedId then
+        syncBorderShadow()
+    else
+        holdingBorderShadow = true
+        release("borderColor")
+        release("shadowColor")
+        holdingBorderShadow = false
+    end
+    notify()
+    if type(previewDeckRefresh) == "function" then pcall(previewDeckRefresh) end
 end
 
 local function savedColors()
@@ -512,8 +587,20 @@ local function restore(quiet)
     if snap and paintedId then
         writeMap(snap, snap.count)
         pcall(refreshLook, snap)
-        release(nil)
     end
+    holdingBorderShadow = true
+    release(nil)
+    holdingBorderShadow = false
+    local d = dui()
+    if type(d) == "table" and type(d.Set) == "function" then
+        local prevApplying = applying
+        applying = true
+        pcall(d.Set, d, "Palettes", "accentBorders", false)
+        pcall(d.Set, d, "Palettes", "tintedShadows", false)
+        applying = prevApplying
+    end
+    if type(ns.setAccentBorders) == "function" then ns.setAccentBorders(ns.accountTable(), ns.charTable(), false) end
+    if type(ns.setTintedShadows) == "function" then ns.setTintedShadows(ns.accountTable(), ns.charTable(), false) end
     paintedId = nil
     snap = nil
     local looksBack = false
@@ -1034,6 +1121,7 @@ local function apply(id, fromQueue, quietLine)
     history.current = id
     applying = false
     syncMicro()
+    syncBorderShadow()
     notify()
     pcall(dressExtras)
     warnMissing()
@@ -1235,6 +1323,28 @@ function ns.setClassAccent(account, char, on)
     char.classAccent = nil
 end
 
+function ns.setAccentBorders(account, char, on)
+    if type(account) ~= "table" or type(char) ~= "table" then return end
+    on = on == true
+    if char.only == true then
+        char.accentBorders = on
+        return
+    end
+    account.accentBorders = on
+    char.accentBorders = nil
+end
+
+function ns.setTintedShadows(account, char, on)
+    if type(account) ~= "table" or type(char) ~= "table" then return end
+    on = on == true
+    if char.only == true then
+        char.tintedShadows = on
+        return
+    end
+    account.tintedShadows = on
+    char.tintedShadows = nil
+end
+
 local function copyLooks(shot)
     if type(ns.copyLooksShot) == "function" then return ns.copyLooksShot(shot) end
     return { glow = shot.glow, light = shot.light }
@@ -1250,6 +1360,8 @@ function ns.setOnly(account, char, on)
         if char.only ~= true then
             char.palette = fallbackId(account.palette) or "off"
             char.classAccent = account.classAccent == true
+            char.accentBorders = account.accentBorders == true
+            char.tintedShadows = account.tintedShadows == true
             if type(ns.customSpec) == "function" and type(account.custom) == "table" then
                 char.custom = ns.customSpec(account.custom)
             else
@@ -1273,6 +1385,8 @@ function ns.setOnly(account, char, on)
         char.only = false
         char.palette = nil
         char.classAccent = nil
+        char.accentBorders = nil
+        char.tintedShadows = nil
         char.custom = nil
         char.looks = nil
         char.theme = nil
@@ -1346,7 +1460,7 @@ local function profileCarries(db)
     if type(db) ~= "table" then return false end
     if db.carried == true then return true end
     if type(db.custom) == "table" then return true end
-    if db.classAccent == true then return true end
+    if db.classAccent == true or db.accentBorders == true or db.tintedShadows == true then return true end
     if type(db.palette) == "string" and db.palette ~= "" and db.palette ~= "off" then return true end
     return false
 end
@@ -1560,6 +1674,26 @@ function onSettingRun(scope, path)
         if beforeAccent ~= nextAccent and type(ns.requestReload) == "function" then ns.requestReload() end
         return
     end
+    if scope == "Palettes" and path == "accentBorders" then
+        local nextOn = d:Get("Palettes", "accentBorders") == true
+        ns.setAccentBorders(ns.accountTable(), ns.charTable(), nextOn)
+        syncBorderShadow()
+        notify()
+        if type(previewDeckRefresh) == "function" then pcall(previewDeckRefresh) end
+        if refreshList then refreshList() end
+        if type(ns.refreshLooks) == "function" then ns.refreshLooks() end
+        return
+    end
+    if scope == "Palettes" and path == "tintedShadows" then
+        local nextOn = d:Get("Palettes", "tintedShadows") == true
+        ns.setTintedShadows(ns.accountTable(), ns.charTable(), nextOn)
+        syncBorderShadow()
+        notify()
+        if type(previewDeckRefresh) == "function" then pcall(previewDeckRefresh) end
+        if refreshList then refreshList() end
+        if type(ns.refreshLooks) == "function" then ns.refreshLooks() end
+        return
+    end
     if scope == "ActionBars" and path == "microIconColor" then
         if paintedId and not holdingIcon then forget("microIconColor") end
         return
@@ -1571,6 +1705,19 @@ function onSettingRun(scope, path)
     if (scope == "UnitFrames" or scope == "ActionBars" or scope == "Nameplates")
         and type(ns.onExternalSettingChanged) == "function" then
         ns.onExternalSettingChanged(scope, path)
+        return
+    end
+    if scope == "general" and (path == "borderColor" or path == "borderCustom"
+        or path == "shadowColor" or path == "shadowCustom") then
+        if not holdingBorderShadow then
+            if path == "borderColor" then forget("borderColor")
+            elseif path == "shadowColor" then forget("shadowColor") end
+            if type(ns.onExternalSettingChanged) == "function" then
+                ns.onExternalSettingChanged("general", path)
+            end
+            if type(previewDeckRefresh) == "function" then pcall(previewDeckRefresh) end
+            if refreshList then refreshList() end
+        end
         return
     end
     if scope ~= "general" or not paintedId then return end
@@ -2295,7 +2442,7 @@ local DECK_MODES = {
 }
 
 local previewDeckMode = "player_target"
-local previewDeckRefresh = nil
+previewDeckRefresh = nil
 
 function ns.getPreviewDeckMode()
     return previewDeckMode
@@ -2567,7 +2714,9 @@ local function makePlayerSample(parent)
         local brd = (p and p.border) or { 0.22, 0.28, 0.22 }
         local acc = (p and p.c2) or { 0.91, 0.63, 0.29 }
         local txt = (p and p.text) or { 0.92, 0.90, 0.86 }
-        headerCard.paint(bnd, 0.92, brd, 0.75)
+        local accentBordersOn, tintedShadowsOn = ns.activeChromeToggles()
+        local headerBorder = accentBordersOn and acc or brd
+        headerCard.paint(bnd, 0.92, headerBorder, accentBordersOn and 0.95 or 0.75)
         modeCard.paint(win, 0.95, acc, 0.70)
         modeText:SetText("Preview: " .. modeLabel(previewDeckMode) .. " v")
         if type(modeText.SetTextColor) == "function" then modeText:SetTextColor(txt[1], txt[2], txt[3], 1) end
@@ -2586,7 +2735,7 @@ local function makePlayerSample(parent)
         else
             statusText:SetText("Live · Saved")
             statusPill:SetWidth(92)
-            statusCard.paint(win, 0.80, brd, 0.65)
+            statusCard.paint(win, 0.80, headerBorder, 0.65)
             if type(statusText.SetTextColor) == "function" then statusText:SetTextColor(acc[1], acc[2], acc[3], 1) end
         end
 
@@ -2598,10 +2747,12 @@ local function makePlayerSample(parent)
         local shapeTex = isShaped and (media .. "shape-" .. shape .. ".png") or nil
         local shadowTex = isShaped and (media .. "shape-" .. shape .. "-shadow.png") or nil
         local z = math.max(0, math.min(0.4, zoom)) / 2
+        local shadowR, shadowG, shadowB = 0, 0, 0
+        if tintedShadowsOn then shadowR, shadowG, shadowB = acc[1], acc[2], acc[3] end
 
         for i = 1, #abSlots do
             local sl = abSlots[i]
-            local rimCol = (i == 2) and acc or ((borderStyle == "daylight") and bnd or brd)
+            local rimCol = (i == 2 or accentBordersOn) and acc or ((borderStyle == "daylight") and bnd or brd)
             -- Shadow
             if sl.shadow.ClearAllPoints then sl.shadow:ClearAllPoints() end
             sl.shadow:SetPoint("TOPLEFT", sl.frame, "TOPLEFT", -3, 3)
@@ -2609,9 +2760,9 @@ local function makePlayerSample(parent)
             if shadowOn then
                 if shadowTex and type(sl.shadow.SetTexture) == "function" then
                     sl.shadow:SetTexture(shadowTex)
-                    if type(sl.shadow.SetVertexColor) == "function" then sl.shadow:SetVertexColor(0, 0, 0, 0.65) end
+                    if type(sl.shadow.SetVertexColor) == "function" then sl.shadow:SetVertexColor(shadowR, shadowG, shadowB, 0.65) end
                 elseif type(sl.shadow.SetColorTexture) == "function" then
-                    sl.shadow:SetColorTexture(0, 0, 0, 0.55)
+                    sl.shadow:SetColorTexture(shadowR, shadowG, shadowB, 0.55)
                 end
                 if sl.shadow.Show then sl.shadow:Show() end
             else
@@ -2650,7 +2801,7 @@ local function makePlayerSample(parent)
                     if sl.outer.Hide then sl.outer:Hide() end
                     if sl.roundCard.fill.Show then sl.roundCard.fill:Show() end
                     if sl.roundCard.line.Show then sl.roundCard.line:Show() end
-                    sl.roundCard.paint(rimCol, 0.96, (i == 2) and acc or brd, 0.95)
+                    sl.roundCard.paint(rimCol, 0.96, (i == 2 or accentBordersOn) and acc or brd, 0.95)
                 else
                     if sl.roundCard.fill.Hide then sl.roundCard.fill:Hide() end
                     if sl.roundCard.line.Hide then sl.roundCard.line:Hide() end
@@ -2693,15 +2844,45 @@ local function makePlayerSample(parent)
         local npTargetStyle = npSet.targetStyle or "outline"
         local npTargetArrows = npSet.targetArrows or "none"
         local npBackAlpha = tonumber(npSet.backAlpha) or 0.80
+        local npSlant = (npSet.slant == true)
+        local npSlantLeft = (npSet.slantLeft == true)
+        local npSlantUnder = (npSet.slantUnder == true)
+        local npSlantUnderLeft = (npSet.slantUnderLeft == true)
+        local npSlantAngle = tonumber(npSet.slantAngle) or 0.60
+        local npBorderAccent = (npPrev.borderAccent == true) or accentBordersOn
         local npBarTexKey = npSet["media.health"]
         local npBarTexPath = (type(d.Media) == "table" and type(d.Media.Fetch) == "function" and npBarTexKey and npBarTexKey ~= "daylight")
             and select(2, pcall(d.Media.Fetch, "statusbar", npBarTexKey)) or nil
+
+        local function applySlantVertices(tex, h)
+            if type(tex) ~= "table" or type(tex.SetVertexOffset) ~= "function" then return end
+            local cut = math.max(0, math.min(h, math.floor(h * npSlantAngle + 0.5)))
+            local rTop, rBot = 0, 0
+            local lTop, lBot = 0, 0
+            if npSlant then
+                if npSlantUnder then rTop = -cut else rBot = -cut end
+            end
+            if npSlantLeft then
+                if npSlantUnderLeft then lTop = cut else lBot = cut end
+            end
+            pcall(tex.SetVertexOffset, tex, 1, lTop, 0)
+            pcall(tex.SetVertexOffset, tex, 2, lBot, 0)
+            pcall(tex.SetVertexOffset, tex, 3, rTop, 0)
+            pcall(tex.SetVertexOffset, tex, 4, rBot, 0)
+        end
 
         for i = 1, #npPlates do
             local pl = npPlates[i]
             local bw = pl.isTarget and math.floor(npBarW * 1.08) or (pl.isFriendly and math.floor(npBarW * 0.86) or npBarW)
             local bh = pl.isFriendly and math.max(8, math.min(18, tonumber(npSet["friendly.height"]) or math.max(8, npBarH - 4))) or npBarH
             pl.barHost:SetSize(bw, bh)
+            pl.geo = {
+                slant = npSlant, slantLeft = npSlantLeft,
+                slantUnder = npSlantUnder, slantUnderLeft = npSlantUnderLeft,
+                slantAngle = npSlantAngle, debuffSwipe = npSet.debuffSwipe == true,
+                friendlyLevelColor = npSet["friendly.levelColor"] or "class",
+                borderAccent = npBorderAccent, tintedShadow = tintedShadowsOn,
+            }
             local nameGap = (pl.isTarget and npTargetStyle == "glow") and (npBorderPx + 6) or (npBorderPx + 4)
             pl.nameFs:ClearAllPoints()
             pl.nameFs:SetPoint("BOTTOM", pl.barHost, "TOP", 0, nameGap)
@@ -2718,7 +2899,7 @@ local function makePlayerSample(parent)
             pl.shadow:SetPoint("TOPLEFT", pl.barHost, "TOPLEFT", -3, 3)
             pl.shadow:SetPoint("BOTTOMRIGHT", pl.barHost, "BOTTOMRIGHT", 3, -3)
             if npShadow then
-                if type(pl.shadow.SetColorTexture) == "function" then pl.shadow:SetColorTexture(0, 0, 0, 0.50) end
+                if type(pl.shadow.SetColorTexture) == "function" then pl.shadow:SetColorTexture(shadowR, shadowG, shadowB, 0.50) end
                 if pl.shadow.Show then pl.shadow:Show() end
             else
                 if pl.shadow.Hide then pl.shadow:Hide() end
@@ -2739,8 +2920,8 @@ local function makePlayerSample(parent)
             end
 
             -- Border / corner chrome
-            local rimCol = pl.isTarget and acc or brd
-            if npRound then
+            local rimCol = (pl.isTarget or npBorderAccent) and acc or brd
+            if npRound and not (npSlant and npSlantLeft) then
                 if pl.borderTex.Hide then pl.borderTex:Hide() end
                 if pl.roundCard.fill.Show then pl.roundCard.fill:Show() end
                 if pl.roundCard.line.Show then pl.roundCard.line:Show() end
@@ -2753,6 +2934,7 @@ local function makePlayerSample(parent)
                 if type(pl.borderTex.SetColorTexture) == "function" then
                     pl.borderTex:SetColorTexture(rimCol[1], rimCol[2], rimCol[3], 1)
                 end
+                applySlantVertices(pl.borderTex, bh)
                 if pl.borderTex.Show then pl.borderTex:Show() end
             end
 
@@ -2763,6 +2945,7 @@ local function makePlayerSample(parent)
             if type(pl.bgTex.SetColorTexture) == "function" then
                 pl.bgTex:SetColorTexture(win[1], win[2], win[3], npBackAlpha)
             end
+            applySlantVertices(pl.bgTex, math.max(4, bh - npBorderPx * 2))
 
             local innerW = math.max(10, bw - npBorderPx * 2)
             local innerH = math.max(4, bh - npBorderPx * 2)
@@ -2777,6 +2960,7 @@ local function makePlayerSample(parent)
             elseif type(pl.fillTex.SetColorTexture) == "function" then
                 pl.fillTex:SetColorTexture(pl.fillCol[1], pl.fillCol[2], pl.fillCol[3], 1)
             end
+            applySlantVertices(pl.fillTex, innerH)
 
             -- Level badge (enemy plates when level is enabled)
             if pl.lvlFs then
@@ -2828,12 +3012,14 @@ local function makePlayerSample(parent)
                 if type(pl.castBg.SetColorTexture) == "function" then
                     pl.castBg:SetColorTexture(win[1], win[2], win[3], 0.92)
                 end
+                applySlantVertices(pl.castBg, npCastH)
                 pl.castFill:ClearAllPoints()
                 pl.castFill:SetPoint("TOPLEFT", pl.castHost, "TOPLEFT", 1, -1)
                 pl.castFill:SetSize(math.max(8, math.floor((bw - 2) * 0.68)), math.max(4, npCastH - 2))
                 if type(pl.castFill.SetColorTexture) == "function" then
                     pl.castFill:SetColorTexture(0.82, 0.64, 0.24, 1)
                 end
+                applySlantVertices(pl.castFill, math.max(4, npCastH - 2))
                 if type(pl.castText.SetTextColor) == "function" then pl.castText:SetTextColor(1, 1, 1, 0.95) end
                 if type(pl.castTime.SetTextColor) == "function" then pl.castTime:SetTextColor(1, 1, 1, 0.90) end
                 if pl.castIconBox then
@@ -2848,6 +3034,48 @@ local function makePlayerSample(parent)
                 end
             end
         end
+    end
+
+    function ns.previewGeometryState()
+        local get = type(d) == "table" and type(d.Get) == "function" and d.Get or nil
+        local function rd(scope, key)
+            if not get then return nil end
+            local ok, v = pcall(get, d, scope, key)
+            if ok then return v end
+        end
+        local ab, ts = ns.activeChromeToggles()
+        return {
+            player = {
+                slant = rd("UnitFrames", "player.slant"),
+                slantOuter = rd("UnitFrames", "player.slantOuter"),
+                slantUnder = rd("UnitFrames", "player.slantUnder"),
+                slantUnderOuter = rd("UnitFrames", "player.slantUnderOuter"),
+                ownAngle = rd("UnitFrames", "player.ownAngle"),
+                lean = rd("UnitFrames", "player.lean"),
+                portraitBox = rd("UnitFrames", "player.portraitBox"),
+                portraitRingWidth = rd("UnitFrames", "player.portraitRingWidth"),
+                shellBorderColor = rd("UnitFrames", "player.shell.borderColor"),
+                shellShadowColor = rd("UnitFrames", "player.shell.shadowColor"),
+            },
+            castbar = {
+                slant = rd("UnitFrames", "playerCastbar.slant"),
+                slantLeft = rd("UnitFrames", "playerCastbar.slantLeft"),
+                slantUnder = rd("UnitFrames", "playerCastbar.slantUnder"),
+                slantUnderLeft = rd("UnitFrames", "playerCastbar.slantUnderLeft"),
+                lean = rd("UnitFrames", "playerCastbar.lean"),
+                shellBorderColor = rd("UnitFrames", "playerCastbar.shell.borderColor"),
+                shellShadowColor = rd("UnitFrames", "playerCastbar.shell.shadowColor"),
+            },
+            nameplates = {
+                slant = rd("Nameplates", "slant"),
+                slantLeft = rd("Nameplates", "slantLeft"),
+                slantUnder = rd("Nameplates", "slantUnder"),
+                slantUnderLeft = rd("Nameplates", "slantUnderLeft"),
+                slantAngle = rd("Nameplates", "slantAngle"),
+            },
+            accentBorders = ab,
+            tintedShadows = ts,
+        }
     end
 
     previewDeckRefresh = paintHeader
@@ -3519,6 +3747,12 @@ local function boot()
                     { type = "toggle", key = "classAccent", label = "Accent follows class",
                         desc = "Uses your class color as the chrome accent. The shade keeps the class hue and moves only as far as it needs to clear 3:1 on this frame. Names, chat, and unit frames stay the game's colors.",
                         hidden = function() return editorOn == true end },
+                    { type = "toggle", key = "accentBorders", label = "Accent borders",
+                        desc = "Tints DaylightUI's global window and frame borders with your palette accent (general.borderColor = accent). Off restores DaylightUI's shell border.",
+                        hidden = function() return editorOn == true end },
+                    { type = "toggle", key = "tintedShadows", label = "Tinted shadows",
+                        desc = "Tints DaylightUI's global drop shadows with your palette accent (general.shadowColor = accent). Off restores black shadows.",
+                        hidden = function() return editorOn == true end },
                     { type = "toggle", key = "only", label = "Save for this character only",
                         desc = "Off: this character uses your account palette. On: changes here apply only to this character.",
                         hidden = function() return editorOn == true end },
@@ -3546,7 +3780,8 @@ local function boot()
         label = "Palettes",
         plugin = "Palettes",
         defaults = {
-            palette = "off", classAccent = false, only = false, carried = false,
+            palette = "off", classAccent = false, accentBorders = false, tintedShadows = false,
+            only = false, carried = false,
             theme = false, themeChanged = false, frame = false, looks = false,
         },
         OnEnable = onEnable,
@@ -3628,6 +3863,14 @@ local function rebuildStagedSummary(draft)
         count = count + 1
         singleKind, singleId, singleLabel = "palette", draft.palette, draft.paletteLabel or draft.palette
     end
+    if draft.accentBorders ~= nil then
+        count = count + 1
+        singleKind, singleId, singleLabel = "chrome", "accentBorders", draft.accentBorders and "Accent borders" or "Shell borders"
+    end
+    if draft.tintedShadows ~= nil then
+        count = count + 1
+        singleKind, singleId, singleLabel = "chrome", "tintedShadows", draft.tintedShadows and "Tinted shadows" or "Black shadows"
+    end
     if draft.frame ~= nil then
         count = count + 1
         singleKind, singleId, singleLabel = "frame", draft.frame, draft.frameLabel or draft.frame
@@ -3664,6 +3907,8 @@ local function rebuildStagedSummary(draft)
     draft.commit = function()
         if type(draft.baseCommit) == "function" then draft.baseCommit() end
         if type(draft.paletteCommit) == "function" then draft.paletteCommit() end
+        if type(draft.accentBordersCommit) == "function" then draft.accentBordersCommit() end
+        if type(draft.tintedShadowsCommit) == "function" then draft.tintedShadowsCommit() end
         if type(draft.frameCommit) == "function" then draft.frameCommit() end
         if type(draft.lookCommits) == "table" then
             for _, fn in pairs(draft.lookCommits) do
@@ -3721,6 +3966,28 @@ function ns.stagePick(kind, id, commit, live, label, recipe, catKey, overrides)
             draft.paletteLabel = label or id
             draft.paletteCommit = commit
         end
+    elseif kind == "chrome" and (id == "accentBorders" or id == "tintedShadows") then
+        local want = (catKey == true)
+        local curAb, curTs = savedChromeToggles()
+        local savedVal = (id == "accentBorders") and curAb or curTs
+        if want == savedVal then
+            if id == "accentBorders" then
+                draft.accentBorders = nil
+                draft.accentBordersCommit = nil
+            else
+                draft.tintedShadows = nil
+                draft.tintedShadowsCommit = nil
+            end
+        else
+            if id == "accentBorders" then
+                draft.accentBorders = want
+                draft.accentBordersCommit = commit
+            else
+                draft.tintedShadows = want
+                draft.tintedShadowsCommit = commit
+            end
+        end
+        ns.previewChromeToggles(draft.accentBorders, draft.tintedShadows)
     elseif kind == "frame" then
         local baseVal = (baseTheme and baseTheme.frame) or (baseRec and baseRec.frame)
         local isNoOp = hasBasePreset and (baseVal == id) or (not hasBasePreset and live)
@@ -3751,9 +4018,22 @@ function ns.stagePick(kind, id, commit, live, label, recipe, catKey, overrides)
     if type(ns.notePreview) == "function" then ns.notePreview() end
 end
 
+function ns.stageChromeToggle(key, on)
+    if key ~= "accentBorders" and key ~= "tintedShadows" then return end
+    local want = on == true
+    local d = dui()
+    local label = key == "accentBorders" and "Accent borders" or "Tinted shadows"
+    ns.stagePick("chrome", key, function()
+        if type(d) == "table" and type(d.Set) == "function" then
+            d:Set("Palettes", key, want)
+        end
+    end, false, label, nil, want)
+end
+
 function ns.cancelStaged()
     if type(ns.staged) ~= "table" then return false end
     ns.staged = nil
+    ns.revertChromeToggles()
     if type(ns.RevertPreview) == "function" then pcall(ns.RevertPreview) end
     if type(ns.notePreview) == "function" then ns.notePreview() end
     if refreshList then refreshList() end
@@ -4029,6 +4309,7 @@ local function placeChrome(panel)
     local tab = currentTab(panel)
     if not onPage and type(ns.staged) == "table" then
         ns.staged = nil
+        ns.revertChromeToggles()
         if type(ns.notePreview) == "function" then pcall(ns.notePreview) end
     end
     if type(ns.setLooksOpen) == "function" then pcall(ns.setLooksOpen, onPage) end
