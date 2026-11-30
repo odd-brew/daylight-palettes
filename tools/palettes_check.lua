@@ -1395,9 +1395,9 @@ local moods = {
 for i = 1, #moods do
     if not looksSource:find(moods[i], 1, true) then fail("missing preset mood: " .. moods[i]) end
 end
-local OFF_LINE = "Looks: off. Type /looks flagon, trestle, beam, stream, ledger, crest, slate, anvil, channel, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, or off."
-local BEAM_LINE = "Looks: Beam is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, or off."
-local HEARTH_LINE = "Looks: Hearthnight is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, or off."
+local OFF_LINE = "Looks: off. Type /looks flagon, trestle, beam, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, or off."
+local BEAM_LINE = "Looks: Beam is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, or off."
+local HEARTH_LINE = "Looks: Hearthnight is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, or off."
 local CHANGED_LINE = "Looks: Hearthnight (changed) is on. Type /looks flagon, trestle, stream, ledger, crest, slate, hearthnight, harvestide, tidemark, oldroad, vigil, snug, or off."
 
 local function piece()
@@ -1993,7 +1993,7 @@ ns.looksGuard = nil
 if type(body) == "table" and type(body.build) == "function" then
     local built, buildErr = pcall(body.build, row)
     if not built then fail("looks tab did not build: " .. tostring(buildErr)) end
-    check(type(row.lines) == "table" and #row.lines or 0, 58, "all 8 Looks categories register 58 option cards")
+    check(type(row.lines) == "table" and #row.lines or 0, 69, "all 8 Looks categories register 69 option cards")
     check(row.lines[1] and row.lines[1].id, "daylight_standard", "frame row 1 is daylight_standard")
     check(row.lines[1] and row.lines[1].kind, "frame", "frame row 1 is a frame")
     for i = 1, #FRAME_IDS do
@@ -2314,7 +2314,7 @@ local themeBody = themeGroups[1].items[1]
 if type(themeBody) == "table" and type(themeBody.build) == "function" then
     local builtTheme, themeErr = pcall(themeBody.build, themeRow)
     if not builtTheme then fail("themes tab did not build: " .. tostring(themeErr)) end
-    check(type(themeRow.lines) == "table" and #themeRow.lines or 0, 10, "ten core theme rows")
+    check(type(themeRow.lines) == "table" and #themeRow.lines or 0, 12, "twelve core theme rows")
     local hearth = themeRow.lines[1]
     local lastTheme = themeRow.lines[6]
     check(hearth.baseName, "Hearthnight", "theme order still starts with Hearthnight")
@@ -2836,8 +2836,8 @@ end
 
 -- Issues #34, #41-#44 regression checks
 do
-    -- #41, #34 & #53: 10 core presets exact 9-layer recipes
-    check(#ns.themes, 10, "#41 ten core presets")
+    -- #41, #34, #53 & #59: 12 core presets exact 9-layer recipes
+    check(#ns.themes, 12, "#41 twelve core presets")
     local wantRecipes = {
         hearthnight = { "ember", "beam", "compact_beam", "compact_pill", "framed", "framed", "molten", "classic", "sculpted" },
         harvestide = { "vanilla", "stream", "slim_ribbon", "compact_pill", "standard", "tiles", "silk", "classic", "standard" },
@@ -2849,6 +2849,8 @@ do
         arcanum = { "kirintor", "channel", "slim_ribbon", "slim_bar", "squad_ribbon", "tiles", "arcane_comet", "hex_cell", "razor" },
         canopy = { "verdigris", "trestle", "compact_beam", "angled_chip", "squad_ribbon", "triage_cells", "silk", "shield", "angled_blade" },
         blackrockledger = { "blackrock", "ledger", "minimal_slate", "slim_bar", "compact", "triage_cells", "matte", "borderless", "razor" },
+        sunwell_prism = { "sunspire", "chevron", "twin_bevel", "mirror_wedge", "squad_ribbon", "tiles", "daybreak_prism", "shield", "split_chevron" },
+        abyssal_forge = { "abyssal", "monolith", "borderless_strip", "wide_badge", "ward_stack", "triage_cells", "pixel_arc", "hex_cell", "ward_triage" },
     }
     for i = 1, #ns.themes do
         local t = ns.themes[i]
@@ -2901,7 +2903,7 @@ do
 
     -- #34 & #53: 6 curated Nameplate looks & strict Combat-Color Immunity
     local npList = ns.extraLooks and ns.extraLooks.nameplates or {}
-    check(#npList, 6, "#34 six curated Nameplate looks")
+    check(#npList, 8, "#34 eight curated Nameplate looks")
     local forbiddenCombatKeys = {
         healthColor = true, healthCustom = true, healthGradient = true,
         threat = true, threatFill = true, threatAggro = true, threatWarn = true, threatLost = true,
@@ -3055,13 +3057,13 @@ do
     end
 
     -- 2. All 8 Looks categories have balanced counts (10, 6, 6, 6, 6, 9, 9, 6 = 58)
-    check(#ns.extraLooks.focus, 6, "#53 focus has 6 looks (3x2)")
-    check(#ns.extraLooks.tot, 6, "#53 tot has 6 looks (3x2)")
+    check(#ns.extraLooks.focus, 8, "#59 focus has 8 looks (4x2)")
+    check(#ns.extraLooks.tot, 8, "#59 tot has 8 looks (4x2)")
     check(#ns.extraLooks.party, 6, "#53 party has 6 looks (3x2)")
     check(#ns.extraLooks.raid, 6, "#53 raid has 6 looks (3x2)")
-    check(#ns.extraLooks.castbars, 9, "#53 castbars has 9 looks (3x3)")
+    check(#ns.extraLooks.castbars, 12, "#59 castbars has 12 looks (4x3)")
     check(#ns.extraLooks.actionbars, 9, "#53 actionbars has 9 looks (3x3)")
-    check(#ns.extraLooks.nameplates, 6, "#53 nameplates has 6 looks (3x2)")
+    check(#ns.extraLooks.nameplates, 8, "#59 nameplates has 8 looks (4x2)")
 
     -- 3. Channel writes tide barFx; switching to Anvil restores saved barFx; partyCastbar <= 14
     seedFrames()
@@ -3308,6 +3310,132 @@ do
     ns.deleteMyPreset(1)
     ns.looksSlash("off")
     check(userRestored(), true, "#53 off restores original frame snapshot cleanly")
+end
+
+-- Issue #59 (v0.10.0): DaylightUI v2.4.0-v2.5.2 Visual & Geometry Upgrade
+do
+    -- 1. Chevron Blade writes opposing dual slants, steep lean, tall 3D portrait, hairline ring
+    seedFrames()
+    ns.looksSlash("chevron")
+    check(sets.UnitFrames["player.slant"], true, "#59 chevron sets player.slant")
+    check(sets.UnitFrames["player.slantOuter"], true, "#59 chevron sets player.slantOuter")
+    check(sets.UnitFrames["player.slantUnder"], true, "#59 chevron sets player.slantUnder")
+    check(sets.UnitFrames["player.slantUnderOuter"], true, "#59 chevron sets player.slantUnderOuter")
+    check(sets.UnitFrames["player.ownAngle"], true, "#59 chevron sets player.ownAngle")
+    check(sets.UnitFrames["player.lean"], 0.85, "#59 chevron sets player.lean")
+    check(sets.UnitFrames["player.portrait"], "3d", "#59 chevron sets player.portrait = 3d")
+    check(sets.UnitFrames["player.portraitShape"], "square", "#59 chevron sets player.portraitShape = square")
+    check(sets.UnitFrames["player.portraitBox"], "tall", "#59 chevron sets player.portraitBox = tall")
+    check(sets.UnitFrames["player.portraitRingWidth"], "hairline", "#59 chevron sets player.portraitRingWidth = hairline")
+    check(sets.UnitFrames["player.shell.borderColor"], "shell", "#59 chevron sets player.shell.borderColor = shell")
+
+    -- 2. Monolith writes wide ringless portrait, accent rim, molten barFx, and target-only flip
+    ns.looksSlash("monolith")
+    check(sets.UnitFrames["player.portraitBox"], "wide", "#59 monolith sets player.portraitBox = wide")
+    check(sets.UnitFrames["player.portraitRingWidth"], "none", "#59 monolith sets player.portraitRingWidth = none")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#59 monolith sets player.shell.borderColor = accent")
+    check(sets.UnitFrames["player.barFx.health.style"], "molten", "#59 monolith sets player.barFx.health.style = molten")
+    check(sets.UnitFrames["player.barFx.health.flip"], false, "#59 monolith keeps player.barFx.health.flip = false")
+    check(sets.UnitFrames["target.barFx.health.flip"], true, "#59 monolith sets target.barFx.health.flip = true")
+    -- Switching to Daylight Standard resets all geometry, borderColor, and restores barFx cleanly
+    ns.looksSlash("beam")
+    check(sets.UnitFrames["player.slantOuter"], false, "#59 switching to beam resets slantOuter")
+    check(sets.UnitFrames["player.portraitBox"], "square", "#59 switching to beam resets portraitBox")
+    check(sets.UnitFrames["player.shell.borderColor"], "shell", "#59 switching to beam resets shell.borderColor")
+    check(sets.UnitFrames["player.barFx.health.style"], userValue("player.barFx.health.style"), "#59 switching to beam restores saved barFx.health.style")
+
+    -- 3. Focus: Twin Bevel & Rimless Focus
+    ns.looksSlash("twin_bevel")
+    check(sets.UnitFrames["focus.slantOuter"], true, "#59 twin_bevel sets focus.slantOuter")
+    check(sets.UnitFrames["focus.lean"], 0.8, "#59 twin_bevel sets focus.lean")
+    check(sets.UnitFrames["focus.portraitBox"], "tall", "#59 twin_bevel sets focus.portraitBox = tall")
+    check(sets.UnitFrames["focus.portraitRingWidth"], "hairline", "#59 twin_bevel sets focus.portraitRingWidth = hairline")
+    check(sets.UnitFrames["focus.shell.borderColor"], "accent", "#59 twin_bevel sets focus.shell.borderColor = accent")
+    ns.looksSlash("borderless_strip")
+    check(sets.UnitFrames["focus.portrait"], "none", "#59 borderless_strip sets focus.portrait = none")
+    check(sets.UnitFrames["focus.shell.borderPx"], 1, "#59 borderless_strip sets focus.shell.borderPx = 1")
+    check(sets.UnitFrames["focus.shell.borderColor"], "accent", "#59 borderless_strip sets focus.shell.borderColor = accent")
+    check(sets.UnitFrames["focus.barFx.health.style"], "cinders", "#59 borderless_strip sets focus.barFx.health.style = cinders")
+
+    -- 4. ToT: Mirror Wedge & Wide Crest
+    ns.looksSlash("mirror_wedge")
+    check(sets.UnitFrames["targettarget.slantOuter"], true, "#59 mirror_wedge sets targettarget.slantOuter")
+    check(sets.UnitFrames["targettarget.lean"], 0.85, "#59 mirror_wedge sets targettarget.lean")
+    check(sets.UnitFrames["targettarget.shell.borderColor"], "accent", "#59 mirror_wedge sets targettarget.shell.borderColor = accent")
+    check(sets.UnitFrames["targettarget.barFx.health.flip"], true, "#59 mirror_wedge sets targettarget.barFx.health.flip = true")
+    ns.looksSlash("wide_badge")
+    check(sets.UnitFrames["targettarget.portrait"], "class", "#59 wide_badge sets targettarget.portrait = class")
+    check(sets.UnitFrames["targettarget.portraitBox"], "wide", "#59 wide_badge sets targettarget.portraitBox = wide")
+    check(sets.UnitFrames["targettarget.portraitRingWidth"], "none", "#59 wide_badge sets targettarget.portraitRingWidth = none")
+    check(sets.UnitFrames["targettarget.showPercent"], true, "#59 wide_badge sets targettarget.showPercent = true")
+
+    -- 5. Cast Bars: Daybreak Prism, Pixel Arc, Liquid Slosh (with target/focus flip & partyCastbar <= 14)
+    ns.looksSlash("daybreak_prism")
+    check(sets.UnitFrames["playerCastbar.slantLeft"], true, "#59 daybreak_prism sets slantLeft")
+    check(sets.UnitFrames["playerCastbar.slantUnder"], true, "#59 daybreak_prism sets slantUnder")
+    check(sets.UnitFrames["playerCastbar.slantUnderLeft"], true, "#59 daybreak_prism sets slantUnderLeft")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "daybreak", "#59 daybreak_prism sets daybreak barFx")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#59 daybreak_prism sets accent rim")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#59 daybreak_prism clamps partyCastbar height <= 14")
+
+    ns.looksSlash("pixel_arc")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelarc", "#59 pixel_arc sets pixelarc barFx")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#59 pixel_arc sets accent shadow")
+    check(sets.UnitFrames["playerCastbar.shell.shadowPx"], 4, "#59 pixel_arc sets shadowPx = 4")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#59 pixel_arc clamps partyCastbar height <= 14")
+
+    ns.looksSlash("slosh_vial")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "slosh", "#59 slosh_vial sets slosh barFx")
+    check(sets.UnitFrames["playerCastbar.barFx.flip"], false, "#59 slosh_vial keeps playerCastbar flip = false")
+    check(sets.UnitFrames["targetCastbar.barFx.flip"], true, "#59 slosh_vial sets targetCastbar flip = true")
+    check(sets.UnitFrames["focusCastbar.barFx.flip"], true, "#59 slosh_vial sets focusCastbar flip = true")
+    check(sets.UnitFrames["partyCastbar.barFx.flip"], false, "#59 slosh_vial keeps partyCastbar flip = false")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#59 slosh_vial clamps partyCastbar height <= 14")
+
+    -- 6. Nameplates: Split Chevron & Ward Triage
+    ns.looksSlash("split_chevron")
+    check(sets.Nameplates["width"], 164, "#59 split_chevron width = 164")
+    check(sets.Nameplates["height"], 14, "#59 split_chevron height = 14")
+    check(sets.Nameplates["slantLeft"], true, "#59 split_chevron slantLeft = true")
+    check(sets.Nameplates["slantUnder"], true, "#59 split_chevron slantUnder = true")
+    check(sets.Nameplates["slantUnderLeft"], true, "#59 split_chevron slantUnderLeft = true")
+    check(sets.Nameplates["slantAngle"], 0.85, "#59 split_chevron slantAngle = 0.85")
+    check(sets.Nameplates["barFx.cast.style"], "pixelblaze", "#59 split_chevron cast barFx = pixelblaze")
+
+    ns.looksSlash("ward_triage")
+    check(sets.Nameplates["width"], 172, "#59 ward_triage width = 172")
+    check(sets.Nameplates["height"], 18, "#59 ward_triage height = 18")
+    check(sets.Nameplates["debuffSwipe"], true, "#59 ward_triage debuffSwipe = true")
+    check(sets.Nameplates["friendly.levelColor"], "class", "#59 ward_triage friendly.levelColor = class")
+
+    -- 7. Two Showcase Core Presets: Sunwell Prism & Abyssal Forge
+    ns.looksSlash("sunwell_prism")
+    check(palDb.palette, "sunspire", "#59 sunwell_prism sets sunspire palette")
+    check(sets.UnitFrames["player.portraitBox"], "tall", "#59 sunwell_prism applies chevron frame")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "daybreak", "#59 sunwell_prism applies daybreak_prism castbar")
+    check(sets.Nameplates["barFx.cast.style"], "pixelblaze", "#59 sunwell_prism applies split_chevron nameplates")
+
+    ns.looksSlash("abyssal_forge")
+    check(palDb.palette, "abyssal", "#59 abyssal_forge sets abyssal palette")
+    check(sets.UnitFrames["player.portraitBox"], "wide", "#59 abyssal_forge applies monolith frame")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelarc", "#59 abyssal_forge applies pixel_arc castbar")
+    check(sets.Nameplates["debuffSwipe"], true, "#59 abyssal_forge applies ward_triage nameplates")
+
+    -- 8. Style.RestColorsOf external edit detection on general.borderColor / shadowColor
+    sets.general.borderColor = "custom"
+    local custBorder = ns.detectCustomizedLayers()
+    check(custBorder.colours, true, "#59 external general.borderColor = custom detected as customized")
+    sets.general.borderColor = "shell"
+    sets.general.shadowColor = "class"
+    local custShadow = ns.detectCustomizedLayers()
+    check(custShadow.colours, true, "#59 external general.shadowColor = class detected as customized")
+    sets.general.shadowColor = "black"
+    local custClean = ns.detectCustomizedLayers()
+    check(custClean.colours, nil, "#59 default borderColor/shadowColor clears colours customized state")
+
+    -- 9. Clean up
+    ns.looksSlash("off")
+    check(userRestored(), true, "#59 off restores original frame snapshot cleanly")
 end
 
 if failures > 0 then
