@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.5] - 2026-11-29
+
+### Added
+- **Named My Presets (Inline Save & Rename):** Clicking `+ Save Current` on an empty **My Presets** slot now opens a compact inline input pre-filled with a smart default name (e.g., `Hearthnight 1`, `Snug 1`, or `Custom 1`) where `Enter` saves and `Esc` cancels. Existing slots can be renamed anytime via double-click or the subtle `Aa` rename button next to `×`.
+- **Recipe Pane Sync for My Presets:** Selecting or applying a **My Presets** slot updates the Recipe pane header to `[Slot Name] Recipe`, shows a concise auto-generated summary of its layers, and populates all 9 cells in the 3×3 Recipe grid.
+- **External DaylightUI Edit Detection (`(customized)`):** Applying any Preset, My Preset, or Look records a fingerprint of the exact values written for Palettes-owned keys across all 8 Looks layers (strictly excluding frame positions/anchors, class/combat/reaction colors, `textOutline`, and `textShadow`). External DaylightUI edits are detected on panel open and live `SettingChanged` events, appending `(customized)` to the active Preset/Recipe header and diverged Looks cards, listing modified layers, and offering a compact `Re-apply [Preset]` link to reset cleanly.
+- **Capture Live Custom Overrides in `+ Save Current`:** Saving a **My Presets** slot captures both the 9 base layer IDs and any live overrides on Palettes-owned keys, marks overridden layers as `[Look Name] (customized)` in the 3×3 Recipe grid, and restores both base layers and custom overrides through the standard preview, snapshot, and combat-lockdown queue pipeline.
+
+### Fixed
+- **Pre-v0.9.5 customized Player/Target looks:** Upgrading without an existing `appliedFingerprint` no longer modifies any live settings or falls back to `Beam` when a saved look (such as **Flagon**) was tweaked in DaylightUI—it resolves directly to `Flagon (customized)`.
+
 ## [0.9.0] - 2026-11-27
 
 ### Added
