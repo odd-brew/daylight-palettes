@@ -1,30 +1,26 @@
-## Palettes v0.9.0
+## Palettes v0.9.5
 
-A major content expansion adding **10 new dark colour palettes** (45 total), **12 new Looks across all 8 categories** (58 total), and **4 new 9-layer Core Presets** (10 total in a compact 5×2 grid).
+A UX polish release adding **inline-named My Presets**, full **Recipe pane sync**, **`(customized)` external DaylightUI edit detection**, and **custom override capture** inside `+ Save Current`.
 
 ### Added
-- **+10 Colour Palettes (35 → 45 Total):**
-  - **Dark (+5 → 20):** **Verdier** (`verdigris`), **Abyssal** (`abyssal`), **Cinderclay** (`cinderclay`), **Lichen** (`lichen`), and **Twilight** (`twilight`).
-  - **Realm (+5 → 16):** **Dalaran** (`kirintor`), **Silvermoon** (`sunspire`), **Blackrock** (`blackrock`), **Stranglethorn** (`stranglethorn`), and **Winterspring** (`winterspring`).
-  - All 10 palettes use dark base surfaces (`L* <= 28`), pass all WCAG contrast floors, preserve combat-color immunity, and include precomputed class chrome shades.
-- **+12 Looks Across All 8 Categories (46 → 58 Total):**
-  - **Player/Target (8 → 10, 5×2):** **Anvil** (`anvil`) and **Channel** (`channel`, with gentle tide health FX and clean snapshot restore).
-  - **Focus (5 → 6, 3×2):** **Watch Plate** (`watch_plate`).
-  - **ToT (5 → 6, 3×2):** **Angled Chip** (`angled_chip`).
-  - **Party (4 → 6, 3×2):** **Squad Ribbon** (`squad_ribbon`) and **Ward Stack** (`ward_stack`).
-  - **Raid (5 → 6, 3×2):** **Triage Cells** (`triage_cells`).
-  - **Cast Bars (7 → 9, 3×3):** **Arcane Comet** (`arcane_comet`) and **Interrupt Flare** (`interrupt_flare`), with `partyCastbar` height safely clamped `<= 14px`.
-  - **Action Bars (7 → 9, 3×3):** **Hex Cell** (`hex_cell`) and **Chamfered Octagon** (`chamfer_oct`) with live hexagonal/octagonal masks in the Preview Deck.
-  - **Nameplates (5 → 6, 3×2):** **Angled Blade** (`angled_blade`).
-- **+4 Core Presets & Compact 5×2 Grid (6 → 10 Total):** Added **Bastion Line** (`bastionline`), **Dalaran Arcanum** (`arcanum`), **Verdant Canopy** (`canopy`), and **Blackrock Ledger** (`blackrockledger`), arranged in a compact 5×2 grid so the **Preset Recipe** and **My Presets** cards remain cleanly in frame.
-- **Expanded Slash Commands:** `/palettes` and `/looks` now resolve all new palette, look, and preset IDs and display names (including multi-word names) and respect combat lockdown queuing.
+- **Named My Presets (Inline Save & Rename):**
+  - Clicking `+ Save Current` on an empty **My Presets** slot opens a compact inline input box pre-filled with a smart default name (e.g., `Hearthnight 1`, `Snug 1`, or `Custom 1`) where `Enter` saves and `Esc` cancels.
+  - Existing **My Presets** slots can be renamed anytime via double-click or the subtle `Aa` rename button next to `×`.
+- **Recipe Pane Sync for My Presets:**
+  - Selecting or applying a **My Presets** slot updates the Recipe pane header to `[Slot Name] Recipe`, shows a concise auto-generated summary of its layers, and populates all 9 cells in the 3×3 Recipe grid (Colour + 8 Looks layers).
+- **Detect & Label `(customized)` External DaylightUI Edits:**
+  - Applying a Preset, My Preset, or Look records an applied fingerprint of the exact values written for Palettes-owned keys across all 8 Looks layers (strictly excluding frame anchors/positions, class/combat/reaction colors, `textOutline`, and `textShadow`).
+  - When the Palettes panel opens or DaylightUI settings change externally, modified layers are detected automatically—appending `(customized)` to the active Preset/Recipe header, noting which layers were modified in DaylightUI, labeling diverged base looks as `[Look Name] (customized)` on the **Looks** sub-tabs, and offering a compact `Re-apply [Preset]` link to reset back to clean values.
+- **Capture Custom DaylightUI Edits in `+ Save Current`:**
+  - Saving a **My Presets** slot captures both the 9 base layer IDs and any live overrides on Palettes-owned keys (never capturing frame positions/anchors or combat/class colors).
+  - Overridden layers are labeled `[Look Name] (customized)` in that saved preset's 3×3 Recipe grid, and previewing or applying the slot restores both base layers and saved overrides through the standard snapshot and combat-lockdown queue pipeline.
 
 ### Fixed
-- **Staged preset overrides:** Selecting an already-applied palette, frame, or extra look (such as ToT **Slim Bar** or Cast Bars **Brushed Metal**) while a preset with a different recipe value is staged now highlights, previews, and applies your override instead of falling back to the preset's recipe.
+- **Seamless upgrade for existing profiles:** Installing v0.9.5 never modifies existing DaylightUI settings when no fingerprint is stored yet, and pre-v0.9.5 customized Player/Target looks (such as **Flagon**) resolve accurately as `[Look] (customized)` instead of falling back to **Beam**.
 
 ### Install or update
 1. You need DaylightUI installed first.
-2. Download **Palettes-v0.9.0.zip** below.
+2. Download **Palettes-v0.9.5.zip** below.
 3. Unzip it into `Interface/AddOns`, replacing your old `Palettes` folder.
 4. In game, type `/reload`.
 
