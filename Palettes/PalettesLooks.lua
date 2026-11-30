@@ -1458,7 +1458,8 @@ function ns.categoryLookName(catKey, id)
 end
 
 local function matchFocusSettings(ptId)
-    local spec = LOOK_SPECS[resolveFrame(ptId) or wornFrame() or "beam"] or LOOK_SPECS.beam
+    local activeId = resolveFrame(ptId) or (type(ns.appliedFrameId) == "function" and ns.appliedFrameId()) or wornFrame() or "daylight_standard"
+    local spec = LOOK_SPECS[activeId] or LOOK_SPECS.daylight_standard
     return {
         style = spec.style,
         width = math.max(150, math.floor(spec.width * 0.85)),
@@ -1492,7 +1493,8 @@ local function matchFocusSettings(ptId)
 end
 
 local function matchTotSettings(ptId)
-    local spec = LOOK_SPECS[resolveFrame(ptId) or wornFrame() or "beam"] or LOOK_SPECS.beam
+    local activeId = resolveFrame(ptId) or (type(ns.appliedFrameId) == "function" and ns.appliedFrameId()) or wornFrame() or "daylight_standard"
+    local spec = LOOK_SPECS[activeId] or LOOK_SPECS.daylight_standard
     return {
         width = 116,
         height = 20,
@@ -2297,16 +2299,33 @@ function ns.readAppliedFingerprint()
     return copyLayerMap(readFingerprint())
 end
 
+local function appliedFrameId()
+    local w = wornFrame()
+    if w then return w end
+    local slot = activeSlot()
+    if type(slot) == "table" and type(slot.frame) == "string" then
+        local resolved = resolveFrame(slot.frame)
+        if resolved then return resolved end
+    end
+    local stored = select(1, readSetting("Palettes", "frame"))
+    if type(stored) == "string" then
+        local resolved = resolveFrame(stored)
+        if resolved then return resolved end
+    end
+    return nil
+end
+ns.appliedFrameId = appliedFrameId
+
 function ns.detectCustomizedLayers()
     local customized, ordered, diffs = {}, {}, {}
-    local fp = readFingerprint()
-    if type(fp) ~= "table" then return customized, ordered, diffs end
     local d = DaylightUI
     if type(d) ~= "table" or type(d.Get) ~= "function" then return customized, ordered, diffs end
+    local fp = readFingerprint()
+    local hasFp = type(fp) == "table"
     for i = 1, #ALL_LOOK_LAYERS do
         local lk = ALL_LOOK_LAYERS[i]
         if lk ~= "nameplates" or nameplatesModuleLoaded() then
-            local layerFp = fp[lk]
+            local layerFp = hasFp and fp[lk] or nil
             if type(layerFp) == "table" then
                 local layerDiffs = nil
                 for scope, paths in pairs(layerFp) do
@@ -2328,6 +2347,28 @@ function ns.detectCustomizedLayers()
                     ordered[#ordered + 1] = lk
                     diffs[lk] = layerDiffs
                 end
+            elseif lk == "player_target" then
+                local baseFrame = appliedFrameId()
+                if baseFrame and wornFrame() ~= baseFrame then
+                    local basePairs = categoryPairs("player_target", baseFrame)
+                    local layerDiffs = nil
+                    for p = 1, #basePairs do
+                        local scope, path, expected = basePairs[p][1], basePairs[p][2], basePairs[p][3]
+                        if ns.isOwnedLookKey("player_target", scope, path) then
+                            local liveVal, ok = readSetting(scope, path)
+                            if ok and valuesDiffer(liveVal, expected) then
+                                customized.player_target = true
+                                layerDiffs = layerDiffs or {}
+                                layerDiffs[scope] = layerDiffs[scope] or {}
+                                layerDiffs[scope][path] = liveVal
+                            end
+                        end
+                    end
+                    if customized.player_target then
+                        ordered[#ordered + 1] = "player_target"
+                        diffs.player_target = layerDiffs
+                    end
+                end
             end
         end
     end
@@ -2345,23 +2386,6 @@ function ns.onExternalSettingChanged(scope, path)
         refreshLooks()
     end
 end
-
-local function appliedFrameId()
-    local w = wornFrame()
-    if w then return w end
-    local slot = activeSlot()
-    if type(slot) == "table" and type(slot.frame) == "string" then
-        local resolved = resolveFrame(slot.frame)
-        if resolved then
-            local fp = readFingerprint()
-            if type(fp) == "table" and type(fp.player_target) == "table" then
-                return resolved
-            end
-        end
-    end
-    return nil
-end
-ns.appliedFrameId = appliedFrameId
 
 local function readLookPicks()
     local slot = activeSlot()
@@ -2580,7 +2604,7 @@ function ns.currentRecipe()
     local myRec = type(activeMy) == "table" and type(activeMy.recipe) == "table" and activeMy.recipe or nil
     return {
         palette = ns.screenPalette() or "off",
-        frame = appliedFrameId() or (myRec and myRec.frame) or (theme and theme.frame) or "beam",
+        frame = appliedFrameId() or (myRec and myRec.frame) or (theme and theme.frame) or "daylight_standard",
         focus = picks.focus or (myRec and myRec.focus) or (theme and theme.focus) or "match",
         tot = picks.tot or (myRec and myRec.tot) or (theme and theme.tot) or "match",
         party = picks.party or (myRec and myRec.party) or (theme and theme.party) or "standard",
@@ -5001,7 +5025,7 @@ local function buildLooksTabPage(row)
             or (type(staged) == "table" and staged.kind == "frame" and staged.id)
             or (stagedTheme and stagedTheme.frame)
             or (stagedRec and stagedRec.frame)
-        local activePT = stagedPT or appliedFrameId() or "beam"
+        local activePT = stagedPT or appliedFrameId() or "daylight_standard"
         local activePTName = partLabel("frame", activePT)
 
         for ck, list in pairs(catCards) do

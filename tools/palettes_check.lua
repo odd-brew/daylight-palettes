@@ -3287,6 +3287,23 @@ do
     check(palDb.palette, "ember", "#56 finishLooksCombat applies queued My Preset palette")
     check(sets.UnitFrames["player.height"], 58, "#56 finishLooksCombat restores queued My Preset custom override")
 
+    -- 12. Regression: pre-v0.9.5 customized Flagon (no appliedFingerprint yet) must resolve to Flagon (customized), never Beam
+    ns.looksSlash("flagon")
+    account.appliedFingerprint = nil
+    ui:Set("UnitFrames", "player.height", 44)
+    check(ns.appliedFrameId(), "flagon", "#56 pre-v0.9.5 customized Flagon resolves to flagon, not nil/beam")
+    check(ns.currentRecipe().frame, "flagon", "#56 currentRecipe preserves flagon without fingerprint")
+    local custLegacy = ns.detectCustomizedLayers()
+    check(custLegacy.player_target, true, "#56 pre-v0.9.5 customized Flagon detected as customized")
+    looksRow.UpdateLooks()
+    local flagonLine
+    for i = 1, #looksRow.lines do
+        if looksRow.lines[i].catKey == "player_target" and looksRow.lines[i].id == "flagon" then
+            flagonLine = looksRow.lines[i]
+        end
+    end
+    check(flagonLine and flagonLine.name.words, "Flagon (customized)", "#56 Looks tab labels pre-v0.9.5 customized Flagon cleanly")
+
     -- Clean up slot 1 and restore
     ns.deleteMyPreset(1)
     ns.looksSlash("off")
