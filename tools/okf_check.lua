@@ -1,10 +1,15 @@
--- OKF v0.3 knowledge bundle validator for odd-brew/daylight-palettes.
+-- CSDM + OKF v0.3 knowledge bundle validator for odd-brew/daylight-palettes.
 -- Runs under plain Lua 5.1 (matching .github/workflows/checks.yml).
 -- Verifies:
---   1. Every Markdown file under knowledge/ has valid YAML frontmatter (type, title).
---   2. No broken internal relative Markdown links or [[wikilinks]].
---   3. Numeric threshold parity between knowledge/standards/colour-contract.md
+--   1. Every Markdown file under knowledge/ has valid OKF YAML frontmatter (type, title).
+--   2. Every CSDM relationship path (x-depends-on-tech-services, x-supports-offerings,
+--      x-governed-by, x-realizes-capabilities, x-delivered-by-app-service) resolves
+--      to an existing file under knowledge/.
+--   3. No broken internal relative Markdown links or [[wikilinks]].
+--   4. Numeric threshold parity between knowledge/foundation/colour-contract.md
 --      and active assertions in tools/palettes_check.lua.
+--   5. CI inventory parity between knowledge/foundation/ and PalettesColors.lua /
+--      PalettesLooks.lua (palette counts, 8 Looks categories, Core/Novelty presets).
 
 local failures = {}
 
@@ -40,6 +45,24 @@ local function unquote(s)
         return s:sub(2, -2)
     end
     return s
+end
+
+local function parseValue(raw)
+    raw = trim(raw)
+    if raw:sub(1, 1) == "[" and raw:sub(-1) == "]" then
+        local inner = trim(raw:sub(2, -2))
+        local list = {}
+        if inner ~= "" then
+            for item in (inner .. ","):gmatch("([^,]+),") do
+                item = unquote(item)
+                if item ~= "" then
+                    list[#list + 1] = item
+                end
+            end
+        end
+        return list
+    end
+    return unquote(raw)
 end
 
 local function dirname(path)
@@ -90,14 +113,14 @@ local function parseFrontmatter(text)
                     meta[k] = {}
                     nestedKey = k
                 else
-                    meta[k] = unquote(v)
+                    meta[k] = parseValue(v)
                     nestedKey = nil
                 end
             else
                 if not nestedKey or type(meta[nestedKey]) ~= "table" then
                     return nil, "unexpected indented YAML key: " .. k
                 end
-                meta[nestedKey][k] = unquote(v)
+                meta[nestedKey][k] = parseValue(v)
             end
         end
     end
@@ -141,21 +164,35 @@ local requiredFiles = {
     "knowledge/index.md",
     "knowledge/log.md",
     "knowledge/WIKI_WORKFLOW.md",
-    "knowledge/services/daylightui-api.md",
-    "knowledge/standards/boundaries.md",
-    "knowledge/standards/colour-contract.md",
-    "knowledge/standards/looks-and-presets-contract.md",
+    "knowledge/foundation/boundaries.md",
+    "knowledge/foundation/colour-contract.md",
+    "knowledge/foundation/looks-and-presets-contract.md",
+    "knowledge/design/capabilities.md",
+    "knowledge/services/palettes-business-service.md",
+    "knowledge/services/palettes-app-service.md",
+    "knowledge/services/daylightui-tech-service.md",
+    "knowledge/catalog/ci-inventory.md",
 }
 
 for _, req in ipairs(requiredFiles) do
     if not fileExists(req) then
-        fail("missing required OKF file: " .. req)
+        fail("missing required CSDM/OKF file: " .. req)
     end
 end
 
--- 2. Validate frontmatter and internal links across every knowledge/**/*.md file
+-- 2. Validate frontmatter, CSDM relationship links, and internal links
+local csdmRefFields = {
+    "x-depends-on-tech-services",
+    "x-supports-offerings",
+    "x-governed-by",
+    "x-realizes-capabilities",
+    "x-delivered-by-app-service",
+}
+
 local metas = {}
+local bodies = {}
 local linkCount = 0
+local csdmLinkCount = 0
 
 for _, path in ipairs(files) do
     local text = readAll(path)
@@ -167,11 +204,31 @@ for _, path in ipairs(files) do
             fail(path .. ": " .. tostring(err))
         else
             metas[path] = meta
+            bodies[path] = body or ""
             if type(meta.type) ~= "string" or meta.type == "" then
                 fail(path .. ": frontmatter missing required 'type' field")
             end
             if type(meta.title) ~= "string" or meta.title == "" then
                 fail(path .. ": frontmatter missing required 'title' field")
+            end
+
+            -- Validate CSDM relationship references resolve to files under knowledge/
+            for _, field in ipairs(csdmRefFields) do
+                local val = meta[field]
+                if val ~= nil then
+                    local refs = (type(val) == "table") and val or { val }
+                    for _, ref in ipairs(refs) do
+                        if type(ref) ~= "string" or ref == "" then
+                            fail(path .. ": invalid empty CSDM reference in '" .. field .. "'")
+                        else
+                            csdmLinkCount = csdmLinkCount + 1
+                            local resolved = normalizePath("knowledge/" .. ref)
+                            if not fileExists(resolved) then
+                                fail(path .. ": broken CSDM reference '" .. field .. ": " .. ref .. "' (expected '" .. resolved .. "')")
+                            end
+                        end
+                    end
+                end
             end
 
             local cleanBody = stripCode(body or "")
@@ -221,7 +278,7 @@ for _, path in ipairs(files) do
 end
 
 -- 3. Verify numeric threshold parity between colour-contract.md and tools/palettes_check.lua
-local colourPath = "knowledge/standards/colour-contract.md"
+local colourPath = "knowledge/foundation/colour-contract.md"
 local colourMeta = metas[colourPath]
 local checkLua = readAll("tools/palettes_check.lua")
 
@@ -264,6 +321,86 @@ else
     end
 end
 
+-- 4. Verify CI inventory parity against PalettesColors.lua and PalettesLooks.lua
+local colorsChunk, colorsErr = loadfile("Palettes/PalettesColors.lua")
+local paletteCount = 0
+if not colorsChunk then
+    fail("could not load Palettes/PalettesColors.lua: " .. tostring(colorsErr))
+else
+    local ns = {}
+    setfenv(colorsChunk, {
+        math = math, string = string, table = table,
+        pairs = pairs, ipairs = ipairs, type = type, tonumber = tonumber,
+    })
+    local ok, runErr = pcall(colorsChunk, "Palettes", ns)
+    if not ok then
+        fail("error running Palettes/PalettesColors.lua: " .. tostring(runErr))
+    else
+        local darkN = ns.groups and ns.groups[1] and #ns.groups[1].ids or 0
+        local classN = ns.groups and ns.groups[2] and #ns.groups[2].ids or 0
+        local realmN = ns.groups and ns.groups[3] and #ns.groups[3].ids or 0
+        paletteCount = darkN + classN + realmN
+
+        local cb = bodies[colourPath] or ""
+        local docTotal = tonumber(cb:match("%*%*(%d+) dark palettes%*%*"))
+        local docDark = tonumber(cb:match("`dark` %(`Dark`%): (%d+) palettes"))
+        local docClass = tonumber(cb:match("`class` %(`Class themes`%): (%d+) palettes"))
+        local docRealm = tonumber(cb:match("`realm` %(`Realm themes`%): (%d+) palettes"))
+
+        if docTotal ~= paletteCount then
+            fail("inventory drift: colour-contract.md states " .. tostring(docTotal) .. " dark palettes vs " .. tostring(paletteCount) .. " in PalettesColors.lua")
+        end
+        if docDark ~= darkN then
+            fail("inventory drift: colour-contract.md dark count is " .. tostring(docDark) .. " vs " .. tostring(darkN) .. " in PalettesColors.lua")
+        end
+        if docClass ~= classN then
+            fail("inventory drift: colour-contract.md class count is " .. tostring(docClass) .. " vs " .. tostring(classN) .. " in PalettesColors.lua")
+        end
+        if docRealm ~= realmN then
+            fail("inventory drift: colour-contract.md realm count is " .. tostring(docRealm) .. " vs " .. tostring(realmN) .. " in PalettesColors.lua")
+        end
+    end
+end
+
+local looksPath = "knowledge/foundation/looks-and-presets-contract.md"
+local looksLua = readAll("Palettes/PalettesLooks.lua")
+local presetCount = 0
+if not looksLua then
+    fail("missing Palettes/PalettesLooks.lua for inventory parity check")
+else
+    local lb = bodies[looksPath] or ""
+    local expectedCategories = {
+        "player_target", "focus", "tot", "party", "raid", "castbars", "actionbars", "nameplates",
+    }
+    for _, cat in ipairs(expectedCategories) do
+        if not looksLua:find('{ key = "' .. cat .. '"', 1, true) then
+            fail("inventory drift: Looks category '" .. cat .. "' missing from PalettesLooks.lua")
+        end
+        if not lb:find("`" .. cat .. "`", 1, true) then
+            fail("inventory drift: Looks category '" .. cat .. "' missing from " .. looksPath)
+        end
+    end
+
+    local _, totalPresets = looksLua:gsub("rationale%s*=", "")
+    local _, noveltyPresets = looksLua:gsub('category%s*=%s*"novelty"', "")
+    local corePresets = totalPresets - noveltyPresets
+    presetCount = totalPresets
+
+    local docTotalPresets = tonumber(lb:match("(%d+) total presets"))
+    local docCorePresets = tonumber(lb:match("`\"core\"`, (%d+) presets"))
+    local docNoveltyPresets = tonumber(lb:match("`category = \"novelty\"`, (%d+) presets"))
+
+    if docTotalPresets ~= totalPresets then
+        fail("inventory drift: looks-and-presets-contract.md states " .. tostring(docTotalPresets) .. " total presets vs " .. tostring(totalPresets) .. " in PalettesLooks.lua")
+    end
+    if docCorePresets ~= corePresets then
+        fail("inventory drift: looks-and-presets-contract.md Core count is " .. tostring(docCorePresets) .. " vs " .. tostring(corePresets) .. " in PalettesLooks.lua")
+    end
+    if docNoveltyPresets ~= noveltyPresets then
+        fail("inventory drift: looks-and-presets-contract.md Novelty count is " .. tostring(docNoveltyPresets) .. " vs " .. tostring(noveltyPresets) .. " in PalettesLooks.lua")
+    end
+end
+
 if #failures > 0 then
     for i = 1, #failures do
         io.stderr:write("FAIL: " .. failures[i] .. "\n")
@@ -272,6 +409,6 @@ if #failures > 0 then
 end
 
 print(string.format(
-    "OKF check passed: %d knowledge files, %d internal links verified, 4/4 colour thresholds match tools/palettes_check.lua.",
-    #files, linkCount
+    "CSDM + OKF check passed: %d knowledge files, %d CSDM refs, %d internal links, 4/4 colour thresholds, %d palettes, 8 Looks categories, %d presets verified.",
+    #files, csdmLinkCount, linkCount, paletteCount, presetCount
 ))

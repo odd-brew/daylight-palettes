@@ -1,36 +1,49 @@
 ---
 type: index
-title: Daylight Palettes Configuration & Governance Knowledge Base
+title: Daylight Palettes CSDM & Configuration Governance Knowledge Base
 okf_version: "0.3"
 status: active
 trust: human-attested
 x-repo: odd-brew/daylight-palettes
 x-addon-version: "1.0.1+"
+x-owner: odd-brew
 ---
 
-# Daylight Palettes Configuration & Governance Knowledge Base
+# Daylight Palettes CSDM & Configuration Governance Knowledge Base
 
-This `/knowledge` bundle is the Git-native configuration governance layer for [`odd-brew/daylight-palettes`](https://github.com/odd-brew/daylight-palettes), structured with **Google's Open Knowledge Format (OKF v0.3)** and maintained via the **LLM-Wiki** protocol. It codifies non-negotiable addon invariants, data schemas, and upstream integration contracts without modifying Lua runtime behavior.
+This `/knowledge` bundle models [`odd-brew/daylight-palettes`](https://github.com/odd-brew/daylight-palettes) as a Git-native **Common Service Data Model (CSDM)** service portfolio using **Google's Open Knowledge Format (OKF v0.3)** and the **LLM-Wiki** maintenance loop—governing configuration data as code without modifying Lua runtime behavior.
 
 ## Mandatory Pre-Flight Rule for Agents & Contributors
 
-> **Before proposing, generating, or reviewing any new Colour, Look, or Preset**, you MUST read [`standards/boundaries.md`](standards/boundaries.md) first, followed by the relevant contract in `standards/`. Proposals that violate combat-color immunity, Neon glow separation, forbidden DaylightUI keys, WCAG contrast floors, or retired identifier guards must be rejected.
+> **Before proposing, generating, or reviewing any configuration change** (Colour, Look, Preset, or DaylightUI integration), you MUST read [`foundation/boundaries.md`](foundation/boundaries.md) and the relevant `foundation/` standards and `services/` contracts first. Proposals that violate combat-color immunity, Neon glow separation, forbidden DaylightUI keys, WCAG contrast floors, or retired identifier guards must be rejected.
 
-## Deterministic Routing Table
+## CSDM Service Portfolio Routing Table
 
-| Area | Document | Purpose |
-| :--- | :--- | :--- |
-| **Hard Guardrails** | [`standards/boundaries.md`](standards/boundaries.md) | Combat-color & layout immunity, Neon glow exclusion, forbidden DaylightUI keys, and retired/reserved identifiers. |
-| **Colour Data Model** | [`standards/colour-contract.md`](standards/colour-contract.md) | `sheet()` schema, WCAG contrast floors, `L* <= 28` cap, 3-colour split XP bar rule, `castGradient`, and border/shadow accent precedence. |
-| **Looks & Presets** | [`standards/looks-and-presets-contract.md`](standards/looks-and-presets-contract.md) | All 8 Looks categories, `Daylight Standard` baseline, `partyCastbar.height <= 14` clamp, bar slant alignment, and 9-layer Preset schema (`Core` vs `Novelty`). |
-| **Upstream Integration** | [`services/daylightui-api.md`](services/daylightui-api.md) | `DaylightUI.API.For("Palettes")` contract (`Override`, `Batch`, `Style.RestColorsOf`, Reset/Restore/Undo snapshots, and `PLAYER_REGEN_ENABLED` combat queuing). |
-| **Maintenance Protocol** | [`WIKI_WORKFLOW.md`](WIKI_WORKFLOW.md) | 3-step LLM-Wiki loop: Ingest (upstream drift & PR specs), Query/Guardrail Check, and Lint/Audit. |
-| **Change Log** | [`log.md`](log.md) | Chronological record of knowledge base updates, upstream syncs, and validation runs. |
-| **Catalog (Planned)** | `catalog/` *(reserved)* | Future machine-generated indexes of active Colours, Looks, and Presets derived from `PalettesColors.lua` and `PalettesLooks.lua`. |
+| CSDM Domain | Document | CSDM Entity | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Foundation** | [`foundation/boundaries.md`](foundation/boundaries.md) | `policy` | Combat-color & layout immunity, Neon glow exclusion, forbidden DaylightUI keys, and retired/reserved identifiers. |
+| **Foundation** | [`foundation/colour-contract.md`](foundation/colour-contract.md) | `standard` | `sheet()` data model, WCAG contrast floors, `L* <= 28` cap, 3-colour split XP bar rule, `castGradient`, and border/shadow accent precedence. |
+| **Foundation** | [`foundation/looks-and-presets-contract.md`](foundation/looks-and-presets-contract.md) | `standard` | All 8 Looks categories, `Daylight Standard` baseline, `partyCastbar.height <= 14` clamp, bar slant alignment, and 9-layer Preset schema (`Core` vs `Novelty`). |
+| **Design & Planning** | [`design/capabilities.md`](design/capabilities.md) | `business-capability` | Core player-facing capabilities delivered by Palettes. |
+| **Sell / Consume** | [`services/palettes-business-service.md`](services/palettes-business-service.md) | `business-service` | Player-facing Palettes Business Service, its 3 Service Offerings, and player SLAs. |
+| **Manage Technical Services** | [`services/palettes-app-service.md`](services/palettes-app-service.md) | `application-service` | Runtime Lua modules, SavedVariables persistence (`My Presets`), slash commands, and combat lockdown queuing. |
+| **Manage Technical Services** | [`services/daylightui-tech-service.md`](services/daylightui-tech-service.md) | `technical-service` | Upstream `dayightt/DaylightUI` technical service (`DaylightUI.API.For("Palettes")`, `Override`, `Batch`, `Style.RestColorsOf`, upstream modules). |
+| **Configuration Items** | [`catalog/ci-inventory.md`](catalog/ci-inventory.md) | `configuration-item-catalog` | Governed Lua CI classes (Colour Palettes, Look Definitions, Preset Recipes, Runtime Snapshots), counts, and standard bindings. |
+| **Governance Ops** | [`WIKI_WORKFLOW.md`](WIKI_WORKFLOW.md) | `standard` | 3-step LLM-Wiki & CSDM blast-radius maintenance protocol (Ingest, Query/Guardrail Check, Lint/Audit). |
+| **Governance Ops** | [`log.md`](log.md) | `log` | Chronological audit trail of knowledge base updates, CSDM blast-radius traces, and validation runs. |
+
+## CSDM Dependency Graph
+
+```text
+design/capabilities.md (business-capability)
+  └── realized by ──► services/palettes-business-service.md (business-service + 3 offerings)
+        └── delivered by ──► services/palettes-app-service.md (application-service)
+              ├── governed by ──► foundation/boundaries.md, foundation/colour-contract.md, foundation/looks-and-presets-contract.md
+              ├── manages CIs ──► catalog/ci-inventory.md (configuration-item-catalog)
+              └── depends on  ──► services/daylightui-tech-service.md (upstream technical-service)
+```
 
 ## Automated Verification
-
-Both configuration code and this OKF knowledge bundle are verified in CI (`.github/workflows/checks.yml`):
 
 ```bash
 lua5.1 tools/palettes_check.lua

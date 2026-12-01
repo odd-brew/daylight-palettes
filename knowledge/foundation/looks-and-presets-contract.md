@@ -1,17 +1,20 @@
 ---
 type: standard
-title: Looks Categories, Slant Alignment & 9-Layer Preset Contract
+title: Looks Categories, Slant Alignment & 9-Layer Preset Standard
 okf_version: "0.3"
 status: active
 trust: human-attested
+x-csdm-domain: foundation
+x-csdm-entity: standard
+x-owner: odd-brew
 x-enforced-by: tools/palettes_check.lua
 ---
 
-# Looks Categories, Slant Alignment & 9-Layer Preset Contract
+# Looks Categories, Slant Alignment & 9-Layer Preset Standard
 
-This standard defines the 8 Looks categories, baseline reset requirements, cast bar height clamping, slant geometry alignment, and the 9-layer Preset schema implemented in `Palettes/PalettesLooks.lua`.
+This CSDM Foundation standard defines the 8 Looks categories, baseline reset requirements, cast bar height clamping, slant geometry alignment, and the 9-layer Preset schema implemented in `Palettes/PalettesLooks.lua`.
 
-See also [`boundaries.md`](boundaries.md) and [`colour-contract.md`](colour-contract.md).
+See also [`boundaries.md`](boundaries.md), [`colour-contract.md`](colour-contract.md), and [`catalog/ci-inventory.md`](../catalog/ci-inventory.md).
 
 ---
 
@@ -31,7 +34,7 @@ See also [`boundaries.md`](boundaries.md) and [`colour-contract.md`](colour-cont
 | 8 | `nameplates` | `Nameplates` | Nameplates | `standard` |
 
 - Categories `focus` and `tot` may also provide a `match` option that mirrors the active `player_target` frame silhouette.
-- Module-absent safety: if a DaylightUI sub-module (e.g., Nameplates or ActionBars) is not loaded, Looks writes for that scope must skip cleanly without error.
+- Module-absent safety: if a DaylightUI sub-module (e.g., `DaylightUI_Nameplates` or `DaylightUI_ActionBars`) is not loaded, Looks writes for that scope must skip cleanly without error.
 
 ---
 
@@ -79,4 +82,4 @@ Every preset table must provide:
 ### Sub-Tab Classification (`Core` vs `Novelty`)
 Presets are partitioned into two sub-tabs (`v1.0.1+`: 20 total presets):
 - **`Core`** (`category` omitted or `"core"`, 12 presets): Grounded WoW: Forever full-UI presets.
-- **`Novelty`** (`category = "novelty"`, 8 presets): Out-of-world, retro, and accent-rimmed showcase presets (e.g., `spitfire`, `outrun_grid`, `toxic_arcade`, `starlight_cartridge`, `dungeon_crawler`, `arcade_cabinet`, `alchemical_lab`, `midnight_terminal`).
+- **`Novelty`** (`category = "novelty"`, 8 presets): Out-of-world, retro, and accent-rimmed showcase presets (`spitfire`, `outrun_grid`, `toxic_arcade`, `starlight_cartridge`, `dungeon_crawler`, `arcade_cabinet`, `alchemical_lab`, `midnight_terminal`).

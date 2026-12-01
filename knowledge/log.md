@@ -1,32 +1,28 @@
 ---
 type: log
-title: Palettes Knowledge Base Change Log
+title: Palettes CSDM Knowledge Base Change Log
 okf_version: "0.3"
 status: active
 trust: agent-drafted
+x-csdm-domain: foundation
+x-csdm-entity: audit-log
+x-owner: odd-brew
 ---
 
-# Palettes Knowledge Base Change Log
+# Palettes CSDM Knowledge Base Change Log
 
-Chronological audit trail of `/knowledge` bundle updates, upstream [`dayightt/DaylightUI`](https://github.com/dayightt/DaylightUI) drift ingestions, and validator runs. See [`WIKI_WORKFLOW.md`](WIKI_WORKFLOW.md) for the logging protocol.
+Chronological audit trail of `/knowledge` bundle updates, CSDM blast-radius traces, upstream [`dayightt/DaylightUI`](https://github.com/dayightt/DaylightUI) drift ingestions, and validator runs. See [`WIKI_WORKFLOW.md`](WIKI_WORKFLOW.md) for the logging protocol.
 
 ---
 
-## 2026-12-01 — Bootstrap OKF v0.3 + LLM-Wiki Governance Pilot (`v1.0.1+`)
+## 2026-12-01 — Bootstrap CSDM-Structured OKF v0.3 + LLM-Wiki Governance Pilot (`v1.0.1+`)
 
-- **Tracking Issue:** `odd-brew/daylight-palettes#73`
-- **Baseline Verified:** `Palettes` `v1.0.1` (`Interface: 16001`) against `Palettes/PalettesColors.lua`, `Palettes/PalettesLooks.lua`, `Palettes/Palettes.lua`, `tools/palettes_check.lua`, and upstream `dayightt/DaylightUI` (`API.md`, `Style.lua`).
-- **Inventory Recorded:**
-  - 53 built-in dark palettes (28 Dark, 9 Class themes, 16 Realm themes).
-  - 8 Looks categories (`player_target`, `focus`, `tot`, `party`, `raid`, `castbars`, `actionbars`, `nameplates`) each with a `Daylight Standard` baseline.
-  - 20 full-UI 9-layer Presets (12 `Core`, 8 `Novelty`).
-- **Files Created:**
-  - [`index.md`](index.md)
-  - [`standards/boundaries.md`](standards/boundaries.md)
-  - [`standards/colour-contract.md`](standards/colour-contract.md)
-  - [`standards/looks-and-presets-contract.md`](standards/looks-and-presets-contract.md)
-  - [`services/daylightui-api.md`](services/daylightui-api.md)
-  - [`WIKI_WORKFLOW.md`](WIKI_WORKFLOW.md)
-  - [`log.md`](log.md)
-  - `tools/okf_check.lua` (wired into `.github/workflows/checks.yml`)
-- **Validation:** Verified YAML frontmatter, internal link integrity, and threshold parity (`L* <= 28`, `6.6:1`, `4.5:1`, `3.0:1`) against `tools/palettes_check.lua` with zero Lua runtime modifications.
+- **Tracking Issue:** `odd-brew/daylight-palettes#76` (evolving initial pilot `#73` / `#74` into full 4-domain CSDM portfolio)
+- **Baseline Verified:** `Palettes` `v1.0.1` (`Interface: 16001`) against `Palettes/PalettesColors.lua`, `Palettes/PalettesLooks.lua`, `Palettes/Palettes.lua`, `tools/palettes_check.lua`, and upstream `dayightt/DaylightUI` (`API.md`, `Style.lua`, module tree).
+- **CSDM Service Portfolio & CI Inventory Recorded:**
+  - **Design & Planning:** 4 player capabilities in [`design/capabilities.md`](design/capabilities.md).
+  - **Sell / Consume:** 1 Business Service + 3 Service Offerings (`Full-UI Presets`, `Colour Schemes`, `Frame Silhouettes`) in [`services/palettes-business-service.md`](services/palettes-business-service.md).
+  - **Manage Technical Services:** Application Service ([`services/palettes-app-service.md`](services/palettes-app-service.md)) and Upstream Technical Service ([`services/daylightui-tech-service.md`](services/daylightui-tech-service.md)).
+  - **Foundation Policies & Standards:** [`foundation/boundaries.md`](foundation/boundaries.md), [`foundation/colour-contract.md`](foundation/colour-contract.md), [`foundation/looks-and-presets-contract.md`](foundation/looks-and-presets-contract.md).
+  - **Configuration Items ([`catalog/ci-inventory.md`](catalog/ci-inventory.md)):** 53 Colour Palette CIs (28 Dark, 9 Class, 16 Realm), 83 Look Definition CIs across 8 categories, 20 Preset Recipe CIs (12 Core, 8 Novelty) + 4 `My Presets` slots, and Runtime Snapshot CIs.
+- **Validation:** `lua5.1 tools/okf_check.lua` verifies OKF v0.3 frontmatter, CSDM relationship graph resolution, internal links, WCAG/`L*` threshold parity against `tools/palettes_check.lua`, and CI inventory parity against Lua source with zero Lua runtime modifications.

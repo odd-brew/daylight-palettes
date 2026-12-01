@@ -1,28 +1,34 @@
 ---
 type: standard
-title: LLM-Wiki Maintenance Protocol
+title: LLM-Wiki Maintenance & CSDM Blast-Radius Protocol
 okf_version: "0.3"
 status: active
 trust: human-attested
+x-csdm-domain: foundation
+x-csdm-entity: standard
+x-owner: odd-brew
 x-enforced-by: tools/okf_check.lua
 ---
 
-# LLM-Wiki Maintenance Protocol
+# LLM-Wiki Maintenance & CSDM Blast-Radius Protocol
 
-This repository uses the **LLM-Wiki** pattern alongside **OKF v0.3** frontmatter so documentation, architectural boundaries, and Lua configuration data stay synchronized over time.
+This repository pairs the **LLM-Wiki** pattern with **CSDM + OKF v0.3** frontmatter so architectural policies, service contracts, CI catalogs, and Lua configuration data stay synchronized over time.
 
 Return to [`index.md`](index.md) or view recent history in [`log.md`](log.md).
 
 ---
 
-## Step 1: Ingest (Upstream Drift & PR Specs)
+## Step 1: Ingest & CSDM Blast-Radius Trace
 
-Trigger this step whenever upstream [`dayightt/DaylightUI`](https://github.com/dayightt/DaylightUI) changes API/style keys, or when a PR/issue introduces new Colours, Looks, Presets, or invariants in `odd-brew/daylight-palettes`:
+Trigger this step whenever upstream [`dayightt/DaylightUI`](https://github.com/dayightt/DaylightUI) changes API/style keys (read-only inspection only), or when a PR/issue introduces new Colours, Looks, Presets, or invariants in `odd-brew/daylight-palettes`:
 
-1. **Diff against existing knowledge:** Compare the upstream change or PR spec against [`services/daylightui-api.md`](services/daylightui-api.md) and all standards under `standards/`.
-2. **Update affected OKF pages:** Apply minimal, factual edits to the impacted Markdown files and their YAML frontmatter (`x-constraints`, `x-addon-version`, etc.).
+1. **Update technical service contract:** Diff upstream or PR changes against [`services/daylightui-tech-service.md`](services/daylightui-tech-service.md) and `foundation/*`.
+2. **Trace CSDM blast radius:** Follow the CSDM relationship chain upward and across CIs:
+   - `x-depends-on-tech-services` ([`services/daylightui-tech-service.md`](services/daylightui-tech-service.md) → [`services/palettes-app-service.md`](services/palettes-app-service.md))
+   - `x-supports-offerings` ([`services/palettes-app-service.md`](services/palettes-app-service.md) → [`services/palettes-business-service.md`](services/palettes-business-service.md))
+   - [`catalog/ci-inventory.md`](catalog/ci-inventory.md) to identify all impacted Colour Palette, Look Definition, Preset Recipe, or Runtime Snapshot CIs.
 3. **Downgrade `trust` until human review:** On every OKF file modified by an agent, change frontmatter `trust: human-attested` to `trust: agent-drafted`. Reviewers restore `trust: human-attested` upon approving and merging the PR.
-4. **Log the change:** Append a dated entry to [`log.md`](log.md) summarizing the source (upstream commit/PR/issue), modified OKF files, and validation result.
+4. **Log the change:** Append a dated entry to [`log.md`](log.md) recording the source (upstream commit/PR/issue), impacted CSDM offerings and CIs, modified OKF files, and validation result.
 
 ---
 
@@ -30,16 +36,16 @@ Trigger this step whenever upstream [`dayightt/DaylightUI`](https://github.com/d
 
 Before an agent or contributor proposes or generates any new Colour, Look, or Preset:
 
-1. Start at [`index.md`](index.md) and follow the routing table.
-2. Read [`standards/boundaries.md`](standards/boundaries.md) first to verify no combat-color, Neon glow, forbidden key, or retired identifier violations.
-3. Read [`standards/colour-contract.md`](standards/colour-contract.md) (for Colours, XP/cast gradients, and chrome accents) and/or [`standards/looks-and-presets-contract.md`](standards/looks-and-presets-contract.md) (for Looks and 9-layer Presets).
-4. Cross-check upstream key validity against [`services/daylightui-api.md`](services/daylightui-api.md).
+1. Start at [`index.md`](index.md) and follow the CSDM routing table.
+2. Read [`foundation/boundaries.md`](foundation/boundaries.md) first to verify no combat-color, Neon glow, forbidden key, or retired identifier violations.
+3. Read [`foundation/colour-contract.md`](foundation/colour-contract.md), [`foundation/looks-and-presets-contract.md`](foundation/looks-and-presets-contract.md), and [`services/daylightui-tech-service.md`](services/daylightui-tech-service.md).
+4. Check [`catalog/ci-inventory.md`](catalog/ci-inventory.md) to keep CI counts and standard bindings in sync.
 
 ---
 
 ## Step 3: Lint / Audit (Drift Prevention)
 
-Run both automated checks on every PR and after any knowledge base edit so Markdown specs and Lua code never drift:
+Run both automated checks on every PR and after any knowledge base edit so Markdown specs, CSDM relationships, and Lua code never drift:
 
 ```bash
 lua5.1 tools/palettes_check.lua
@@ -47,6 +53,7 @@ lua5.1 tools/okf_check.lua
 ```
 
 `tools/okf_check.lua` enforces:
-- Every Markdown file under `knowledge/` contains valid YAML frontmatter with required `type` and `title` fields.
+- Valid OKF v0.3 YAML frontmatter (`type`, `title`) across all `knowledge/**/*.md` files.
+- Unbroken CSDM relationship path resolution (`x-depends-on-tech-services`, `x-supports-offerings`, `x-governed-by`, `x-realizes-capabilities`, `x-delivered-by-app-service`).
 - Zero broken internal relative links or `[[...]]` wikilinks.
-- Exact parity between numeric thresholds in [`standards/colour-contract.md`](standards/colour-contract.md) (`max_lightness_lstar: 28`, `min_contrast_text_bg: 6.6`, `min_contrast_surface_text: 4.5`, `min_contrast_accent_off: 3.0`) and the active assertions in `tools/palettes_check.lua`.
+- Exact numeric threshold parity between [`foundation/colour-contract.md`](foundation/colour-contract.md) (`max_lightness_lstar: 28`, `6.6`, `4.5`, `3.0`) and `tools/palettes_check.lua`, plus CI inventory parity against `Palettes/PalettesColors.lua` and `Palettes/PalettesLooks.lua`.
