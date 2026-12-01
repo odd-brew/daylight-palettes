@@ -177,6 +177,54 @@ local LOOK_SPECS = {
         showPowerText = true, powerFormat = "percent", targetLevel = "foot",
         percent = 11, big = 18, barFxStyle = "tide",
     },
+    brazier = {
+        style = "daylight", width = 194, height = 30, powerHeight = 8, ribbonGap = 2, tabHeight = 15,
+        slant = false, slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+        border = 3, corner = 0, shadow = 4, shellBorderColor = "accent", shellShadowColor = "accent",
+        portrait = "3d", portraitLook = "classic", portraitShape = "square", portraitBox = "square",
+        ring = "dark", ringWidth = "thick", scale = 0.95,
+        dragon = false, nameOnBar = true, namePos = "bar",
+        tabWidth = "fit", tabSlant = "off", tabCorner = 0, tabShadow = 2,
+        bigNumber = false, playerHealth = "both", targetHealth = "percentboth",
+        showPowerText = false, powerFormat = "value", targetLevel = "foot",
+        percent = 11, big = 18,
+    },
+    marquee = {
+        style = "daylight", width = 198, height = 30, powerHeight = 7, ribbonGap = 2, tabHeight = 15,
+        slant = true, slantOuter = true, slantUnder = false, slantUnderOuter = false, ownAngle = true, lean = 0.50,
+        border = 2, corner = 2, shadow = 4, shellBorderColor = "accent", shellShadowColor = "accent",
+        portrait = "class", portraitLook = "socket", portraitShape = "square", portraitBox = "wide",
+        ring = "class", ringWidth = "hairline", scale = 0.90,
+        dragon = false, nameOnBar = true, namePos = "bar",
+        tabWidth = "fit", tabSlant = "frame", tabCorner = 2, tabShadow = 2,
+        bigNumber = false, playerHealth = "both", targetHealth = "percent",
+        showPowerText = false, powerFormat = "value", targetLevel = "foot",
+        percent = 11, big = 18,
+    },
+    alembic = {
+        style = "ribbon", width = 196, height = 28, powerHeight = 6, ribbonGap = 3, tabHeight = 15,
+        slant = false, slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+        border = 2, corner = 6, shadow = 4, shellBorderColor = "accent", shellShadowColor = "accent",
+        portrait = "class", portraitLook = "socket", portraitShape = "round", portraitBox = "square",
+        ring = "class", ringWidth = "thin", scale = 0.88,
+        dragon = false, nameOnBar = false, namePos = "above",
+        tabWidth = "fit", tabSlant = "off", tabCorner = 4, tabShadow = 2,
+        bigNumber = false, playerHealth = "both", targetHealth = "percentboth",
+        showPowerText = true, powerFormat = "percent", targetLevel = "foot",
+        percent = 11, big = 18, barFxStyle = "tide",
+    },
+    console = {
+        style = "ribbon", width = 192, height = 24, powerHeight = 4, ribbonGap = 2, tabHeight = 0,
+        slant = false, slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+        border = 2, corner = 0, shadow = 3, shellBorderColor = "accent", shellShadowColor = "accent",
+        portrait = "none", portraitLook = "socket", portraitShape = "square", portraitBox = "square",
+        ring = "dark", ringWidth = "none", scale = 0.85,
+        dragon = false, nameOnBar = true, namePos = "bar",
+        tabWidth = "fit", tabSlant = "off", tabCorner = 0, tabShadow = 0,
+        bigNumber = false, playerHealth = "value", targetHealth = "percent",
+        showPowerText = false, powerFormat = "value", targetLevel = "foot",
+        percent = 11, big = 18,
+    },
     daylight_standard = {
         style = "daylight", width = 187, height = 43, powerHeight = 11, ribbonGap = 4, tabHeight = 16,
         slant = true, slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
@@ -207,6 +255,10 @@ local FRAMES = {
     { id = "horizon", name = "Horizon Grid", desc = "Dual-slanted 28px neon-trimmed ribbons with 1px accent borders, accent shadow glow, and hairline class ring.", bestFor = "Ranged DPS, PvP, Raiding" },
     { id = "biotank", name = "Bio-Tank", desc = "Squared 32px containment frame with wide square portrait, thick 4px accent rim, and tinted shadow.", bestFor = "Tanking, Melee DPS, Dungeons" },
     { id = "starlight_ribbon", name = "Starlight Ribbon", desc = "Rounded 28px ribbon with separated power rail, round class ring, accent trim, and tide fill.", bestFor = "Healing & Triage, Casters, Questing" },
+    { id = "brazier", name = "Brazier", desc = "Squared 30px dungeon-stone frame with thick dark class/portrait ring, accent rim, and tinted shadow.", bestFor = "Dungeons, Solo Questing, Melee DPS" },
+    { id = "marquee", name = "Marquee", desc = "Dual-slanted 30px arcade frame at 0.50 lean with wide portrait box, accent border, and tinted shadow.", bestFor = "PvP, Arena, Fast-Paced Cleave" },
+    { id = "alembic", name = "Alembic", desc = "28px laboratory frame with round class-ring portrait, tide fill animation, and accent trim.", bestFor = "Healing & Triage, Casters, Dungeons" },
+    { id = "console", name = "Console", desc = "Low-profile 24px portrait-free console bar with slim power rail and accent rim.", bestFor = "Raiding, Minimalists, Low-Distraction Play" },
 }
 
 -- Only these two frames are ever written. Everything else DaylightUI keeps is the player's.
@@ -516,6 +568,50 @@ local THEMES = {
         bestFor = "Healing & Triage, Casters, Questing",
         mood = "Midnight cosmos, rose-gold stardust, and pixel-arc casts.",
         rationale = "Combines Starlight's midnight indigo and rose-gold palette with accent-rimmed Starlight Ribbons, Pixel Arc casts, and Rounded Medallion buttons.",
+    },
+    {
+        id = "dungeon_crawler", name = "Dungeon Crawler", category = "novelty",
+        palette = "brazier", borderColor = "accent", shadowColor = "accent",
+        frame = "brazier", focus = "watch_plate", tot = "crisp_square",
+        party = "ward_stack", raid = "tight", castbars = "torch_arc", actionbars = "chamfer_oct",
+        nameplates = "crypt_plate",
+        tags = { "Brazier", "Torch Arc" },
+        bestFor = "Dungeons, Solo Questing, Melee DPS",
+        mood = "Torchlit dungeon stone, iron rims, and crisp arc casts.",
+        rationale = "Pairs Brazier's torchlit stone palette with Brazier unit frames, Torch Arc cast bars, and Crypt Plate nameplates for a 16-bit dungeon-crawler silhouette.",
+    },
+    {
+        id = "arcade_cabinet", name = "Arcade Cabinet", category = "novelty",
+        palette = "marquee", borderColor = "accent", shadowColor = "accent",
+        frame = "marquee", focus = "twin_bevel", tot = "mirror_wedge",
+        party = "squad_ribbon", raid = "tiles", castbars = "coin_beam", actionbars = "hex_cell",
+        nameplates = "split_chevron",
+        tags = { "Marquee", "Coin Beam" },
+        bestFor = "PvP, Arena, Fast-Paced Cleave",
+        mood = "Coin-op marquee violet, neon trim, and prism casts.",
+        rationale = "Combines Marquee's high-contrast arcade accents with Marquee dual-slanted unit frames, Coin Beam casts, and Split Chevron nameplates for fast-paced PvP.",
+    },
+    {
+        id = "alchemical_lab", name = "Alchemical Lab", category = "novelty",
+        palette = "alembic", borderColor = "accent", shadowColor = "accent",
+        frame = "alembic", focus = "match", tot = "slim_bar",
+        party = "squad_ribbon", raid = "triage_cells", castbars = "flask_slosh", actionbars = "circle",
+        nameplates = "ward_triage",
+        tags = { "Alembic", "Flask Slosh" },
+        bestFor = "Healing & Triage, Casters, Dungeons",
+        mood = "Bubbling flasks, emerald-gold trim, and sloshing casts.",
+        rationale = "Pairs Alembic's apothecary palette with Alembic frames, Flask Slosh cast bars, and Triage Cells raid frames for clear healing and caster feedback.",
+    },
+    {
+        id = "midnight_terminal", name = "Midnight Terminal", category = "novelty",
+        palette = "console", borderColor = "accent", shadowColor = "accent",
+        frame = "console", focus = "minimal_slate", tot = "slim_bar",
+        party = "compact", raid = "tight", castbars = "scanline_bar", actionbars = "borderless",
+        nameplates = "razor",
+        tags = { "Console", "Scanline Bar" },
+        bestFor = "Raiding, Minimalists, Low-Distraction Play",
+        mood = "CRT console slate, crisp readouts, zero-clutter bars.",
+        rationale = "Combines Console's terminal palette with unslanted Console frames, Scanline Bar casts, and Razor nameplates for low-distraction raid readability.",
     },
 }
 ns.themes = THEMES
@@ -1049,6 +1145,46 @@ local EXTRA_LOOKS = {
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 4,
               ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "accent",
           } },
+        { id = "torch_arc", name = "Torch Arc",
+          desc = "20px squared matte cast bar with pixel-arc effect, accent border, and tinted shadow.",
+          bestFor = "Dungeons, Solo Questing, Melee DPS",
+          settings = {
+              height = 20, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "matte",
+              ["barFx.style"] = "pixelarc", ["barFx.speed"] = 1.15, ["barFx.strength"] = 0.95, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
+              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 3,
+              ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "accent",
+          } },
+        { id = "coin_beam", name = "Coin Beam",
+          desc = "20px dual-slanted glass cast bar (lean 0.21) with comet sweep and neon accent rim.",
+          bestFor = "PvP, Arena, Fast-Paced Cleave",
+          settings = {
+              height = 20, slant = true, slantLeft = true, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "glass",
+              ["barFx.style"] = "comet", ["barFx.speed"] = 1.2, ["barFx.strength"] = 0.95, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
+              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 2, ["shell.shadowPx"] = 4,
+              ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "accent",
+          } },
+        { id = "flask_slosh", name = "Flask Slosh",
+          desc = "20px glass cast bar with slosh bar FX and accent border/shadow.",
+          bestFor = "Healing & Triage, Casters, Dungeons",
+          settings = {
+              height = 20, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "glass",
+              ["barFx.style"] = "slosh", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.88, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
+              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 6, ["shell.shadowPx"] = 3,
+              ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "accent",
+          } },
+        { id = "scanline_bar", name = "Scanline Bar",
+          desc = "18px clean matte cast bar with crisp accent border and low-profile shadow.",
+          bestFor = "Raiding, Minimalists, Low-Distraction Play",
+          settings = {
+              height = 18, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "matte",
+              ["barFx.style"] = "none", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.85, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
+              ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 2,
+              ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "accent",
+          } },
     },
     actionbars = {
         { id = "standard", name = "Daylight Standard",
@@ -1222,6 +1358,19 @@ local EXTRA_LOOKS = {
               level = true, eliteDragon = false, debuffSwipe = true, ["friendly.levelColor"] = "class",
               targetStyle = "outline", targetAccent = true, targetScale = true, ["target.scale"] = 1.15, targetArrows = "none",
               ["friendly.height"] = 14, ["friendly.percent"] = true,
+          } },
+        { id = "crypt_plate", name = "Crypt Plate",
+          desc = "156x12 unslanted dungeon plate with crisp accent border and shadow.",
+          bestFor = "Dungeons, Solo Questing, Melee DPS",
+          preview = { borderPx = 2, corner = "square", shadow = true, borderAccent = true },
+          settings = {
+              width = 156, height = 12, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false, slantAngle = 0.60, comboSlant = false,
+              backAlpha = 0.90,
+              ["media.health"] = "matte", ["media.cast"] = "matte", ["barFx.cast.style"] = "none",
+              castHeight = 12, castIcon = true, castIconPos = "outleft",
+              nameSize = 12, percent = true, healthFormat = "percent", percentSign = true,
+              level = true, eliteDragon = true, debuffSwipe = false, ["friendly.levelColor"] = "class",
+              targetStyle = "outline", targetAccent = true, targetScale = true, ["target.scale"] = 1.15, targetArrows = "none",
           } },
     },
 }
@@ -4965,7 +5114,7 @@ local function buildPresetsPage(row)
 
         local topY = PRESET_SUBTAB_H + 12
         local isNovelty = (activePresetsSubTab == "novelty")
-        local cols = isNovelty and (w >= 400 and 2 or 1) or (w >= 600 and 6 or (w >= 400 and 3 or 2))
+        local cols = isNovelty and (w >= 600 and 4 or (w >= 400 and 2 or 1)) or (w >= 600 and 6 or (w >= 400 and 3 or 2))
         local gapX = cols >= 5 and 6 or CARD_GAP_X
         local cardW = math.floor((w - 8 - (cols - 1) * gapX) / cols)
         local shownCount = 0
@@ -5390,7 +5539,7 @@ function ns.themesPage()
                             for i = 1, #THEMES do
                                 if (THEMES[i].category or "core") == activePresetsSubTab then count = count + 1 end
                             end
-                            local cols = activePresetsSubTab == "novelty" and 2 or 6
+                            local cols = activePresetsSubTab == "novelty" and 4 or 6
                             local rows = math.max(2, math.ceil(count / cols))
                             return PRESET_SUBTAB_H + 12 + rows * (PRESET_GRID_CARD_H + CARD_GAP_Y) + 8 + PRESET_FOOTER_H + 16
                         end,
