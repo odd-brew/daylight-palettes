@@ -338,6 +338,24 @@ sheet({
     xpColors = { xp = C("#FF2A85"), banked = C("#38E8FF"), rested = C("#FF9E2C") },
     castGradient = { C("#FF2A85"), C("#38E8FF"), C("#FF9E2C") },
 })
+sheet({
+    id = "mutagen", name = "Mutagen", group = "dark",
+    mood = "Obsidian swamp-green infused with radioactive acid-lime ooze.",
+    window = C("#070A07"), background = C("#0B0F0B"), border = C("#030403"),
+    band = C("#172416"), bandLit = C("#243822"),
+    c1 = C("#44B828"), c2 = C("#8CFF33"), c3 = C("#E8FF4D"),
+    title = C("#F4FFF0"), text = C("#E2F5DC"), label = C("#A4C99B"), off = C("#76996E"),
+    castGradient = { C("#44B828"), C("#8CFF33"), C("#E8FF4D") },
+})
+sheet({
+    id = "starlight", name = "Starlight", group = "dark",
+    mood = "Starry midnight indigo dusted with warm rose-gold and celestial blue.",
+    window = C("#090812"), background = C("#0E0D1C"), border = C("#030308"),
+    band = C("#1F1B38"), bandLit = C("#302A54"),
+    c1 = C("#78A8FF"), c2 = C("#FF94B8"), c3 = C("#FFE49E"),
+    title = C("#FFF5F9"), text = C("#F2E4EC"), label = C("#C4AFC2"), off = C("#927E94"),
+    castGradient = { C("#78A8FF"), C("#FF94B8"), C("#FFE49E") },
+})
 
 -- v3. Same dark path. Two accent gradients are nudged so near pairs stay apart.
 -- Priest's stops are bluer than the sheet, so the silver is not Nightglass or Ash.
@@ -553,7 +571,7 @@ ns.groups = {
         "forgeglow", "nightglass", "vesper", "carmine-night", "gilded", "phosphor", "ink", "sightline",
         "vanilla", "forever",
         "verdigris", "abyssal", "cinderclay", "lichen", "twilight",
-        "spitfire", "outrun",
+        "spitfire", "outrun", "mutagen", "starlight",
     } },
     { key = "_class", label = "Class themes", ids = {
         "warrior", "mage", "paladin", "priest",
@@ -813,6 +831,8 @@ ns.shadeOf = {
         ["winterspring"] = "#C69B6D",
         ["spitfire"] = "#C69B6D",
         ["outrun"] = "#C69B6D",
+        ["mutagen"] = "#C69B6D",
+        ["starlight"] = "#C69B6D",
     },
     PALADIN = {
         ["ember"] = "#F58CBA",
@@ -862,6 +882,8 @@ ns.shadeOf = {
         ["winterspring"] = "#F58CBA",
         ["spitfire"] = "#F58CBA",
         ["outrun"] = "#F58CBA",
+        ["mutagen"] = "#F58CBA",
+        ["starlight"] = "#F58CBA",
     },
     HUNTER = {
         ["ember"] = "#ABD473",
@@ -911,6 +933,8 @@ ns.shadeOf = {
         ["winterspring"] = "#ABD473",
         ["spitfire"] = "#ABD473",
         ["outrun"] = "#ABD473",
+        ["mutagen"] = "#ABD473",
+        ["starlight"] = "#ABD473",
     },
     ROGUE = {
         ["ember"] = "#FFF468",
@@ -960,6 +984,8 @@ ns.shadeOf = {
         ["winterspring"] = "#FFF468",
         ["spitfire"] = "#FFF468",
         ["outrun"] = "#FFF468",
+        ["mutagen"] = "#FFF468",
+        ["starlight"] = "#FFF468",
     },
     PRIEST = {
         ["ember"] = "#FFFFFF",
@@ -1009,6 +1035,8 @@ ns.shadeOf = {
         ["winterspring"] = "#FFFFFF",
         ["spitfire"] = "#FFFFFF",
         ["outrun"] = "#FFFFFF",
+        ["mutagen"] = "#FFFFFF",
+        ["starlight"] = "#FFFFFF",
     },
     DEATHKNIGHT = {
         ["ember"] = "#CD2A41",
@@ -1058,6 +1086,8 @@ ns.shadeOf = {
         ["winterspring"] = "#D23045",
         ["spitfire"] = "#C41E3A",
         ["outrun"] = "#C8233D",
+        ["mutagen"] = "#CB2840",
+        ["starlight"] = "#C9253E",
     },
     SHAMAN = {
         ["ember"] = "#0070DD",
@@ -1107,6 +1137,8 @@ ns.shadeOf = {
         ["winterspring"] = "#0070DD",
         ["spitfire"] = "#0070DD",
         ["outrun"] = "#0070DD",
+        ["mutagen"] = "#0070DD",
+        ["starlight"] = "#0070DD",
     },
     MAGE = {
         ["ember"] = "#3FC7EB",
@@ -1156,6 +1188,8 @@ ns.shadeOf = {
         ["winterspring"] = "#3FC7EB",
         ["spitfire"] = "#3FC7EB",
         ["outrun"] = "#3FC7EB",
+        ["mutagen"] = "#3FC7EB",
+        ["starlight"] = "#3FC7EB",
     },
     WARLOCK = {
         ["ember"] = "#8788EE",
@@ -1205,6 +1239,8 @@ ns.shadeOf = {
         ["winterspring"] = "#8788EE",
         ["spitfire"] = "#8788EE",
         ["outrun"] = "#8788EE",
+        ["mutagen"] = "#8788EE",
+        ["starlight"] = "#8788EE",
     },
     MONK = {
         ["ember"] = "#00FF96",
@@ -1254,6 +1290,8 @@ ns.shadeOf = {
         ["winterspring"] = "#00FF96",
         ["spitfire"] = "#00FF96",
         ["outrun"] = "#00FF96",
+        ["mutagen"] = "#00FF96",
+        ["starlight"] = "#00FF96",
     },
     DRUID = {
         ["ember"] = "#FF7C0A",
@@ -1303,6 +1341,8 @@ ns.shadeOf = {
         ["winterspring"] = "#FF7C0A",
         ["spitfire"] = "#FF7C0A",
         ["outrun"] = "#FF7C0A",
+        ["mutagen"] = "#FF7C0A",
+        ["starlight"] = "#FF7C0A",
     },
     DEMONHUNTER = {
         ["ember"] = "#A532CB",
@@ -1352,6 +1392,8 @@ ns.shadeOf = {
         ["winterspring"] = "#AB3AD1",
         ["spitfire"] = "#A330C9",
         ["outrun"] = "#A330C9",
+        ["mutagen"] = "#A532CB",
+        ["starlight"] = "#A330C9",
     },
     EVOKER = {
         ["ember"] = "#33937F",
@@ -1401,6 +1443,8 @@ ns.shadeOf = {
         ["winterspring"] = "#33937F",
         ["spitfire"] = "#33937F",
         ["outrun"] = "#33937F",
+        ["mutagen"] = "#33937F",
+        ["starlight"] = "#33937F",
     },
 }
 

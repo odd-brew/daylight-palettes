@@ -153,6 +153,30 @@ local LOOK_SPECS = {
         showPowerText = false, powerFormat = "value", targetLevel = "foot",
         percent = 12, big = 18,
     },
+    biotank = {
+        style = "daylight", width = 196, height = 32, powerHeight = 8, ribbonGap = 2, tabHeight = 0,
+        slant = false, slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
+        border = 4, corner = 0, shadow = 5, shellBorderColor = "accent", shellShadowColor = "accent",
+        portrait = "3d", portraitLook = "classic", portraitShape = "square", portraitBox = "wide",
+        ring = "dark", ringWidth = "hairline", scale = 0.95,
+        dragon = false, nameOnBar = true, namePos = "bar",
+        tabWidth = "fit", tabSlant = "off", tabCorner = 0, tabShadow = 0,
+        bigNumber = false, playerHealth = "both", targetHealth = "percent",
+        showPowerText = false, powerFormat = "value", targetLevel = "foot",
+        percent = 11, big = 18,
+    },
+    starlight_ribbon = {
+        style = "ribbon", width = 200, height = 28, powerHeight = 7, ribbonGap = 3, tabHeight = 15,
+        slant = true, slantOuter = true, slantUnder = true, slantUnderOuter = true, ownAngle = false, lean = 0.21,
+        border = 2, corner = 6, shadow = 4, shellBorderColor = "accent", shellShadowColor = "accent",
+        portrait = "class", portraitLook = "socket", portraitShape = "round", portraitBox = "square",
+        ring = "class", ringWidth = "thin", scale = 0.85,
+        dragon = false, nameOnBar = false, namePos = "above",
+        tabWidth = "fit", tabSlant = "frame", tabCorner = 4, tabShadow = 2,
+        bigNumber = false, playerHealth = "both", targetHealth = "percentboth",
+        showPowerText = true, powerFormat = "percent", targetLevel = "foot",
+        percent = 11, big = 18, barFxStyle = "tide",
+    },
     daylight_standard = {
         style = "daylight", width = 187, height = 43, powerHeight = 11, ribbonGap = 4, tabHeight = 16,
         slant = true, slantOuter = false, slantUnder = false, slantUnderOuter = false, ownAngle = false, lean = 0.21,
@@ -181,6 +205,8 @@ local FRAMES = {
     { id = "monolith", name = "Monolith", desc = "Wide 34px ringless-portrait frame with panoramic class card, accent rim, and mirrored molten fill FX.", bestFor = "Tanking, Solo Questing, High-Contrast Setups" },
     { id = "hotrod", name = "Hot-Rod Flame", desc = "Slanted 32px charcoal bar with 3px accent-rimmed border, tinted shadow, angled 3D portrait, and animated flow fill.", bestFor = "Melee DPS, Dungeons, PvP" },
     { id = "horizon", name = "Horizon Grid", desc = "Separated 28px neon-trimmed ribbons with 1px accent borders, accent shadow glow, and hairline class ring.", bestFor = "Ranged DPS, PvP, Raiding" },
+    { id = "biotank", name = "Bio-Tank", desc = "Squared 32px containment frame with wide square portrait, thick 4px accent rim, and tinted shadow.", bestFor = "Tanking, Melee DPS, Dungeons" },
+    { id = "starlight_ribbon", name = "Starlight Ribbon", desc = "Double-slanted 28px ribbon with separated power rail, round class ring, accent trim, and tide fill.", bestFor = "Healing & Triage, Casters, Questing" },
 }
 
 -- Only these two frames are ever written. Everything else DaylightUI keeps is the player's.
@@ -436,7 +462,7 @@ local THEMES = {
         rationale = "Pairs Abyssal's deep trench tones with Monolith's panoramic ringless portraits and mirrored molten FX, Rimless Focus, Wide Crest ToT, Pixel Arc casts, and Ward Triage nameplates for clear raid awareness.",
     },
     {
-        id = "spitfire", name = "Spitfire",
+        id = "spitfire", name = "Spitfire", category = "novelty",
         palette = "spitfire", borderColor = "accent", shadowColor = "accent",
         frame = "hotrod", focus = "compact_beam", tot = "angled_chip",
         party = "framed", raid = "framed", castbars = "exhaust_flare", actionbars = "heavy",
@@ -447,7 +473,7 @@ local THEMES = {
         rationale = "Showcases Spitfire's crimson-to-yellow flame palette with hot-orange accent borders, tinted shadows, Hot-Rod Flame flow bars, Exhaust Flare casts, and slanted Angled Blade nameplates.",
     },
     {
-        id = "outrun_grid", name = "Synthwave",
+        id = "outrun_grid", name = "Synthwave", category = "novelty",
         palette = "outrun", borderColor = "accent", shadowColor = "accent",
         frame = "horizon", focus = "watch_plate", tot = "slim_bar",
         party = "squad_ribbon", raid = "tiles", castbars = "laser_prism", actionbars = "hex_cell",
@@ -457,8 +483,36 @@ local THEMES = {
         mood = "Midnight violet grid, electric cyan borders, and laser-prism casts.",
         rationale = "Showcases Outrun's laser-pink and cyan palette with electric-cyan accent borders, tinted shadows, Horizon Grid ribbons, Laser Prism glass casts, Hex Cell buttons, and Crisp Flat plates.",
     },
+    {
+        id = "toxic_arcade", name = "Toxic Arcade", category = "novelty",
+        palette = "mutagen", borderColor = "accent", shadowColor = "accent",
+        frame = "biotank", focus = "watch_plate", tot = "crisp_square",
+        party = "ward_stack", raid = "tight", castbars = "acid_slosh", actionbars = "chamfer_oct",
+        nameplates = "flat",
+        tags = { "Bio-Tank", "Acid Slosh" },
+        bestFor = "Melee DPS, Dungeons, PvP",
+        mood = "Acid-lime slime, radioactive black-green, and sloshing bio-tanks.",
+        rationale = "Pairs Mutagen's obsidian and acid-lime palette with Bio-Tank containment frames, Acid Slosh wave casts, and Chamfered Octagon buttons for a 90s arcade look.",
+    },
+    {
+        id = "starlight_cartridge", name = "Starlight Cartridge", category = "novelty",
+        palette = "starlight", borderColor = "accent", shadowColor = "accent",
+        frame = "starlight_ribbon", focus = "slim_ribbon", tot = "compact_pill",
+        party = "squad_ribbon", raid = "tiles", castbars = "pixel_arc", actionbars = "circle",
+        nameplates = "triage",
+        tags = { "Starlight", "Pixel Arc" },
+        bestFor = "Healing & Triage, Casters, Questing",
+        mood = "Midnight cosmos, rose-gold stardust, and pixel-arc casts.",
+        rationale = "Combines Starlight's midnight indigo and rose-gold palette with double-slanted Starlight Ribbons, Pixel Arc casts, and Rounded Medallion buttons.",
+    },
 }
 ns.themes = THEMES
+
+local PRESET_CATEGORIES = {
+    { key = "core", label = "Core", tooltip = "Grounded WoW: Forever full-UI presets." },
+    { key = "novelty", label = "Novelty", tooltip = "Out-of-world, retro, and accent-rimmed showcase presets." },
+}
+ns.presetCategories = PRESET_CATEGORIES
 
 -- 8 single-row Looks sub-tab categories (Issues #34, #42).
 local LOOK_CATEGORIES = {
@@ -917,14 +971,14 @@ local EXTRA_LOOKS = {
               ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "black",
           } },
         { id = "pixel_arc", name = "Pixel Arc",
-          desc = "Sharp 20px squared tube bar with crisp pixel-arc discharge and accent-tinted shadow.",
-          bestFor = "Arcane/Tech Themes, Fast Casts",
+          desc = "Rounded 20px silk cast bar with rose/accent rim, tinted shadow, and crisp pixel-arc progress FX.",
+          bestFor = "Healing & Triage, Casters",
           settings = {
               height = 20, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false,
-              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "tube",
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "silk",
               ["barFx.style"] = "pixelarc", ["barFx.speed"] = 1.15, ["barFx.strength"] = 0.95, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
-              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 4,
-              ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "accent",
+              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 8, ["shell.shadowPx"] = 4,
+              ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "accent",
           } },
         { id = "slosh_vial", name = "Liquid Slosh",
           desc = "Rounded 18px glass cast bar with fluid slosh motion and inward-flipped enemy/focus casts.",
@@ -955,6 +1009,16 @@ local EXTRA_LOOKS = {
               ownAngle = true, lean = 0.8, showIcon = true, ["media.bar"] = "glass",
               ["barFx.style"] = "comet", ["barFx.speed"] = 1.1, ["barFx.strength"] = 0.9, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 4, ["shell.shadowPx"] = 4,
+              ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "accent",
+          } },
+        { id = "acid_slosh", name = "Acid Slosh",
+          desc = "Squared 22px glass tube with accent rim, tinted shadow, and liquid slosh wave animation.",
+          bestFor = "Dungeons, Melee DPS, All-Rounder",
+          settings = {
+              height = 22, slant = false, slantLeft = false, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "glass",
+              ["barFx.style"] = "slosh", ["barFx.speed"] = 1.05, ["barFx.strength"] = 0.9, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
+              ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 0, ["shell.shadowPx"] = 4,
               ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "accent",
           } },
     },
@@ -4243,15 +4307,49 @@ function ns.jumpToTab(tabName, subTabKey)
     refreshLooks()
 end
 
--- Issue #41 / #53: Presets Tab — 10 core themes in compact 5x2 grid + split Recipe / My Presets footer.
+-- Issue #41 / #53 / #66: Presets Tab — Core (6x2) & Novelty (2x2) sub-tabs + split Recipe / My Presets footer.
+local PRESET_SUBTAB_H = 24
 local PRESET_GRID_CARD_H = 82
 local PRESET_FOOTER_H = 186
+local activePresetsSubTab = "core"
+local presetsSubTabRefresh = nil
+
+function ns.getPresetsSubTab()
+    return activePresetsSubTab
+end
+
+function ns.setPresetsSubTab(catKey)
+    if catKey ~= "core" and catKey ~= "novelty" then return end
+    if activePresetsSubTab == catKey then return end
+    activePresetsSubTab = catKey
+    if type(presetsSubTabRefresh) == "function" then pcall(presetsSubTabRefresh) end
+end
 
 local function buildPresetsPage(row)
     if row.made or type(CreateFrame) ~= "function" then return end
     row.made = true
     row.lines = {}
     local blend = type(ns.blendColor) == "function" and ns.blendColor or function(a) return a end
+
+    local presetSubButtons = {}
+    for i = 1, #PRESET_CATEGORIES do
+        local cat = PRESET_CATEGORIES[i]
+        local b = CreateFrame("Button", nil, row)
+        b:SetHeight(PRESET_SUBTAB_H)
+        local c = type(ns.makeRoundCard) == "function" and ns.makeRoundCard(b) or nil
+        local fs = uiFont(b, 11, CREAM)
+        fs:SetPoint("CENTER", b, "CENTER", 0, 0)
+        fs:SetText(cat.label)
+        b:SetScript("OnClick", function()
+            ns.setPresetsSubTab(cat.key)
+        end)
+        if cat.tooltip then
+            b:SetScript("OnEnter", function() showTooltip(b, cat.tooltip) end)
+            b:SetScript("OnLeave", hideTooltip)
+        end
+        presetSubButtons[#presetSubButtons + 1] = { cat = cat, btn = b, card = c, fs = fs }
+    end
+    row.subTabs = presetSubButtons
 
     local cards = {}
     for i = 1, #THEMES do
@@ -4305,7 +4403,8 @@ local function buildPresetsPage(row)
         setShownSafe(cue, false)
 
         local line = {
-            id = theme.id, kind = "theme", name = nameFs, baseName = theme.name,
+            id = theme.id, kind = "theme", category = theme.category or "core",
+            name = nameFs, baseName = theme.name,
             mood = theme.mood, preview = preview, rowH = PRESET_GRID_CARD_H,
             button = hold, paletteId = theme.palette,
             palettePill = pillAFs, lookPill = pillBFs, cue = cue,
@@ -4713,40 +4812,61 @@ local function buildPresetsPage(row)
     local function layout()
         local w = type(row.GetWidth) == "function" and row:GetWidth() or 0
         if type(w) ~= "number" or w < 240 then w = 760 end
-        local cols = w >= 600 and 6 or (w >= 400 and 3 or 2)
-        local gapX = cols >= 5 and 6 or CARD_GAP_X
-        local cardW = math.floor((w - 8 - (cols - 1) * gapX) / cols)
-        for i = 1, #cards do
-            local s = cards[i]
-            local idx = i - 1
-            local r = math.floor(idx / cols)
-            local c = idx - r * cols
-            local x = 4 + c * (cardW + gapX)
-            local y = 4 + r * (PRESET_GRID_CARD_H + CARD_GAP_Y)
-            s.button:ClearAllPoints()
-            s.button:SetPoint("TOPLEFT", row, "TOPLEFT", x, -y)
-            s.button:SetWidth(cardW)
-            s.name:ClearAllPoints()
-            s.name:SetPoint("TOPLEFT", s.button, "TOPLEFT", 8, -7)
-            s.name:SetWidth(math.max(52, cardW - 50))
-            s.badge:ClearAllPoints()
-            s.badge:SetPoint("TOPRIGHT", s.button, "TOPRIGHT", -6, -6)
-            s.check:ClearAllPoints()
-            s.check:SetPoint("RIGHT", s.badge, "LEFT", -2, 0)
-            s.onText:ClearAllPoints()
-            s.onText:SetPoint("TOPRIGHT", s.button, "TOPRIGHT", -6, -7)
-            s.swatch:ClearAllPoints()
-            s.swatch:SetPoint("TOPLEFT", s.button, "TOPLEFT", 8, -28)
-            s.tagsFs:ClearAllPoints()
-            s.tagsFs:SetPoint("LEFT", s.swatch, "RIGHT", 6, 0)
-            s.tagsFs:SetPoint("RIGHT", s.button, "RIGHT", -6, 0)
-            s.desc:ClearAllPoints()
-            s.desc:SetPoint("BOTTOMLEFT", s.button, "BOTTOMLEFT", 8, 7)
-            s.desc:SetPoint("RIGHT", s.button, "RIGHT", -8, 0)
+
+        -- Single-row Core / Novelty sub-tabs matching Looks sub-tab style
+        local subGap = 6
+        local subW = 110
+        local sx = 4
+        for i = 1, #presetSubButtons do
+            local sb = presetSubButtons[i]
+            sb.btn:ClearAllPoints()
+            sb.btn:SetPoint("TOPLEFT", row, "TOPLEFT", sx, -4)
+            sb.btn:SetWidth(subW)
+            sx = sx + subW + subGap
         end
 
-        local gridRows = math.ceil(#cards / cols)
-        local footerY = 4 + gridRows * (PRESET_GRID_CARD_H + CARD_GAP_Y) + 8
+        local topY = PRESET_SUBTAB_H + 12
+        local isNovelty = (activePresetsSubTab == "novelty")
+        local cols = isNovelty and (w >= 400 and 2 or 1) or (w >= 600 and 6 or (w >= 400 and 3 or 2))
+        local gapX = cols >= 5 and 6 or CARD_GAP_X
+        local cardW = math.floor((w - 8 - (cols - 1) * gapX) / cols)
+        local shownCount = 0
+        for i = 1, #cards do
+            local s = cards[i]
+            local vis = ((s.category or "core") == activePresetsSubTab)
+            setShownSafe(s.button, vis)
+            if vis then
+                local idx = shownCount
+                shownCount = shownCount + 1
+                local r = math.floor(idx / cols)
+                local c = idx - r * cols
+                local x = 4 + c * (cardW + gapX)
+                local y = topY + r * (PRESET_GRID_CARD_H + CARD_GAP_Y)
+                s.button:ClearAllPoints()
+                s.button:SetPoint("TOPLEFT", row, "TOPLEFT", x, -y)
+                s.button:SetWidth(cardW)
+                s.name:ClearAllPoints()
+                s.name:SetPoint("TOPLEFT", s.button, "TOPLEFT", 8, -7)
+                s.name:SetWidth(math.max(52, cardW - 50))
+                s.badge:ClearAllPoints()
+                s.badge:SetPoint("TOPRIGHT", s.button, "TOPRIGHT", -6, -6)
+                s.check:ClearAllPoints()
+                s.check:SetPoint("RIGHT", s.badge, "LEFT", -2, 0)
+                s.onText:ClearAllPoints()
+                s.onText:SetPoint("TOPRIGHT", s.button, "TOPRIGHT", -6, -7)
+                s.swatch:ClearAllPoints()
+                s.swatch:SetPoint("TOPLEFT", s.button, "TOPLEFT", 8, -28)
+                s.tagsFs:ClearAllPoints()
+                s.tagsFs:SetPoint("LEFT", s.swatch, "RIGHT", 6, 0)
+                s.tagsFs:SetPoint("RIGHT", s.button, "RIGHT", -6, 0)
+                s.desc:ClearAllPoints()
+                s.desc:SetPoint("BOTTOMLEFT", s.button, "BOTTOMLEFT", 8, 7)
+                s.desc:SetPoint("RIGHT", s.button, "RIGHT", -8, 0)
+            end
+        end
+
+        local gridRows = math.max(1, math.ceil(shownCount / cols))
+        local footerY = topY + gridRows * (PRESET_GRID_CARD_H + CARD_GAP_Y) + 8
         local halfW = math.floor((w - 8 - CARD_GAP_X) / 2)
 
         recipeBox:ClearAllPoints()
@@ -4804,6 +4924,25 @@ local function buildPresetsPage(row)
         local win, bg, bnd, _, brd, acc, txt, lbl = activeSurface()
         local waiting = type(looksPending) == "table"
         setShownSafe(combatNote, waiting)
+
+        local screenId = type(ns.screenPalette) == "function" and ns.screenPalette() or nil
+        local screen = type(screenId) == "string" and type(ns.byId) == "table" and ns.byId[screenId] or nil
+        local restSub = blend(win, bnd, 0.30)
+        for i = 1, #presetSubButtons do
+            local sb = presetSubButtons[i]
+            local active = (sb.cat.key == activePresetsSubTab)
+            if active then
+                local fill, ink = ROW_PICK, CREAM
+                if screen and type(ns.accentWash) == "function" then
+                    fill, ink = ns.accentWash(acc, screen.window or screen.background or win, { screen.title, screen.text, CREAM })
+                end
+                if sb.card then sb.card.paint(fill, 1, acc, 0.95) end
+                tintText(sb.fs, ink or txt)
+            else
+                if sb.card then sb.card.paint(restSub, 0.90, brd, 0.60) end
+                tintText(sb.fs, lbl)
+            end
+        end
 
         local customizedLayers, customizedOrder = ns.detectCustomizedLayers()
         local anyExternalCustom = #customizedOrder > 0
@@ -5081,6 +5220,9 @@ local function buildPresetsPage(row)
         if type(row.UpdateLooks) == "function" then row.UpdateLooks() end
     end)
     row.UpdateLooks()
+    presetsSubTabRefresh = function()
+        if type(row.UpdateLooks) == "function" then row.UpdateLooks() end
+    end
     refreshers[#refreshers + 1] = function()
         if type(row.UpdateLooks) == "function" then row.UpdateLooks() end
     end
@@ -5106,8 +5248,13 @@ function ns.themesPage()
                             if type(row.UpdateLooks) == "function" then row.UpdateLooks() end
                         end,
                         height = function()
-                            local rows = math.max(2, math.ceil(#THEMES / 6))
-                            return 4 + rows * (PRESET_GRID_CARD_H + CARD_GAP_Y) + 8 + PRESET_FOOTER_H + 16
+                            local count = 0
+                            for i = 1, #THEMES do
+                                if (THEMES[i].category or "core") == activePresetsSubTab then count = count + 1 end
+                            end
+                            local cols = activePresetsSubTab == "novelty" and 2 or 6
+                            local rows = math.max(2, math.ceil(count / cols))
+                            return PRESET_SUBTAB_H + 12 + rows * (PRESET_GRID_CARD_H + CARD_GAP_Y) + 8 + PRESET_FOOTER_H + 16
                         end,
                     },
                 },

@@ -55,14 +55,14 @@ local function hex(id, key)
 end
 
 check(type(ns.byId), "table", "byId")
-check(ns.order and #ns.order or 0, 47, "palette count")
+check(ns.order and #ns.order or 0, 49, "palette count")
 
 local ids = {
     "ember", "tide", "dusk", "ash", "pine",
     "forgeglow", "nightglass", "vesper", "carmine-night", "gilded", "phosphor", "ink", "sightline",
     "vanilla", "forever",
     "verdigris", "abyssal", "cinderclay", "lichen", "twilight",
-    "spitfire", "outrun",
+    "spitfire", "outrun", "mutagen", "starlight",
     "warrior", "mage", "paladin", "priest",
     "hunter", "rogue", "shaman", "warlock", "druid",
     "keepstone", "ironbanner", "sapphire-crown", "crownwall", "deepforge",
@@ -139,7 +139,7 @@ for id, want in pairs(v2) do
     end
 end
 
-for i = 1, 22 do
+for i = 1, 24 do
     local p = ns.byId[ids[i]]
     if p.group ~= "dark" then fail(ids[i] .. " should be a dark palette") end
     if p.windowAlpha ~= nil then fail(ids[i] .. " should not force window opacity") end
@@ -160,7 +160,7 @@ end
 
 check(ns.groups and #ns.groups, 3, "palette groups")
 check(ns.groups and ns.groups[1].label, "Dark", "dark group")
-check(ns.groups and #ns.groups[1].ids, 22, "dark count")
+check(ns.groups and #ns.groups[1].ids, 24, "dark count")
 check(ns.groups and ns.groups[2].label, "Class themes", "class group")
 check(ns.groups and #ns.groups[2].ids, 9, "class theme count")
 check(ns.groups and ns.groups[3].label, "Realm themes", "realm group")
@@ -528,7 +528,7 @@ else
         fail("PalettesCustom.lua failed: " .. tostring(customRunErr))
     end
 end
-check(ns.order and #ns.order or 0, 47, "custom does not add a forty-eighth palette")
+check(ns.order and #ns.order or 0, 49, "custom does not add a fiftieth palette")
 check(ns.byId.custom and ns.byId.custom.name, "Custom", "custom palette name")
 check(ns.byId.custom and ns.byId.custom.mood, "Your own background, band and accent, saved at this character.", "custom palette description")
 
@@ -1396,9 +1396,9 @@ local moods = {
 for i = 1, #moods do
     if not looksSource:find(moods[i], 1, true) then fail("missing preset mood: " .. moods[i]) end
 end
-local OFF_LINE = "Looks: off. Type /looks flagon, trestle, beam, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hotrod, horizon, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, spitfire, outrun_grid, or off."
-local BEAM_LINE = "Looks: Beam is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hotrod, horizon, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, spitfire, outrun_grid, or off."
-local HEARTH_LINE = "Looks: Hearthnight is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hotrod, horizon, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, spitfire, outrun_grid, or off."
+local OFF_LINE = "Looks: off. Type /looks flagon, trestle, beam, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hotrod, horizon, biotank, starlight_ribbon, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, spitfire, outrun_grid, toxic_arcade, starlight_cartridge, or off."
+local BEAM_LINE = "Looks: Beam is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hotrod, horizon, biotank, starlight_ribbon, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, spitfire, outrun_grid, toxic_arcade, starlight_cartridge, or off."
+local HEARTH_LINE = "Looks: Hearthnight is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hotrod, horizon, biotank, starlight_ribbon, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, spitfire, outrun_grid, toxic_arcade, starlight_cartridge, or off."
 local CHANGED_LINE = "Looks: Hearthnight (changed) is on. Type /looks flagon, trestle, stream, ledger, crest, slate, hearthnight, harvestide, tidemark, oldroad, vigil, snug, or off."
 
 local function piece()
@@ -1994,7 +1994,7 @@ ns.looksGuard = nil
 if type(body) == "table" and type(body.build) == "function" then
     local built, buildErr = pcall(body.build, row)
     if not built then fail("looks tab did not build: " .. tostring(buildErr)) end
-    check(type(row.lines) == "table" and #row.lines or 0, 73, "all 8 Looks categories register 73 option cards")
+    check(type(row.lines) == "table" and #row.lines or 0, 76, "all 8 Looks categories register 76 option cards")
     check(row.lines[1] and row.lines[1].id, "daylight_standard", "frame row 1 is daylight_standard")
     check(row.lines[1] and row.lines[1].kind, "frame", "frame row 1 is a frame")
     for i = 1, #FRAME_IDS do
@@ -2315,7 +2315,7 @@ local themeBody = themeGroups[1].items[1]
 if type(themeBody) == "table" and type(themeBody.build) == "function" then
     local builtTheme, themeErr = pcall(themeBody.build, themeRow)
     if not builtTheme then fail("themes tab did not build: " .. tostring(themeErr)) end
-    check(type(themeRow.lines) == "table" and #themeRow.lines or 0, 14, "fourteen core theme rows")
+    check(type(themeRow.lines) == "table" and #themeRow.lines or 0, 16, "sixteen theme rows (12 core + 4 novelty)")
     local hearth = themeRow.lines[1]
     local lastTheme = themeRow.lines[6]
     check(hearth.baseName, "Hearthnight", "theme order still starts with Hearthnight")
@@ -2837,8 +2837,8 @@ end
 
 -- Issues #34, #41-#44 regression checks
 do
-    -- #41, #34, #53, #59 & #64: 14 core presets exact 9-layer recipes
-    check(#ns.themes, 14, "#41 fourteen core presets")
+    -- #41, #34, #53, #59, #64 & #66: 16 presets (12 core + 4 novelty) exact 9-layer recipes
+    check(#ns.themes, 16, "#41 sixteen presets")
     local wantRecipes = {
         hearthnight = { "ember", "beam", "compact_beam", "compact_pill", "framed", "framed", "molten", "classic", "sculpted" },
         harvestide = { "vanilla", "stream", "slim_ribbon", "compact_pill", "standard", "tiles", "silk", "classic", "standard" },
@@ -2854,6 +2854,8 @@ do
         abyssal_forge = { "abyssal", "monolith", "borderless_strip", "wide_badge", "ward_stack", "triage_cells", "pixel_arc", "hex_cell", "ward_triage" },
         spitfire = { "spitfire", "hotrod", "compact_beam", "angled_chip", "framed", "framed", "exhaust_flare", "heavy", "angled_blade" },
         outrun_grid = { "outrun", "horizon", "watch_plate", "slim_bar", "squad_ribbon", "tiles", "laser_prism", "hex_cell", "flat" },
+        toxic_arcade = { "mutagen", "biotank", "watch_plate", "crisp_square", "ward_stack", "tight", "acid_slosh", "chamfer_oct", "flat" },
+        starlight_cartridge = { "starlight", "starlight_ribbon", "slim_ribbon", "compact_pill", "squad_ribbon", "tiles", "pixel_arc", "circle", "triage" },
     }
     for i = 1, #ns.themes do
         local t = ns.themes[i]
@@ -3064,7 +3066,7 @@ do
     check(#ns.extraLooks.tot, 8, "#59 tot has 8 looks (4x2)")
     check(#ns.extraLooks.party, 6, "#53 party has 6 looks (3x2)")
     check(#ns.extraLooks.raid, 6, "#53 raid has 6 looks (3x2)")
-    check(#ns.extraLooks.castbars, 14, "#64 castbars has 14 looks")
+    check(#ns.extraLooks.castbars, 15, "#66 castbars has 15 looks")
     check(#ns.extraLooks.actionbars, 9, "#53 actionbars has 9 looks (3x3)")
     check(#ns.extraLooks.nameplates, 8, "#59 nameplates has 8 looks (4x2)")
 
@@ -3689,6 +3691,153 @@ do
     sets.general.windowTintColor = prevTint
     check(userRestored(), true, "#64 off restores original frame snapshot cleanly")
     check(palDb.palette, "off", "#64 /palettes off restores daylight cleanly")
+end
+
+-- Issue #66: Core/Novelty Presets sub-tabs, Mutagen & Starlight palettes, 4 more Looks, Toxic Arcade & Starlight Cartridge
+do
+    -- 1. Mutagen & Starlight exact sheet() tokens, L* <= 28, WCAG contrast floors, shadeOf 3:1
+    local noveltySpecs = {
+        mutagen = {
+            name = "Mutagen", group = "dark",
+            mood = "Obsidian swamp-green infused with radioactive acid-lime ooze.",
+            window = "#070A07", background = "#0B0F0B", border = "#030403",
+            band = "#172416", bandLit = "#243822",
+            c1 = "#44B828", c2 = "#8CFF33", c3 = "#E8FF4D",
+            title = "#F4FFF0", text = "#E2F5DC", label = "#A4C99B", off = "#76996E",
+        },
+        starlight = {
+            name = "Starlight", group = "dark",
+            mood = "Starry midnight indigo dusted with warm rose-gold and celestial blue.",
+            window = "#090812", background = "#0E0D1C", border = "#030308",
+            band = "#1F1B38", bandLit = "#302A54",
+            c1 = "#78A8FF", c2 = "#FF94B8", c3 = "#FFE49E",
+            title = "#FFF5F9", text = "#F2E4EC", label = "#C4AFC2", off = "#927E94",
+        },
+    }
+    local function lin(c) return c <= 0.04045 and c / 12.92 or ((c + 0.055) / 1.055) ^ 2.4 end
+    local function lstar(col)
+        local Y = 0.2126 * lin(col[1]) + 0.7152 * lin(col[2]) + 0.0722 * lin(col[3])
+        return Y > 0.008856 and (116 * (Y ^ (1 / 3)) - 16) or (903.3 * Y)
+    end
+    for id, want in pairs(noveltySpecs) do
+        local p = ns.byId[id]
+        check(type(p), "table", "#66 palette exists: " .. id)
+        if p then
+            check(p.name, want.name, "#66 " .. id .. " name")
+            check(p.group, want.group, "#66 " .. id .. " group")
+            check(p.mood, want.mood, "#66 " .. id .. " mood")
+            for i = 1, #v2Keys do
+                local key = v2Keys[i]
+                check(hex(id, key), want[key], "#66 " .. id .. " " .. key)
+            end
+            check(lstar(p.window) <= 28, true, "#66 " .. id .. " window L* <= 28")
+            check(lstar(p.background) <= 28, true, "#66 " .. id .. " background L* <= 28")
+            check(ns.ratio(p.text, p.background) >= 6.6, true, "#66 " .. id .. " text/bg >= 6.6")
+            check(ns.ratio(p.title, p.background) >= 4.5, true, "#66 " .. id .. " title/bg >= 4.5")
+            check(ns.ratio(p.title, p.band) >= 4.5, true, "#66 " .. id .. " title/band >= 4.5")
+            check(ns.ratio(p.text, p.band) >= 4.5, true, "#66 " .. id .. " text/band >= 4.5")
+            check(ns.ratio(p.label, p.background) >= 4.5, true, "#66 " .. id .. " label/bg >= 4.5")
+            check(ns.ratio(p.label, p.band) >= 4.5, true, "#66 " .. id .. " label/band >= 4.5")
+            check(ns.ratio(p.c2, p.background) >= 3.0, true, "#66 " .. id .. " c2/bg >= 3.0")
+            check(ns.ratio(p.c2, p.band) >= 3.0, true, "#66 " .. id .. " c2/band >= 3.0")
+            check(ns.ratio(p.off, p.background) >= 3.0, true, "#66 " .. id .. " off/bg >= 3.0")
+            check(ns.ratio(p.off, p.band) >= 3.0, true, "#66 " .. id .. " off/band >= 3.0")
+            for _, cls in ipairs(ns.classes) do
+                local sh = ns.shadeOf[cls.id] and ns.shadeOf[cls.id][id]
+                check(type(sh), "string", "#66 shadeOf[" .. cls.id .. "][" .. id .. "] exists")
+                if sh then
+                    check(ns.accentPasses(ns.hexColor(sh), p), true, "#66 shadeOf[" .. cls.id .. "][" .. id .. "] clears 3:1")
+                end
+            end
+        end
+    end
+
+    -- 2. New Looks: Bio-Tank, Starlight Ribbon, Acid Slosh, updated Pixel Arc
+    seedFrames()
+    ns.looksSlash("biotank")
+    check(sets.UnitFrames["player.portraitBox"], "wide", "#66 biotank sets portraitBox = wide")
+    check(sets.UnitFrames["player.portraitRingWidth"], "hairline", "#66 biotank sets portraitRingWidth = hairline")
+    check(sets.UnitFrames["player.shell.borderPx"], 4, "#66 biotank sets borderPx = 4")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#66 biotank sets borderColor = accent")
+    check(sets.UnitFrames["player.shell.shadowPx"], 5, "#66 biotank sets shadowPx = 5")
+    check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#66 biotank sets shadowColor = accent")
+
+    ns.looksSlash("starlight_ribbon")
+    check(sets.UnitFrames["player.style"], "ribbon", "#66 starlight_ribbon sets style = ribbon")
+    check(sets.UnitFrames["player.slant"], true, "#66 starlight_ribbon sets slant = true")
+    check(sets.UnitFrames["player.slantOuter"], true, "#66 starlight_ribbon sets slantOuter = true")
+    check(sets.UnitFrames["player.slantUnder"], true, "#66 starlight_ribbon sets slantUnder = true")
+    check(sets.UnitFrames["player.slantUnderOuter"], true, "#66 starlight_ribbon sets slantUnderOuter = true")
+    check(sets.UnitFrames["player.barFx.health.style"], "tide", "#66 starlight_ribbon sets tide health FX")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#66 starlight_ribbon sets borderColor = accent")
+    check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#66 starlight_ribbon sets shadowColor = accent")
+
+    ns.looksSlash("acid_slosh")
+    check(sets.UnitFrames["playerCastbar.height"], 22, "#66 acid_slosh sets playerCastbar height = 22")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "slosh", "#66 acid_slosh sets slosh FX")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#66 acid_slosh sets accent border")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#66 acid_slosh sets accent shadow")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#66 acid_slosh clamps partyCastbar height <= 14")
+
+    ns.looksSlash("pixel_arc")
+    check(sets.UnitFrames["playerCastbar.media.bar"], "silk", "#66 pixel_arc uses silk bar texture")
+    check(sets.UnitFrames["playerCastbar.shell.cornerPx"], 8, "#66 pixel_arc sets cornerPx = 8")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#66 pixel_arc sets accent border")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#66 pixel_arc sets accent shadow")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#66 pixel_arc clamps partyCastbar height <= 14")
+
+    -- 3. Novelty Presets: Toxic Arcade & Starlight Cartridge
+    ns.looksSlash("toxic_arcade")
+    check(palDb.palette, "mutagen", "#66 toxic_arcade sets mutagen palette")
+    check(palDb.accentBorders, true, "#66 toxic_arcade enables accentBorders")
+    check(palDb.tintedShadows, true, "#66 toxic_arcade enables tintedShadows")
+    check(sets.UnitFrames["player.portraitBox"], "wide", "#66 toxic_arcade applies biotank frame")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "slosh", "#66 toxic_arcade applies acid_slosh castbar")
+
+    ns.looksSlash("starlight cartridge")
+    check(palDb.palette, "starlight", "#66 /looks 'starlight cartridge' resolves starlight_cartridge and sets starlight palette")
+    check(palDb.accentBorders, true, "#66 starlight_cartridge enables accentBorders")
+    check(palDb.tintedShadows, true, "#66 starlight_cartridge enables tintedShadows")
+    check(sets.UnitFrames["player.barFx.health.style"], "tide", "#66 starlight_cartridge applies starlight_ribbon frame")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelarc", "#66 starlight_cartridge applies pixel_arc castbar")
+
+    -- 4. Core / Novelty Presets sub-tabs swap visible cards without altering staged or applied state
+    check(ns.getPresetsSubTab(), "core", "#66 default Presets sub-tab is core")
+    local pRow = piece()
+    local tPage = ns.themesPage()
+    local tItem = tPage and tPage.groups and tPage.groups[1] and tPage.groups[1].items and tPage.groups[1].items[1]
+    tItem.build(pRow)
+    check(type(pRow.subTabs) == "table" and #pRow.subTabs, 2, "#66 Presets tab builds 2 sub-tab buttons (Core, Novelty)")
+    local coreShown, novShown = 0, 0
+    for i = 1, #pRow.lines do
+        if pRow.lines[i].button.shown ~= false then
+            if pRow.lines[i].category == "novelty" then novShown = novShown + 1 else coreShown = coreShown + 1 end
+        end
+    end
+    check(coreShown, 12, "#66 Core sub-tab shows all 12 core presets")
+    check(novShown, 0, "#66 Core sub-tab hides novelty presets")
+
+    ns.stagePick("theme", "toxic_arcade", function() end, false, "Toxic Arcade")
+    ns.setPresetsSubTab("novelty")
+    check(ns.getPresetsSubTab(), "novelty", "#66 setPresetsSubTab switches to novelty")
+    check(ns.staged and ns.staged.baseId, "toxic_arcade", "#66 switching Presets sub-tab preserves ns.staged")
+    local coreShown2, novShown2 = 0, 0
+    for i = 1, #pRow.lines do
+        if pRow.lines[i].button.shown ~= false then
+            if pRow.lines[i].category == "novelty" then novShown2 = novShown2 + 1 else coreShown2 = coreShown2 + 1 end
+        end
+    end
+    check(coreShown2, 0, "#66 Novelty sub-tab hides core presets")
+    check(novShown2, 4, "#66 Novelty sub-tab shows all 4 novelty presets")
+    ns.setPresetsSubTab("core")
+    check(ns.staged and ns.staged.baseId, "toxic_arcade", "#66 switching back to Core still preserves ns.staged")
+    ns.cancelStaged()
+
+    -- 5. Clean restore
+    ns.looksSlash("off")
+    looksEnv.SlashCmdList.PALETTES("off")
+    check(userRestored(), true, "#66 off restores original frame snapshot cleanly")
+    check(palDb.palette, "off", "#66 /palettes off restores daylight cleanly")
 end
 
 if failures > 0 then
