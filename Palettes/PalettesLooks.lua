@@ -107,7 +107,7 @@ local LOOK_SPECS = {
     },
     chevron = {
         style = "daylight", width = 196, height = 30, powerHeight = 8, ribbonGap = 2, tabHeight = 15,
-        slant = true, slantOuter = true, slantUnder = true, slantUnderOuter = true, ownAngle = true, lean = 0.85,
+        slant = true, slantOuter = true, slantUnder = false, slantUnderOuter = false, ownAngle = true, lean = 0.50,
         border = 3, corner = 2, shadow = 4, shellBorderColor = "shell", shellShadowColor = "black",
         portrait = "3d", portraitLook = "socket", portraitShape = "square", portraitBox = "tall",
         ring = "class", ringWidth = "hairline", scale = 0.95,
@@ -143,7 +143,7 @@ local LOOK_SPECS = {
     },
     horizon = {
         style = "ribbon", width = 210, height = 28, powerHeight = 5, ribbonGap = 3, tabHeight = 16,
-        slant = true, slantOuter = true, slantUnder = true, slantUnderOuter = true, ownAngle = true, lean = 0.85,
+        slant = true, slantOuter = true, slantUnder = false, slantUnderOuter = false, ownAngle = true, lean = 0.50,
         border = 1, corner = 2, shadow = 4, shellBorderColor = "accent", shellShadowColor = "accent",
         portrait = "class", portraitLook = "socket", portraitShape = "round", portraitBox = "square",
         ring = "class", ringWidth = "hairline", scale = 0.80,
@@ -623,7 +623,7 @@ local EXTRA_LOOKS = {
           bestFor = "Arena Focus, Interrupt Tracking",
           settings = {
               style = "daylight", width = 182, height = 22, powerHeight = 5, ribbonGap = 2, tabHeight = 15, slant = true,
-              slantOuter = true, slantUnder = true, slantUnderOuter = true, ownAngle = true, lean = 0.85,
+              slantOuter = true, slantUnder = false, slantUnderOuter = false, ownAngle = true, lean = 0.50,
               portrait = "class", portraitLook = "socket", portraitShape = "square", portraitBox = "tall",
               portraitRing = "class", portraitRingWidth = "hairline", portraitScale = 0.9,
               nameOnBar = false, namePos = "above", bigNumber = false,
@@ -714,8 +714,8 @@ local EXTRA_LOOKS = {
           desc = "Opposing-slant 18px wedge with inward-flipped bar fill and hairline accent rim.",
           bestFor = "Melee DPS, Tank Swap Reads",
           settings = {
-              width = 118, height = 18, slant = true, slantOuter = true, slantUnder = true, slantUnderOuter = true,
-              ownAngle = true, lean = 0.85, showPower = false, powerHeight = 4,
+              width = 118, height = 18, slant = true, slantOuter = true, slantUnder = false, slantUnderOuter = false,
+              ownAngle = true, lean = 0.50, showPower = false, powerHeight = 4,
               portrait = "none", portraitShape = "round", portraitBox = "square", portraitRingWidth = "normal",
               namePos = "bar", showPercent = true,
               ["shell.own"] = true, ["shell.borderPx"] = 1, ["shell.cornerPx"] = 2, ["shell.shadowPx"] = 2,
@@ -992,8 +992,8 @@ local EXTRA_LOOKS = {
           desc = "Opposing-slant 22px glass cast bar with radiant daybreak sweep and accent rim.",
           bestFor = "Healers, Casters, Radiant Themes",
           settings = {
-              height = 22, slant = true, slantLeft = true, slantUnder = true, slantUnderLeft = true,
-              ownAngle = true, lean = 0.85, showIcon = true, ["media.bar"] = "glass",
+              height = 22, slant = true, slantLeft = true, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "glass",
               ["barFx.style"] = "daybreak", ["barFx.speed"] = 1.0, ["barFx.strength"] = 0.9, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 4, ["shell.shadowPx"] = 3,
               ["shell.borderColor"] = "shell", ["shell.shadowColor"] = "black",
@@ -1033,8 +1033,8 @@ local EXTRA_LOOKS = {
           desc = "Dual-slanted 20px glass bar with electric accent rim, tinted drop shadow, and comet sweep.",
           bestFor = "Casters, Ranged DPS, Retro Themes",
           settings = {
-              height = 20, slant = true, slantLeft = true, slantUnder = true, slantUnderLeft = true,
-              ownAngle = true, lean = 0.85, showIcon = true, ["media.bar"] = "glass",
+              height = 20, slant = true, slantLeft = true, slantUnder = false, slantUnderLeft = false,
+              ownAngle = false, lean = 0.21, showIcon = true, ["media.bar"] = "glass",
               ["barFx.style"] = "comet", ["barFx.speed"] = 1.1, ["barFx.strength"] = 0.9, ["barFx.colors"] = "accent", ["barFx.flip"] = false,
               ["shell.own"] = true, ["shell.borderPx"] = 2, ["shell.cornerPx"] = 4, ["shell.shadowPx"] = 4,
               ["shell.borderColor"] = "accent", ["shell.shadowColor"] = "accent",
@@ -1200,7 +1200,7 @@ local EXTRA_LOOKS = {
           bestFor = "Cleave DPS, PvP, Fast Target Identification",
           preview = { borderPx = 2, corner = "square", shadow = true, borderAccent = true },
           settings = {
-              width = 164, height = 14, slant = true, slantLeft = true, slantUnder = true, slantUnderLeft = true, slantAngle = 0.85, comboSlant = true,
+              width = 164, height = 14, slant = true, slantLeft = true, slantUnder = false, slantUnderLeft = false, slantAngle = 0.50, comboSlant = true,
               backAlpha = 0.88,
               ["media.health"] = "daylight", ["media.cast"] = "daylight",
               ["barFx.cast.style"] = "pixelblaze", ["barFx.cast.colors"] = "accent",
@@ -5616,7 +5616,7 @@ local function buildLooksTabPage(row)
         end
 
         local activeList = catCards[activeLooksSubTab] or {}
-        local use3Cols = (#activeList == 9 or (activeLooksSubTab == "castbars" and #activeList >= 9))
+        local use3Cols = (#activeList >= 9)
         local cols = (use3Cols and w >= 600) and 3 or (w >= 520 and 2 or 1)
         local cardW = math.floor((w - 8 - (cols - 1) * CARD_GAP_X) / cols)
         local shownCount = 0
