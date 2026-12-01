@@ -3512,9 +3512,9 @@ local function applyTheme(theme)
     ns.quietPalette = true
     local d = DaylightUI
     if type(d) == "table" and type(d.Set) == "function" then
-        d:Set("Palettes", "palette", theme.palette)
         d:Set("Palettes", "accentBorders", theme.borderColor == "accent")
         d:Set("Palettes", "tintedShadows", theme.shadowColor == "accent")
+        d:Set("Palettes", "palette", theme.palette)
     end
     local frameOk = true
     batch(function()

@@ -533,25 +533,21 @@ function ns.activeChromeToggles()
 end
 
 local function syncBorderShadow(previewBorders, previewShadows)
-    local ab, ts
-    if type(previewBorders) == "boolean" or type(previewShadows) == "boolean" then
-        local curAb, curTs = savedChromeToggles()
-        ab = type(previewBorders) == "boolean" and previewBorders or curAb
-        ts = type(previewShadows) == "boolean" and previewShadows or curTs
-    else
-        ab, ts = savedChromeToggles()
-    end
+    local curAb, curTs = savedChromeToggles()
+    local ab, ts = curAb, curTs
+    if type(previewBorders) == "boolean" then ab = previewBorders end
+    if type(previewShadows) == "boolean" then ts = previewShadows end
     holdingBorderShadow = true
     if ab then
         override("borderColor", "accent", "general")
-    elseif paintedId or type(previewBorders) == "boolean" then
+    elseif type(previewBorders) == "boolean" and curAb then
         override("borderColor", "shell", "general")
     else
         release("borderColor")
     end
     if ts then
         override("shadowColor", "accent", "general")
-    elseif paintedId or type(previewShadows) == "boolean" then
+    elseif type(previewShadows) == "boolean" and curTs then
         override("shadowColor", "black", "general")
     else
         release("shadowColor")
