@@ -2840,22 +2840,22 @@ do
     -- #41, #34, #53, #59, #64 & #66: 16 presets (12 core + 4 novelty) exact 9-layer recipes
     check(#ns.themes, 16, "#41 sixteen presets")
     local wantRecipes = {
-        hearthnight = { "ember", "beam", "compact_beam", "compact_pill", "framed", "framed", "molten", "classic", "sculpted" },
-        harvestide = { "vanilla", "stream", "slim_ribbon", "compact_pill", "standard", "tiles", "silk", "classic", "standard" },
+        hearthnight = { "ember", "beam", "compact_beam", "match", "framed", "framed", "molten", "classic", "sculpted" },
+        harvestide = { "vanilla", "stream", "slim_ribbon", "match", "standard", "tiles", "silk", "classic", "standard" },
         tidemark = { "tide", "slate", "minimal_slate", "slim_bar", "compact", "tight", "tide", "flat", "razor" },
-        oldroad = { "forever", "crest", "compact_beam", "crisp_square", "framed", "framed", "brushed", "heavy", "sculpted" },
-        vigil = { "paladin", "stream", "slim_ribbon", "compact_pill", "healer", "matte", "silk", "circle", "triage" },
-        snug = { "gilded", "flagon", "match", "compact_pill", "standard", "tiles", "flow", "circle", "standard" },
+        oldroad = { "forever", "crest", "compact_beam", "match", "framed", "framed", "brushed", "heavy", "sculpted" },
+        vigil = { "paladin", "stream", "slim_ribbon", "match", "healer", "matte", "silk", "circle", "triage" },
+        snug = { "gilded", "flagon", "match", "match", "standard", "tiles", "flow", "circle", "standard" },
         bastionline = { "sightline", "anvil", "watch_plate", "crisp_square", "ward_stack", "tight", "interrupt_flare", "chamfer_oct", "flat" },
-        arcanum = { "kirintor", "channel", "slim_ribbon", "slim_bar", "squad_ribbon", "tiles", "arcane_comet", "hex_cell", "razor" },
+        arcanum = { "kirintor", "channel", "match", "slim_bar", "squad_ribbon", "tiles", "arcane_comet", "hex_cell", "razor" },
         canopy = { "verdigris", "trestle", "compact_beam", "angled_chip", "squad_ribbon", "triage_cells", "silk", "shield", "angled_blade" },
         blackrockledger = { "blackrock", "ledger", "minimal_slate", "slim_bar", "compact", "triage_cells", "matte", "borderless", "razor" },
         sunwell_prism = { "sunspire", "chevron", "twin_bevel", "mirror_wedge", "squad_ribbon", "tiles", "daybreak_prism", "shield", "split_chevron" },
         abyssal_forge = { "abyssal", "monolith", "borderless_strip", "wide_badge", "ward_stack", "triage_cells", "pixel_arc", "hex_cell", "ward_triage" },
         spitfire = { "spitfire", "hotrod", "compact_beam", "angled_chip", "framed", "framed", "exhaust_flare", "heavy", "angled_blade" },
-        outrun_grid = { "outrun", "horizon", "watch_plate", "slim_bar", "squad_ribbon", "tiles", "laser_prism", "hex_cell", "flat" },
+        outrun_grid = { "outrun", "horizon", "match", "match", "squad_ribbon", "tiles", "laser_prism", "hex_cell", "split_chevron" },
         toxic_arcade = { "mutagen", "biotank", "watch_plate", "crisp_square", "ward_stack", "tight", "acid_slosh", "chamfer_oct", "flat" },
-        starlight_cartridge = { "starlight", "starlight_ribbon", "slim_ribbon", "compact_pill", "squad_ribbon", "tiles", "pixel_arc", "circle", "triage" },
+        starlight_cartridge = { "starlight", "starlight_ribbon", "match", "compact_pill", "squad_ribbon", "tiles", "pixel_arc", "circle", "ward_triage" },
     }
     for i = 1, #ns.themes do
         local t = ns.themes[i]
@@ -3352,7 +3352,9 @@ do
     -- 3. Focus: Twin Bevel & Rimless Focus
     ns.looksSlash("twin_bevel")
     check(sets.UnitFrames["focus.slantOuter"], true, "#59 twin_bevel sets focus.slantOuter")
-    check(sets.UnitFrames["focus.lean"], 0.8, "#59 twin_bevel sets focus.lean")
+    check(sets.UnitFrames["focus.slantUnder"], true, "#59 twin_bevel sets focus.slantUnder")
+    check(sets.UnitFrames["focus.slantUnderOuter"], true, "#59 twin_bevel sets focus.slantUnderOuter")
+    check(sets.UnitFrames["focus.lean"], 0.85, "#59 twin_bevel sets focus.lean")
     check(sets.UnitFrames["focus.portraitBox"], "tall", "#59 twin_bevel sets focus.portraitBox = tall")
     check(sets.UnitFrames["focus.portraitRingWidth"], "hairline", "#59 twin_bevel sets focus.portraitRingWidth = hairline")
     check(sets.UnitFrames["focus.shell.borderColor"], "shell", "#59 twin_bevel keeps focus.shell.borderColor = shell")
@@ -3561,7 +3563,7 @@ do
     check(sets.UnitFrames["playerCastbar.slantLeft"], true, "#64 laser_prism sets slantLeft = true")
     check(sets.UnitFrames["playerCastbar.slantUnder"], true, "#64 laser_prism sets slantUnder = true")
     check(sets.UnitFrames["playerCastbar.slantUnderLeft"], true, "#64 laser_prism sets slantUnderLeft = true")
-    check(sets.UnitFrames["playerCastbar.lean"], 0.8, "#64 laser_prism sets lean = 0.8")
+    check(sets.UnitFrames["playerCastbar.lean"], 0.85, "#64 laser_prism sets lean = 0.85")
     check(sets.UnitFrames["playerCastbar.barFx.style"], "comet", "#64 laser_prism sets comet FX")
     check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#64 laser_prism sets accent border")
     check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#64 laser_prism sets accent shadow")
@@ -3764,10 +3766,10 @@ do
 
     ns.looksSlash("starlight_ribbon")
     check(sets.UnitFrames["player.style"], "ribbon", "#66 starlight_ribbon sets style = ribbon")
-    check(sets.UnitFrames["player.slant"], true, "#66 starlight_ribbon sets slant = true")
-    check(sets.UnitFrames["player.slantOuter"], true, "#66 starlight_ribbon sets slantOuter = true")
-    check(sets.UnitFrames["player.slantUnder"], true, "#66 starlight_ribbon sets slantUnder = true")
-    check(sets.UnitFrames["player.slantUnderOuter"], true, "#66 starlight_ribbon sets slantUnderOuter = true")
+    check(sets.UnitFrames["player.slant"], false, "#66 starlight_ribbon sets slant = false")
+    check(sets.UnitFrames["player.slantOuter"], false, "#66 starlight_ribbon sets slantOuter = false")
+    check(sets.UnitFrames["player.slantUnder"], false, "#66 starlight_ribbon sets slantUnder = false")
+    check(sets.UnitFrames["player.slantUnderOuter"], false, "#66 starlight_ribbon sets slantUnderOuter = false")
     check(sets.UnitFrames["player.barFx.health.style"], "tide", "#66 starlight_ribbon sets tide health FX")
     check(sets.UnitFrames["player.shell.borderColor"], "accent", "#66 starlight_ribbon sets borderColor = accent")
     check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#66 starlight_ribbon sets shadowColor = accent")
@@ -3847,6 +3849,282 @@ do
     looksEnv.SlashCmdList.PALETTES("off")
     check(userRestored(), true, "#66 off restores original frame snapshot cleanly")
     check(palDb.palette, "off", "#66 /palettes off restores daylight cleanly")
+end
+
+-- Bar Slant & Angle Alignment Rule + Retroactive Cleanup Guardrails (Core + Novelty Presets & Live Castbar Preview)
+do
+    local unitSlantKeys = { "slant", "slantOuter", "slantUnder", "slantUnderOuter", "ownAngle", "lean" }
+    local barSlantKeys = { "slant", "slantLeft", "slantUnder", "slantUnderLeft", "ownAngle", "lean" }
+    local plateSlantKeys = { "slant", "slantLeft", "slantUnder", "slantUnderLeft", "slantAngle", "comboSlant" }
+
+    -- 1. Complete key coverage & internal coherence on every Look across all categories
+    for _, cat in ipairs({ "focus", "tot", "party", "raid" }) do
+        for _, opt in ipairs(ns.extraLooks[cat]) do
+            if not opt.isMatch then
+                local s = opt.settings
+                for _, k in ipairs(unitSlantKeys) do
+                    check(s[k] ~= nil, true, "slant rule: " .. cat .. "." .. opt.id .. " defines " .. k)
+                end
+                if not s.slant then
+                    check(s.slantOuter, false, "slant rule: flat " .. cat .. "." .. opt.id .. " slantOuter=false")
+                    check(s.slantUnder, false, "slant rule: flat " .. cat .. "." .. opt.id .. " slantUnder=false")
+                    check(s.slantUnderOuter, false, "slant rule: flat " .. cat .. "." .. opt.id .. " slantUnderOuter=false")
+                    check(s.ownAngle, false, "slant rule: flat " .. cat .. "." .. opt.id .. " ownAngle=false")
+                    check(s.lean, 0.21, "slant rule: flat " .. cat .. "." .. opt.id .. " lean=0.21")
+                    if s["tab.slant"] ~= nil then
+                        check(s["tab.slant"], "off", "slant rule: flat " .. cat .. "." .. opt.id .. " tab.slant=off")
+                    end
+                elseif not s.slantOuter then
+                    check(s.slantUnderOuter, false, "slant rule: single-slant " .. cat .. "." .. opt.id .. " slantUnderOuter=false")
+                end
+            end
+        end
+    end
+
+    for _, opt in ipairs(ns.extraLooks.castbars) do
+        local s = opt.settings
+        for _, k in ipairs(barSlantKeys) do
+            check(s[k] ~= nil, true, "slant rule: castbars." .. opt.id .. " defines " .. k)
+        end
+        if not s.slant then
+            check(s.slantLeft, false, "slant rule: flat castbars." .. opt.id .. " slantLeft=false")
+            check(s.slantUnder, false, "slant rule: flat castbars." .. opt.id .. " slantUnder=false")
+            check(s.slantUnderLeft, false, "slant rule: flat castbars." .. opt.id .. " slantUnderLeft=false")
+            check(s.ownAngle, false, "slant rule: flat castbars." .. opt.id .. " ownAngle=false")
+            check(s.lean, 0.21, "slant rule: flat castbars." .. opt.id .. " lean=0.21")
+        elseif not s.slantLeft then
+            check(s.slantUnderLeft, false, "slant rule: single-slant castbars." .. opt.id .. " slantUnderLeft=false")
+        end
+    end
+
+    for _, opt in ipairs(ns.extraLooks.nameplates) do
+        local s = opt.settings
+        for _, k in ipairs(plateSlantKeys) do
+            check(s[k] ~= nil, true, "slant rule: nameplates." .. opt.id .. " defines " .. k)
+        end
+        check(s.comboSlant, s.slant, "slant rule: nameplates." .. opt.id .. " comboSlant matches slant")
+        if not s.slant then
+            check(s.slantLeft, false, "slant rule: flat nameplates." .. opt.id .. " slantLeft=false")
+            check(s.slantUnder, false, "slant rule: flat nameplates." .. opt.id .. " slantUnder=false")
+            check(s.slantUnderLeft, false, "slant rule: flat nameplates." .. opt.id .. " slantUnderLeft=false")
+        elseif not s.slantLeft then
+            check(s.slantUnderLeft, false, "slant rule: single-slant nameplates." .. opt.id .. " slantUnderLeft=false")
+        end
+    end
+
+    -- 2. Semantic combat/cast/power color & anchor guardrails
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "casts.locked"), false, "slant guardrail: casts.locked excluded")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "casts.interrupted"), false, "slant guardrail: casts.interrupted excluded")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "casts.classColor"), false, "slant guardrail: casts.classColor excluded")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "targetCasts.locked"), false, "slant guardrail: targetCasts.locked excluded")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "targetCasts.interrupted"), false, "slant guardrail: targetCasts.interrupted excluded")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "swing.colors.main"), false, "slant guardrail: swing.colors.main excluded")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "swing.slant"), true, "slant guardrail: swing.slant is owned")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "druid.slant"), true, "slant guardrail: druid.slant is owned")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "combo.slant"), true, "slant guardrail: combo.slant is owned")
+    check(ns.isOwnedLookKey("focus", "UnitFrames", "focus.powerSlant"), true, "slant guardrail: focus.powerSlant is owned")
+    check(ns.isOwnedLookKey("player_target", "UnitFrames", "player.powerSlant"), true, "slant guardrail: player.powerSlant is owned")
+
+    -- 3. Every Preset (Core + Novelty) aligns slant, angle direction, and lean across frame, power, focus, ToT, castbars, swing/resource, and nameplates
+    local extraSentinels = {
+        ["casts.locked"] = "user:casts.locked",
+        ["casts.interrupted"] = "user:casts.interrupted",
+        ["casts.classColor"] = false,
+        ["targetCasts.locked"] = "user:targetCasts.locked",
+        ["playerCastbar.x"] = 12,
+        ["playerCastbar.y"] = -4,
+        ["swing.slant"] = false,
+        ["swing.slantLeft"] = false,
+        ["swing.slantUnder"] = false,
+        ["swing.slantUnderLeft"] = false,
+        ["swing.ownAngle"] = false,
+        ["swing.lean"] = 0.21,
+        ["druid.slant"] = true,
+        ["druid.slantLeft"] = false,
+        ["druid.slantUnder"] = false,
+        ["druid.slantUnderLeft"] = false,
+        ["druid.ownAngle"] = false,
+        ["druid.lean"] = 0.21,
+        ["combo.slant"] = true,
+        ["combo.slantOuter"] = false,
+        ["combo.slantUnder"] = false,
+        ["combo.slantUnderOuter"] = false,
+        ["focus.slant"] = true,
+        ["focus.slantOuter"] = false,
+        ["focus.slantUnder"] = false,
+        ["focus.slantUnderOuter"] = false,
+        ["focus.ownAngle"] = false,
+        ["focus.lean"] = 0.21,
+        ["focus.powerSlant"] = true,
+        ["focus.powerSlantBoth"] = false,
+        ["focus.powerSlantUnder"] = false,
+        ["focus.powerSlantUnderLeft"] = false,
+        ["focus.powerOwnAngle"] = false,
+        ["focus.powerLean"] = 0.21,
+        ["targettarget.slant"] = true,
+        ["targettarget.slantOuter"] = false,
+        ["targettarget.slantUnder"] = false,
+        ["targettarget.slantUnderOuter"] = false,
+        ["targettarget.ownAngle"] = false,
+        ["targettarget.lean"] = 0.21,
+        ["playerCastbar.slant"] = true,
+        ["playerCastbar.slantLeft"] = false,
+        ["playerCastbar.slantUnder"] = false,
+        ["playerCastbar.slantUnderLeft"] = false,
+        ["playerCastbar.ownAngle"] = false,
+        ["playerCastbar.lean"] = 0.21,
+        ["targetCastbar.slant"] = true,
+        ["targetCastbar.slantLeft"] = false,
+        ["targetCastbar.slantUnder"] = false,
+        ["targetCastbar.slantUnderLeft"] = false,
+        ["targetCastbar.ownAngle"] = false,
+        ["targetCastbar.lean"] = 0.21,
+    }
+    local plateSeed = {
+        slant = true, slantLeft = false, slantUnder = false, slantUnderLeft = false, slantAngle = 0.60, comboSlant = false,
+    }
+
+    local function seedCluster()
+        seedFrames()
+        for k, v in pairs(extraSentinels) do sets.UnitFrames[k] = v end
+        for k, v in pairs(plateSeed) do sets.Nameplates[k] = v end
+    end
+
+    seedCluster()
+    for _, theme in ipairs(ns.themes) do
+        ns.looksSlash(theme.id)
+        local pSlant = sets.UnitFrames["player.slant"]
+        local pOuter = sets.UnitFrames["player.slantOuter"]
+        local pUnder = sets.UnitFrames["player.slantUnder"]
+        local pUnderOuter = sets.UnitFrames["player.slantUnderOuter"]
+        local pOwn = sets.UnitFrames["player.ownAngle"]
+        local pLean = sets.UnitFrames["player.lean"]
+
+        check(sets.UnitFrames["target.slant"], pSlant, "cluster " .. theme.id .. ": target.slant matches player")
+        check(sets.UnitFrames["target.slantOuter"], pOuter, "cluster " .. theme.id .. ": target.slantOuter matches player")
+        check(sets.UnitFrames["target.slantUnder"], pUnder, "cluster " .. theme.id .. ": target.slantUnder matches player")
+        check(sets.UnitFrames["target.slantUnderOuter"], pUnderOuter, "cluster " .. theme.id .. ": target.slantUnderOuter matches player")
+        check(sets.UnitFrames["target.ownAngle"], pOwn, "cluster " .. theme.id .. ": target.ownAngle matches player")
+        check(sets.UnitFrames["target.lean"], pLean, "cluster " .. theme.id .. ": target.lean matches player")
+        check(sets.UnitFrames["player.powerSlant"], pSlant, "cluster " .. theme.id .. ": player.powerSlant")
+        check(sets.UnitFrames["target.powerSlant"], pSlant, "cluster " .. theme.id .. ": target.powerSlant")
+        check(sets.UnitFrames["player.powerSlantUnder"], pUnder, "cluster " .. theme.id .. ": player.powerSlantUnder")
+        check(sets.UnitFrames["player.powerSlantUnderLeft"], pUnderOuter, "cluster " .. theme.id .. ": player.powerSlantUnderLeft")
+        check(sets.UnitFrames["target.powerSlantUnder"], pUnderOuter, "cluster " .. theme.id .. ": target.powerSlantUnder mirrored")
+        check(sets.UnitFrames["target.powerSlantUnderLeft"], pUnder, "cluster " .. theme.id .. ": target.powerSlantUnderLeft mirrored")
+
+        check(sets.UnitFrames["focus.slant"], pSlant, "cluster " .. theme.id .. ": focus.slant")
+        check(sets.UnitFrames["focus.slantOuter"], pOuter, "cluster " .. theme.id .. ": focus.slantOuter")
+        check(sets.UnitFrames["focus.slantUnder"], pUnder, "cluster " .. theme.id .. ": focus.slantUnder")
+        check(sets.UnitFrames["focus.slantUnderOuter"], pUnderOuter, "cluster " .. theme.id .. ": focus.slantUnderOuter")
+        check(sets.UnitFrames["focus.ownAngle"], pOwn, "cluster " .. theme.id .. ": focus.ownAngle")
+        check(sets.UnitFrames["focus.lean"], pLean, "cluster " .. theme.id .. ": focus.lean")
+        check(sets.UnitFrames["focus.powerSlant"], pSlant, "cluster " .. theme.id .. ": focus.powerSlant")
+        check(sets.UnitFrames["targettarget.slant"], pSlant, "cluster " .. theme.id .. ": tot.slant")
+        check(sets.UnitFrames["targettarget.slantOuter"], pOuter, "cluster " .. theme.id .. ": tot.slantOuter")
+        check(sets.UnitFrames["targettarget.slantUnder"], pUnder, "cluster " .. theme.id .. ": tot.slantUnder")
+        check(sets.UnitFrames["targettarget.slantUnderOuter"], pUnderOuter, "cluster " .. theme.id .. ": tot.slantUnderOuter")
+        check(sets.UnitFrames["targettarget.ownAngle"], pOwn, "cluster " .. theme.id .. ": tot.ownAngle")
+        check(sets.UnitFrames["targettarget.lean"], pLean, "cluster " .. theme.id .. ": tot.lean")
+
+        for _, cb in ipairs({ "playerCastbar", "targetCastbar", "focusCastbar", "partyCastbar", "swing", "druid" }) do
+            check(sets.UnitFrames[cb .. ".slant"], pSlant, "cluster " .. theme.id .. ": " .. cb .. ".slant")
+            check(sets.UnitFrames[cb .. ".slantLeft"], pOuter, "cluster " .. theme.id .. ": " .. cb .. ".slantLeft")
+            check(sets.UnitFrames[cb .. ".slantUnder"], pUnder, "cluster " .. theme.id .. ": " .. cb .. ".slantUnder")
+            check(sets.UnitFrames[cb .. ".slantUnderLeft"], pUnderOuter, "cluster " .. theme.id .. ": " .. cb .. ".slantUnderLeft")
+            check(sets.UnitFrames[cb .. ".ownAngle"], pOwn, "cluster " .. theme.id .. ": " .. cb .. ".ownAngle")
+            check(sets.UnitFrames[cb .. ".lean"], pLean, "cluster " .. theme.id .. ": " .. cb .. ".lean")
+        end
+        check(sets.UnitFrames["combo.slant"], pSlant, "cluster " .. theme.id .. ": combo.slant")
+        check(sets.UnitFrames["combo.slantOuter"], pOuter, "cluster " .. theme.id .. ": combo.slantOuter")
+        check(sets.UnitFrames["combo.slantUnder"], pUnder, "cluster " .. theme.id .. ": combo.slantUnder")
+        check(sets.UnitFrames["combo.slantUnderOuter"], pUnderOuter, "cluster " .. theme.id .. ": combo.slantUnderOuter")
+
+        check(sets.Nameplates["slant"], pSlant, "cluster " .. theme.id .. ": nameplates.slant")
+        check(sets.Nameplates["slantLeft"], pOuter, "cluster " .. theme.id .. ": nameplates.slantLeft")
+        check(sets.Nameplates["slantUnder"], pUnder, "cluster " .. theme.id .. ": nameplates.slantUnder")
+        check(sets.Nameplates["slantUnderLeft"], pUnderOuter, "cluster " .. theme.id .. ": nameplates.slantUnderLeft")
+        check(sets.Nameplates["comboSlant"], pSlant, "cluster " .. theme.id .. ": nameplates.comboSlant")
+        if pOwn then
+            check(sets.Nameplates["slantAngle"], pLean, "cluster " .. theme.id .. ": nameplates.slantAngle matches custom lean")
+        end
+
+        check(sets.UnitFrames["casts.locked"], "user:casts.locked", "cluster " .. theme.id .. ": casts.locked untouched")
+        check(sets.UnitFrames["casts.interrupted"], "user:casts.interrupted", "cluster " .. theme.id .. ": casts.interrupted untouched")
+        check(sets.UnitFrames["casts.classColor"], false, "cluster " .. theme.id .. ": casts.classColor untouched")
+        check(sets.UnitFrames["targetCasts.locked"], "user:targetCasts.locked", "cluster " .. theme.id .. ": targetCasts.locked untouched")
+        check(sets.UnitFrames["playerCastbar.x"], 12, "cluster " .. theme.id .. ": playerCastbar.x untouched")
+        check(sets.UnitFrames["playerCastbar.y"], -4, "cluster " .. theme.id .. ": playerCastbar.y untouched")
+    end
+
+    -- 4. Live Preset Preview in Player & Target mode updates BOTH playerCastbar and targetCastbar (not frozen on last applied castbar)
+    ns.looksSlash("starlight_cartridge")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelarc", "live preview setup: starlight applies pixelarc")
+    ns.setLooksOpen(true)
+    ns.stagePick("theme", "outrun_grid", function() end, false, "Synthwave")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "comet", "preset preview updates playerCastbar to Synthwave laser_prism")
+    check(sets.UnitFrames["targetCastbar.barFx.style"], "comet", "preset preview updates targetCastbar to Synthwave laser_prism")
+    check(sets.UnitFrames["targetCastbar.slantLeft"], true, "preset preview updates targetCastbar slantLeft")
+    check(sets.UnitFrames["targetCastbar.lean"], 0.85, "preset preview updates targetCastbar lean")
+    ns.stagePick("theme", "hearthnight", function() end, false, "Hearthnight")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "embers", "preset preview updates playerCastbar to Hearthnight molten")
+    check(sets.UnitFrames["targetCastbar.barFx.style"], "embers", "preset preview updates targetCastbar to Hearthnight molten")
+    check(sets.UnitFrames["targetCastbar.slantLeft"], false, "preset preview clears stale targetCastbar slantLeft")
+    ns.cancelStaged()
+    ns.setLooksOpen(false)
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelarc", "cancel preview restores live playerCastbar")
+    check(sets.UnitFrames["targetCastbar.barFx.style"], "pixelarc", "cancel preview restores live targetCastbar")
+
+    -- 5. Clean switching from steep dual-slanted preset (sunwell_prism) to flat preset (tidemark) leaves zero stale properties
+    ns.looksSlash("sunwell_prism")
+    ns.looksSlash("tidemark")
+    check(sets.UnitFrames["player.slant"], false, "switch->flat: player.slant=false")
+    check(sets.UnitFrames["player.slantOuter"], false, "switch->flat: player.slantOuter=false")
+    check(sets.UnitFrames["player.slantUnder"], false, "switch->flat: player.slantUnder=false")
+    check(sets.UnitFrames["player.ownAngle"], false, "switch->flat: player.ownAngle=false")
+    check(sets.UnitFrames["player.lean"], 0.21, "switch->flat: player.lean=0.21")
+    check(sets.UnitFrames["swing.slant"], false, "switch->flat: swing.slant=false")
+    check(sets.UnitFrames["swing.slantLeft"], false, "switch->flat: swing.slantLeft=false")
+    check(sets.UnitFrames["swing.ownAngle"], false, "switch->flat: swing.ownAngle=false")
+    check(sets.UnitFrames["swing.lean"], 0.21, "switch->flat: swing.lean=0.21")
+    check(sets.UnitFrames["combo.slant"], false, "switch->flat: combo.slant=false")
+    check(sets.Nameplates["slant"], false, "switch->flat: nameplates.slant=false")
+    check(sets.Nameplates["slantLeft"], false, "switch->flat: nameplates.slantLeft=false")
+    check(sets.Nameplates["comboSlant"], false, "switch->flat: nameplates.comboSlant=false")
+
+    -- 6. Reset Looks & /palettes off restore all user slant/angle keys cleanly
+    ns.restoreLooksOnly()
+    check(userRestored(), true, "Reset Looks restores player/target frame snapshot")
+    check(sets.UnitFrames["swing.slant"], false, "Reset Looks restores swing.slant")
+    check(sets.UnitFrames["swing.ownAngle"], false, "Reset Looks restores swing.ownAngle")
+    check(sets.UnitFrames["druid.slant"], true, "Reset Looks restores druid.slant")
+    check(sets.UnitFrames["combo.slant"], true, "Reset Looks restores combo.slant")
+    check(sets.UnitFrames["focus.slant"], true, "Reset Looks restores focus.slant")
+    check(sets.UnitFrames["focus.powerSlant"], true, "Reset Looks restores focus.powerSlant")
+    check(sets.Nameplates["slant"], true, "Reset Looks restores nameplates.slant")
+    check(sets.Nameplates["comboSlant"], false, "Reset Looks restores nameplates.comboSlant")
+
+    -- 7. First-apply Undo restores all slant/angle keys across frame, castbars, swing, focus, and nameplates
+    seedCluster()
+    account.looksSnapshot = nil
+    local preShot = ns.captureUndo("theme")
+    ns.looksSlash("sunwell_prism")
+    ns.applyUndoShot(preShot)
+    check(userRestored(), true, "Undo restores player/target frame slant/angle keys")
+    check(sets.UnitFrames["swing.slant"], false, "Undo restores swing.slant")
+    check(sets.UnitFrames["swing.slantLeft"], false, "Undo restores swing.slantLeft")
+    check(sets.UnitFrames["swing.lean"], 0.21, "Undo restores swing.lean")
+    check(sets.UnitFrames["focus.slantOuter"], false, "Undo restores focus.slantOuter")
+    check(sets.UnitFrames["focus.lean"], 0.21, "Undo restores focus.lean")
+    check(sets.UnitFrames["targettarget.slantOuter"], false, "Undo restores targettarget.slantOuter")
+    check(sets.Nameplates["slantLeft"], false, "Undo restores nameplates.slantLeft")
+    check(sets.Nameplates["slantAngle"], 0.60, "Undo restores nameplates.slantAngle")
+    check(sets.Nameplates["comboSlant"], false, "Undo restores nameplates.comboSlant")
+
+    -- Final cleanup
+    ns.looksSlash("off")
+    looksEnv.SlashCmdList.PALETTES("off")
+    check(userRestored(), true, "slant rule final off restores original frame snapshot cleanly")
 end
 
 if failures > 0 then
