@@ -3334,11 +3334,11 @@ do
     check(sets.UnitFrames["player.portraitRingWidth"], "hairline", "#59 chevron sets player.portraitRingWidth = hairline")
     check(sets.UnitFrames["player.shell.borderColor"], "shell", "#59 chevron sets player.shell.borderColor = shell")
 
-    -- 2. Monolith writes wide ringless portrait, accent rim, molten barFx, and target-only flip
+    -- 2. Monolith writes wide ringless portrait, shell border, molten barFx, and target-only flip
     ns.looksSlash("monolith")
     check(sets.UnitFrames["player.portraitBox"], "wide", "#59 monolith sets player.portraitBox = wide")
     check(sets.UnitFrames["player.portraitRingWidth"], "none", "#59 monolith sets player.portraitRingWidth = none")
-    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#59 monolith sets player.shell.borderColor = accent")
+    check(sets.UnitFrames["player.shell.borderColor"], "shell", "#59 monolith keeps player.shell.borderColor = shell")
     check(sets.UnitFrames["player.barFx.health.style"], "molten", "#59 monolith sets player.barFx.health.style = molten")
     check(sets.UnitFrames["player.barFx.health.flip"], false, "#59 monolith keeps player.barFx.health.flip = false")
     check(sets.UnitFrames["target.barFx.health.flip"], true, "#59 monolith sets target.barFx.health.flip = true")
@@ -3355,18 +3355,18 @@ do
     check(sets.UnitFrames["focus.lean"], 0.8, "#59 twin_bevel sets focus.lean")
     check(sets.UnitFrames["focus.portraitBox"], "tall", "#59 twin_bevel sets focus.portraitBox = tall")
     check(sets.UnitFrames["focus.portraitRingWidth"], "hairline", "#59 twin_bevel sets focus.portraitRingWidth = hairline")
-    check(sets.UnitFrames["focus.shell.borderColor"], "accent", "#59 twin_bevel sets focus.shell.borderColor = accent")
+    check(sets.UnitFrames["focus.shell.borderColor"], "shell", "#59 twin_bevel keeps focus.shell.borderColor = shell")
     ns.looksSlash("borderless_strip")
     check(sets.UnitFrames["focus.portrait"], "none", "#59 borderless_strip sets focus.portrait = none")
     check(sets.UnitFrames["focus.shell.borderPx"], 1, "#59 borderless_strip sets focus.shell.borderPx = 1")
-    check(sets.UnitFrames["focus.shell.borderColor"], "accent", "#59 borderless_strip sets focus.shell.borderColor = accent")
+    check(sets.UnitFrames["focus.shell.borderColor"], "shell", "#59 borderless_strip keeps focus.shell.borderColor = shell")
     check(sets.UnitFrames["focus.barFx.health.style"], "cinders", "#59 borderless_strip sets focus.barFx.health.style = cinders")
 
     -- 4. ToT: Mirror Wedge & Wide Crest
     ns.looksSlash("mirror_wedge")
     check(sets.UnitFrames["targettarget.slantOuter"], true, "#59 mirror_wedge sets targettarget.slantOuter")
     check(sets.UnitFrames["targettarget.lean"], 0.85, "#59 mirror_wedge sets targettarget.lean")
-    check(sets.UnitFrames["targettarget.shell.borderColor"], "accent", "#59 mirror_wedge sets targettarget.shell.borderColor = accent")
+    check(sets.UnitFrames["targettarget.shell.borderColor"], "shell", "#59 mirror_wedge keeps targettarget.shell.borderColor = shell")
     check(sets.UnitFrames["targettarget.barFx.health.flip"], true, "#59 mirror_wedge sets targettarget.barFx.health.flip = true")
     ns.looksSlash("wide_badge")
     check(sets.UnitFrames["targettarget.portrait"], "class", "#59 wide_badge sets targettarget.portrait = class")
@@ -3380,12 +3380,12 @@ do
     check(sets.UnitFrames["playerCastbar.slantUnder"], true, "#59 daybreak_prism sets slantUnder")
     check(sets.UnitFrames["playerCastbar.slantUnderLeft"], true, "#59 daybreak_prism sets slantUnderLeft")
     check(sets.UnitFrames["playerCastbar.barFx.style"], "daybreak", "#59 daybreak_prism sets daybreak barFx")
-    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#59 daybreak_prism sets accent rim")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "shell", "#59 daybreak_prism keeps shell rim")
     check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#59 daybreak_prism clamps partyCastbar height <= 14")
 
     ns.looksSlash("pixel_arc")
     check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelarc", "#59 pixel_arc sets pixelarc barFx")
-    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#59 pixel_arc sets accent shadow")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "black", "#59 pixel_arc keeps black shadow")
     check(sets.UnitFrames["playerCastbar.shell.shadowPx"], 4, "#59 pixel_arc sets shadowPx = 4")
     check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#59 pixel_arc clamps partyCastbar height <= 14")
 
@@ -3782,9 +3782,18 @@ do
     ns.looksSlash("pixel_arc")
     check(sets.UnitFrames["playerCastbar.media.bar"], "silk", "#66 pixel_arc uses silk bar texture")
     check(sets.UnitFrames["playerCastbar.shell.cornerPx"], 8, "#66 pixel_arc sets cornerPx = 8")
-    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#66 pixel_arc sets accent border")
-    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#66 pixel_arc sets accent shadow")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "shell", "#66 pixel_arc keeps shell border for Core compatibility")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "black", "#66 pixel_arc keeps black shadow for Core compatibility")
     check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#66 pixel_arc clamps partyCastbar height <= 14")
+
+    -- Core presets never force accent borders or tinted shadows (opt-in via Colours tab toggles)
+    for i = 1, #ns.themes do
+        local th = ns.themes[i]
+        if (th.category or "core") == "core" then
+            check(th.borderColor, nil, "#66 core preset " .. th.id .. " does not force borderColor")
+            check(th.shadowColor, nil, "#66 core preset " .. th.id .. " does not force shadowColor")
+        end
+    end
 
     -- 3. Novelty Presets: Toxic Arcade & Starlight Cartridge
     ns.looksSlash("toxic_arcade")
