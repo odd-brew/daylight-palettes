@@ -5901,7 +5901,17 @@ function ns.looksPage()
                             if type(row.UpdateLooks) == "function" then row.UpdateLooks() end
                         end,
                         height = function()
-                            return SUBTAB_H + 14 + 6 * (LOOK_OPTION_H + CARD_GAP_Y) + 20
+                            local maxRows = 1
+                            local function countRows(n)
+                                local cols = (n >= 9) and 3 or 2
+                                local r = math.ceil(n / cols)
+                                if r > maxRows then maxRows = r end
+                            end
+                            countRows(#FRAMES)
+                            for _, list in pairs(EXTRA_LOOKS) do
+                                countRows(#list)
+                            end
+                            return SUBTAB_H + 14 + maxRows * (LOOK_OPTION_H + CARD_GAP_Y) + 20
                         end,
                     },
                 },

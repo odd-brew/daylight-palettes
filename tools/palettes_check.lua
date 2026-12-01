@@ -4329,6 +4329,13 @@ do
     check(palDb.accentBorders, false, "#68 switching from midnight_terminal to Core clears accentBorders")
     check(palDb.tintedShadows, false, "#68 switching from midnight_terminal to Core clears tintedShadows")
 
+    -- Looks tab container height accommodates the tallest category (Player/Target 20 -> 7 rows, Cast Bars 19 -> 7 rows)
+    local lPage = ns.looksPage()
+    local lItem = lPage and lPage.groups and lPage.groups[1] and lPage.groups[1].items and lPage.groups[1].items[1]
+    local looksH = type(lItem and lItem.height) == "function" and lItem.height() or 0
+    -- 24 (SUBTAB_H) + 14 + 7 * (62 + 6) + 20 = 534
+    check(looksH >= 534, true, "#68 Looks tab height accommodates 7 rows without overflow")
+
     -- Final cleanup
     ns.looksSlash("off")
     looksEnv.SlashCmdList.PALETTES("off")
