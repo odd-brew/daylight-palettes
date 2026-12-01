@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.1] - 2026-11-30
+
+### Changed
+- **Spec-Driven Accent Borders & Tinted Shadows (`Palettes.lua`, `PalettesLooks.lua`):** All 12 **Core** presets keep **Accent borders** and **Tinted shadows** off (`false`), while all 8 **Novelty** presets turn them on (`true`). Added `ns.paletteChromeSpec()` and `ns.themeChromeSpec()` so any future colour palette or preset can independently opt **Accent borders** (`accentBorders = true|false` / `borderColor = "accent"|"shell"`) and **Tinted shadows** (`tintedShadows = true|false` / `shadowColor = "accent"|"black"`) on or off per its spec, with live staging preview and full user toggle override for custom setups.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added

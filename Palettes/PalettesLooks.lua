@@ -3661,8 +3661,15 @@ local function applyTheme(theme)
     ns.quietPalette = true
     local d = DaylightUI
     if type(d) == "table" and type(d.Set) == "function" then
-        d:Set("Palettes", "accentBorders", theme.borderColor == "accent")
-        d:Set("Palettes", "tintedShadows", theme.shadowColor == "accent")
+        local wantAb, wantTs
+        if type(ns.themeChromeSpec) == "function" then
+            wantAb, wantTs = ns.themeChromeSpec(theme)
+        else
+            wantAb = (type(theme.accentBorders) == "boolean") and theme.accentBorders or (theme.borderColor == "accent")
+            wantTs = (type(theme.tintedShadows) == "boolean") and theme.tintedShadows or (theme.shadowColor == "accent")
+        end
+        d:Set("Palettes", "accentBorders", wantAb)
+        d:Set("Palettes", "tintedShadows", wantTs)
         d:Set("Palettes", "palette", theme.palette)
     end
     local frameOk = true

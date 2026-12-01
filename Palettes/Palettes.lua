@@ -516,15 +516,47 @@ local function savedChromeToggles()
     return ab, ts
 end
 
+function ns.paletteChromeSpec(p)
+    if type(p) ~= "table" then return nil, nil end
+    local ab = nil
+    if type(p.accentBorders) == "boolean" then
+        ab = p.accentBorders
+    elseif p.borderColor == "accent" then
+        ab = true
+    elseif p.borderColor == "shell" then
+        ab = false
+    end
+    local ts = nil
+    if type(p.tintedShadows) == "boolean" then
+        ts = p.tintedShadows
+    elseif p.shadowColor == "accent" then
+        ts = true
+    elseif p.shadowColor == "black" then
+        ts = false
+    end
+    return ab, ts
+end
+
+function ns.themeChromeSpec(th)
+    if type(th) ~= "table" then return false, false end
+    local ab = (type(th.accentBorders) == "boolean") and th.accentBorders or (th.borderColor == "accent")
+    local ts = (type(th.tintedShadows) == "boolean") and th.tintedShadows or (th.shadowColor == "accent")
+    return ab, ts
+end
+
 function ns.activeChromeToggles()
     local ab, ts = savedChromeToggles()
     if type(ns.staged) == "table" then
         if ns.staged.baseKind == "theme" and type(ns.themeById) == "function" then
             local baseTheme = ns.themeById(ns.staged.baseId)
             if type(baseTheme) == "table" then
-                ab = baseTheme.borderColor == "accent"
-                ts = baseTheme.shadowColor == "accent"
+                ab, ts = ns.themeChromeSpec(baseTheme)
             end
+        end
+        if type(ns.staged.palette) == "string" and type(ns.byId) == "table" then
+            local pAb, pTs = ns.paletteChromeSpec(ns.byId[ns.staged.palette])
+            if type(pAb) == "boolean" then ab = pAb end
+            if type(pTs) == "boolean" then ts = pTs end
         end
         if type(ns.staged.accentBorders) == "boolean" then ab = ns.staged.accentBorders end
         if type(ns.staged.tintedShadows) == "boolean" then ts = ns.staged.tintedShadows end
@@ -1280,6 +1312,18 @@ local function apply(id, fromQueue, quietLine)
     paintedId = id
     history.current = id
     applying = false
+    if not ns.applyingTheme then
+        local wantAb, wantTs = ns.paletteChromeSpec(p)
+        local d = dui()
+        if type(d) == "table" and type(d.Set) == "function" then
+            if type(wantAb) == "boolean" and d:Get("Palettes", "accentBorders") ~= wantAb then
+                pcall(d.Set, d, "Palettes", "accentBorders", wantAb)
+            end
+            if type(wantTs) == "boolean" and d:Get("Palettes", "tintedShadows") ~= wantTs then
+                pcall(d.Set, d, "Palettes", "tintedShadows", wantTs)
+            end
+        end
+    end
     syncMicro()
     syncBorderShadow()
     syncBarGradients(p, map)
@@ -4102,7 +4146,8 @@ function ns.stagePick(kind, id, commit, live, label, recipe, catKey, overrides)
             if kind == "theme" and type(ns.themeById) == "function" then
                 local th = ns.themeById(id)
                 if type(th) == "table" then
-                    ns.previewChromeToggles(th.borderColor == "accent", th.shadowColor == "accent")
+                    local tAb, tTs = ns.themeChromeSpec(th)
+                    ns.previewChromeToggles(tAb, tTs)
                 end
             elseif kind == "reset" then
                 ns.previewChromeToggles(false, false)
@@ -4127,6 +4172,22 @@ function ns.stagePick(kind, id, commit, live, label, recipe, catKey, overrides)
     local baseRec = (draft.baseKind == "mypreset" and type(draft.recipe) == "table")
         and draft.recipe or nil
 
+    local function effectiveChromeBase()
+        local curAb, curTs = savedChromeToggles()
+        local effAb, effTs = curAb, curTs
+        local hasSpecAb, hasSpecTs = false, false
+        if baseTheme then
+            effAb, effTs = ns.themeChromeSpec(baseTheme)
+            hasSpecAb, hasSpecTs = true, true
+        end
+        if type(draft.palette) == "string" and type(ns.byId) == "table" then
+            local pAb, pTs = ns.paletteChromeSpec(ns.byId[draft.palette])
+            if type(pAb) == "boolean" then effAb, hasSpecAb = pAb, true end
+            if type(pTs) == "boolean" then effTs, hasSpecTs = pTs, true end
+        end
+        return effAb, effTs, hasSpecAb, hasSpecTs
+    end
+
     if kind == "palette" then
         local baseVal = (baseTheme and baseTheme.palette) or (baseRec and baseRec.palette)
         local isNoOp = hasBasePreset and (baseVal == id) or (not hasBasePreset and live)
@@ -4139,11 +4200,17 @@ function ns.stagePick(kind, id, commit, live, label, recipe, catKey, overrides)
             draft.paletteLabel = label or id
             draft.paletteCommit = commit
         end
+        local baseAb, baseTs, hasSpecAb, hasSpecTs = effectiveChromeBase()
+        local prevAb = type(draft.accentBorders) == "boolean" and draft.accentBorders or (hasSpecAb and baseAb or nil)
+        local prevTs = type(draft.tintedShadows) == "boolean" and draft.tintedShadows or (hasSpecTs and baseTs or nil)
+        if type(prevAb) == "boolean" or type(prevTs) == "boolean" then
+            ns.previewChromeToggles(prevAb, prevTs)
+        else
+            ns.revertChromeToggles()
+        end
     elseif kind == "chrome" and (id == "accentBorders" or id == "tintedShadows") then
         local want = (catKey == true)
-        local curAb, curTs = savedChromeToggles()
-        local baseAb = baseTheme and (baseTheme.borderColor == "accent") or curAb
-        local baseTs = baseTheme and (baseTheme.shadowColor == "accent") or curTs
+        local baseAb, baseTs, hasSpecAb, hasSpecTs = effectiveChromeBase()
         local baseVal = (id == "accentBorders") and baseAb or baseTs
         if want == baseVal then
             if id == "accentBorders" then
@@ -4162,8 +4229,8 @@ function ns.stagePick(kind, id, commit, live, label, recipe, catKey, overrides)
                 draft.tintedShadowsCommit = commit
             end
         end
-        local effAb = type(draft.accentBorders) == "boolean" and draft.accentBorders or (baseTheme and (baseTheme.borderColor == "accent") or nil)
-        local effTs = type(draft.tintedShadows) == "boolean" and draft.tintedShadows or (baseTheme and (baseTheme.shadowColor == "accent") or nil)
+        local effAb = type(draft.accentBorders) == "boolean" and draft.accentBorders or (hasSpecAb and baseAb or nil)
+        local effTs = type(draft.tintedShadows) == "boolean" and draft.tintedShadows or (hasSpecTs and baseTs or nil)
         ns.previewChromeToggles(effAb, effTs)
     elseif kind == "frame" then
         local baseVal = (baseTheme and baseTheme.frame) or (baseRec and baseRec.frame)
