@@ -1,0 +1,91 @@
+---
+type: standard
+title: Palettes Architectural Boundaries & Retired Identifiers
+okf_version: "0.3"
+status: active
+trust: human-attested
+x-enforced-by: tools/palettes_check.lua
+---
+
+# Palettes Architectural Boundaries & Retired Identifiers
+
+This standard defines the non-negotiable guardrails for `odd-brew/daylight-palettes` (`v1.0.1+`). Every Colour, Look, Preset, and UI change must satisfy these invariants.
+
+Return to the routing entry point in [`index.md`](../index.md) or review the upstream boundary in [`services/daylightui-api.md`](../services/daylightui-api.md).
+
+---
+
+## 1. Combat-Color & Layout Immunity
+
+Palettes recolors DaylightUI chrome surfaces and configures supported frame looks—it **never** alters gameplay readability or user layout positioning:
+
+- **No anchor / position mutation:** Never move frame anchors or override user-placed frame coordinates.
+- **No game-meaning color recoloring:** Never touch class colors, reaction colors, power colors, item quality colors, or money colors.
+  - Never write `softness` or `brightness` keys (which would retint DaylightUI class colors).
+  - Never define semantic ink keys in any palette table: `good`, `warn`, `bad`, `damage`, `money`.
+  - Never overwrite `INK.GOOD`, `INK.MONEY`, or `INK.DAMAGE`.
+- **Tooltip & chat immunity:** Never recolor `GameTooltipText` or `GameTooltipHeaderText`, and never introduce tooltip or chat backing plates (`tip`, `chatPlate`, `palettesPlate`, `palettesChatPlate`, or forced `windowAlpha`).
+- **Typography immunity:** Never write `textOutline`, `textShadow`, or font outline flags (`"OUTLINE"`, `"THICKOUTLINE"`). Outline and shadow remain the player's own settings.
+- **No secure-hooking:** Do not call `hooksecurefunc` on DaylightUI or Blizzard frames; all integration goes through [`DaylightUI.API.For("Palettes")`](../services/daylightui-api.md).
+
+---
+
+## 2. No Glow Styles (Neon Plugin Separation)
+
+Glow effects belong exclusively to DaylightUI's **Neon** plugin and are strictly excluded from Palettes:
+
+- **Excluded glow IDs:** `wick`, `draught`, `latch`.
+- **Excluded nameplate key:** Never write `Nameplates.targetLight` (and never save a `targetLight` snapshot on new Presets or PAL2 share imports).
+- **Legacy migration safety:** Legacy saved snapshots containing old `Looks:wick` / `Looks:draught` / `Looks:latch` values may only be restored during legacy cleanup, and `/looks wick` (or `draught` / `latch`) must never modify `general.buttonGlow` or `Nameplates.targetLight`.
+
+---
+
+## 3. Forbidden & Invalid DaylightUI Keys
+
+Never write the following keys to DaylightUI via `Override` or direct settings mutation:
+
+| Forbidden Key / Pattern | Reason |
+| :--- | :--- |
+| `tab.borderColor` | Invalid key in DaylightUI; tabs inherit border treatment from the frame/shell. |
+| `general.lastNames` | Forbidden global key; must never be written by Palettes. |
+| `Nameplates` `tab.*` keys | Nameplates do not expose `tab.*` keys in DaylightUI. |
+| `Nameplates` `shell.*` keys | Nameplates do not expose `shell.*` keys in DaylightUI. |
+
+---
+
+## 4. Retired & Reserved Identifiers
+
+Do not reuse any reserved token, retired frame alias, retired light palette ID, or retired v0.4–v0.6 preset name when adding new content.
+
+### Reserved Tokens
+- `off`
+- `none`
+- `daylight`
+- `custom`
+
+### Retired Frame Aliases (Read-Only Migration Map)
+These legacy v0.4–v0.5 frame IDs must never be re-allocated as new frame IDs; `ns.resolveFrame` and `PAL2` share parsing silently remap them to their replacements:
+
+| Retired Frame ID | Canonical Replacement |
+| :--- | :--- |
+| `lintel` | `beam` |
+| `sill` | `stream` |
+| `stamp` | `slate` |
+| `signboard` | `beam` |
+| `trough` | `ledger` |
+
+### Retired Light Palettes (Removed)
+Palettes is dark-only (`group == "light"` and `windowAlpha` paths are removed). These IDs are permanently retired:
+- `linen`
+- `frost`
+- `meadow`
+- `petal`
+- `bone-and-ash`
+- `tidepool`
+
+### Retired v0.4–v0.6 Preset Names
+These historical preset names are retired and must not be reused:
+- `Bellows`
+- `Drawwell`
+- `Settle`
+- `After Hours`

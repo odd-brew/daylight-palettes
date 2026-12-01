@@ -25,6 +25,9 @@ jobs:
       - name: Palettes check
         run: lua5.1 tools/palettes_check.lua
 
+      - name: OKF knowledge check
+        run: lua5.1 tools/okf_check.lua
+
   secret-scan:
     name: Secret scan
     runs-on: ubuntu-24.04
