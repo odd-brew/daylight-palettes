@@ -1,28 +1,29 @@
-## Palettes v0.10.0
+## Palettes v1.0.0
 
-A visual and geometry upgrade adopting **DaylightUI v2.4.0–v2.5.2** features: global **Accent borders** and **Tinted shadows** toggles, **11 new Looks** showcasing dual-angled bars, wide/tall portraits, hairline/ringless portraits, and new bar animations, **2 showcase Core Presets**, and **`Style.RestColorsOf`** compatibility.
+A milestone **1.0** release introducing **Core & Novelty Presets sub-tabs**, **8 brand-new Dark palettes** (53 total), **16 new Looks** (85 total), **8 Novelty Presets** showcasing DaylightUI v2.4.5+ accent borders and tinted shadows, the **universal 3-colour XP bar split**, and unified **Bar Slant & Angle Alignment** across every frame cluster.
 
 ### Added
-- **Global Border & Shadow Toggles (`Colours` Tab):**
-  - **Accent borders** (`general.borderColor = "accent"`) and **Tinted shadows** (`general.shadowColor = "accent"`) sit right next to **Accent follows class**, managed via `DaylightUI.API` overrides with live Preview Deck updates and clean revert on **Cancel Preview**, **Reset Colours**, and **Restore Daylight**.
-- **11 New Looks Across 5 Categories (58 → 69 Total):**
-  - **Player/Target (10 → 12, 6×2):** **Chevron Blade** (opposing dual-slanted 30px bar, steep `0.85` lean, tall 3D portrait, `hairline` ring) and **Monolith** (wide ringless class portrait, accent rim, `molten` fill FX with mirrored target fill).
-  - **Focus (6 → 8, 4×2):** **Twin Bevel** (double-slanted 22px bar, tall hairline portrait, accent rim) and **Rimless Focus** (portrait-free 20px flat bar, 1px accent rim, `cinders` pulse FX).
-  - **ToT (6 → 8, 4×2):** **Mirror Wedge** (opposing-slant 18px wedge, inward-flipped fill, hairline accent rim) and **Wide Crest** (compact 22px capsule with wide ringless class card and `% HP`).
-  - **Cast Bars (9 → 12, 4×3):** **Daybreak Prism** (opposing-slant 22px glass bar, `daybreak` FX, accent rim), **Pixel Arc** (sharp 20px squared tube bar, `pixelarc` FX, accent-tinted shadow), and **Liquid Slosh** (rounded 18px glass bar, `slosh` FX, inward-flipped enemy/focus casts, `partyCastbar` height clamped `<= 14px`).
-  - **Nameplates (6 → 8, 4×2):** **Split Chevron** (dual-angled 164×14 plate, `slantAngle = 0.85`, `pixelblaze` cast bar FX) and **Ward Triage** (rounded 172×18 silk plate, debuff cooldown swipe, class-colored friendly levels).
-- **2 Showcase Core Presets (10 → 12, 6×2 Grid):**
-  - **Sunwell Prism** (*Silvermoon* + *Chevron Blade* + *Twin Bevel* + *Mirror Wedge* + *Daybreak Prism* + *Split Chevron*)
-  - **Abyssal Forge** (*Abyssal* + *Monolith* + *Rimless Focus* + *Wide Crest* + *Pixel Arc* + *Ward Triage*)
-- **Preview Deck Parity:** Live preview rendering for dual slants, flipped ends, `slantAngle`, **Accent borders**, and **Tinted shadows**.
+- **Core & Novelty Presets Sub-Tabs (`Presets` Tab):**
+  - **Core** (default, 6×2 grid) keeps all 12 grounded *WoW: Forever* presets front and center.
+  - **Novelty** (4×2 grid) showcases 8 bold, stylistic, accent-rimmed presets: **Spitfire**, **Synthwave**, **Toxic Arcade**, **Starlight Cartridge**, **Dungeon Crawler**, **Arcade Cabinet**, **Alchemical Lab**, and **Midnight Terminal**.
+  - Switching sub-tabs keeps **Preset Recipe** and **My Presets** anchored below without touching staged or applied settings.
+- **8 New Dark Palettes (20 → 28 Dark, 45 → 53 Total):**
+  - **Spitfire**, **Outrun**, **Mutagen**, **Starlight**, **Brazier**, **Marquee**, **Alembic**, and **Console** — all dark-only (`L* <= 28`), WCAG-verified, combat-color immune, with precomputed 3:1 class chrome shades across all 13 classes and matching 3-stop `castGradient` fills.
+- **Universal 3-Colour Solid XP Bar Split:** Every palette now applies a clean 3-colour XP bar split (`xp = c1`, `banked = c2`, `rested = c3`) with full restore on `/palettes off`.
+- **16 New Looks Across 3 Categories (69 → 85 Total):**
+  - **Player/Target (12 → 20):** **Hot-Rod Flame**, **Horizon Grid**, **Bio-Tank**, **Starlight Ribbon**, **Brazier**, **Marquee**, **Alembic**, and **Console**.
+  - **Cast Bars (12 → 19, `partyCastbar` height clamped `<= 14px`):** **Exhaust Flare**, **Laser Prism**, **Acid Slosh**, **Torch Arc**, **Coin Beam**, **Flask Slosh**, and **Scanline Bar**.
+  - **Nameplates (8 → 9):** **Crypt Plate**.
 
 ### Fixed
-- **`Style.RestColorsOf` Compatibility:** Snapshots `general.borderColor`, `general.borderCustom`, `general.shadowColor`, and `general.shadowCustom`, and detects external DaylightUI edits to global border/shadow colors—surfacing `(customized)` instead of silently letting DaylightUI bypass Palettes' border palette.
-- **Zero-Leak Look Switching:** Expanded all `player_target` looks and every category's **Daylight Standard** look with all new geometry, portrait box, border/shadow color, and flip keys so switching looks always resets cleanly.
+- **Bar Slant & Angle Alignment:** Aligned slant, angle direction, and lean across player/target health & power bars, focus, ToT, cast bars, swing/resource bars, and nameplates so dual-slanted frames and hung cast bars form clean unbroken diagonals with zero sawtooth/chevron artifacts.
+- **Clean Accent Border & Shadow Release:** Switching from a Novelty preset back to a Core preset (or toggling off **Accent borders** / **Tinted shadows**) cleanly releases `general.borderColor` / `general.shadowColor` overrides so Core presets keep their original borders.
+- **Looks Grid Overflow & Dynamic Container Height:** Categories with 9+ options now use a 3-column grid at `w >= 600` and dynamically size the Looks container height to fit the tallest category without cards extending below the frame.
+- **Live Cast Bar Preview:** Staging a preset in Player & Target preview mode now updates both Player and Target cast bars live.
 
 ### Install or update
 1. You need DaylightUI installed first (v2.4.5+ recommended for all new features).
-2. Download **Palettes-v0.10.0.zip** below.
+2. Download **Palettes-v1.0.0.zip** below.
 3. Unzip it into `Interface/AddOns`, replacing your old `Palettes` folder.
 4. In game, type `/reload`.
 
