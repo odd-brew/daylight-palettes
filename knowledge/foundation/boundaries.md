@@ -1,17 +1,20 @@
 ---
 type: standard
-title: Palettes Architectural Boundaries & Retired Identifiers
+title: Architectural Boundaries & Retired Identifiers Policy
 okf_version: "0.3"
 status: active
 trust: human-attested
+x-csdm-domain: foundation
+x-csdm-entity: policy
+x-owner: odd-brew
 x-enforced-by: tools/palettes_check.lua
 ---
 
-# Palettes Architectural Boundaries & Retired Identifiers
+# Architectural Boundaries & Retired Identifiers Policy
 
-This standard defines the non-negotiable guardrails for `odd-brew/daylight-palettes` (`v1.0.1+`). Every Colour, Look, Preset, and UI change must satisfy these invariants.
+This CSDM Foundation policy defines the non-negotiable guardrails for `odd-brew/daylight-palettes` (`v1.0.1+`). Every Colour, Look, Preset, and UI change must satisfy these invariants.
 
-Return to the routing entry point in [`index.md`](../index.md) or review the upstream boundary in [`services/daylightui-api.md`](../services/daylightui-api.md).
+Return to [`index.md`](../index.md) or review the upstream technical service boundary in [`services/daylightui-tech-service.md`](../services/daylightui-tech-service.md).
 
 ---
 
@@ -26,7 +29,7 @@ Palettes recolors DaylightUI chrome surfaces and configures supported frame look
   - Never overwrite `INK.GOOD`, `INK.MONEY`, or `INK.DAMAGE`.
 - **Tooltip & chat immunity:** Never recolor `GameTooltipText` or `GameTooltipHeaderText`, and never introduce tooltip or chat backing plates (`tip`, `chatPlate`, `palettesPlate`, `palettesChatPlate`, or forced `windowAlpha`).
 - **Typography immunity:** Never write `textOutline`, `textShadow`, or font outline flags (`"OUTLINE"`, `"THICKOUTLINE"`). Outline and shadow remain the player's own settings.
-- **No secure-hooking:** Do not call `hooksecurefunc` on DaylightUI or Blizzard frames; all integration goes through [`DaylightUI.API.For("Palettes")`](../services/daylightui-api.md).
+- **No secure-hooking:** Do not call `hooksecurefunc` on DaylightUI or Blizzard frames; all integration goes through [`DaylightUI.API.For("Palettes")`](../services/daylightui-tech-service.md).
 
 ---
 
@@ -35,7 +38,7 @@ Palettes recolors DaylightUI chrome surfaces and configures supported frame look
 Glow effects belong exclusively to DaylightUI's **Neon** plugin and are strictly excluded from Palettes:
 
 - **Excluded glow IDs:** `wick`, `draught`, `latch`.
-- **Excluded nameplate key:** Never write `Nameplates.targetLight` (and never save a `targetLight` snapshot on new Presets or PAL2 share imports).
+- **Excluded nameplate key:** Never write `Nameplates.targetLight` (and never save a `targetLight` snapshot on new Presets or `PAL2` share imports).
 - **Legacy migration safety:** Legacy saved snapshots containing old `Looks:wick` / `Looks:draught` / `Looks:latch` values may only be restored during legacy cleanup, and `/looks wick` (or `draught` / `latch`) must never modify `general.buttonGlow` or `Nameplates.targetLight`.
 
 ---

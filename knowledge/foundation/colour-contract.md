@@ -1,9 +1,12 @@
 ---
 type: standard
-title: Colour Palette Data Model, WCAG Floors & XP Bar Contract
+title: Colour Palette Data Model, WCAG Floors & XP Bar Standard
 okf_version: "0.3"
 status: active
 trust: human-attested
+x-csdm-domain: foundation
+x-csdm-entity: standard
+x-owner: odd-brew
 x-enforced-by: tools/palettes_check.lua
 x-constraints:
   max_lightness_lstar: 28
@@ -12,11 +15,11 @@ x-constraints:
   min_contrast_accent_off: 3.0
 ---
 
-# Colour Palette Data Model, WCAG Floors & XP Bar Contract
+# Colour Palette Data Model, WCAG Floors & XP Bar Standard
 
-This standard specifies the data model, perceptual lightness cap, WCAG contrast requirements, XP/cast bar gradient rules, and v1.0.1+ border/shadow accent precedence for `Palettes/PalettesColors.lua` and `Palettes/Palettes.lua`.
+This CSDM Foundation standard specifies the data model, perceptual lightness cap, WCAG contrast requirements, XP/cast bar gradient rules, and v1.0.1+ border/shadow accent precedence for `Palettes/PalettesColors.lua` and `Palettes/Palettes.lua`.
 
-See also [`boundaries.md`](boundaries.md) and [`looks-and-presets-contract.md`](looks-and-presets-contract.md).
+See also [`boundaries.md`](boundaries.md), [`looks-and-presets-contract.md`](looks-and-presets-contract.md), and [`catalog/ci-inventory.md`](../catalog/ci-inventory.md).
 
 ---
 
@@ -78,7 +81,7 @@ p.xpColors = { xp = p.c1, banked = p.c2, rested = p.c3 }
 
 ## 4. Optional `castGradient`
 
-Palettes (especially novelty/showcase palettes such as `spitfire`, `outrun`, `mutagen`, `starlight`, `brazier`, `marquee`, `alembic`, `console`) may declare an optional 3-stop `castGradient`:
+Palettes (such as `spitfire`, `outrun`, `mutagen`, `starlight`, `brazier`, `marquee`, `alembic`, `console`) may declare an optional 3-stop `castGradient`:
 
 ```lua
 castGradient = { C("#RRGGBB"), C("#RRGGBB"), C("#RRGGBB") }
