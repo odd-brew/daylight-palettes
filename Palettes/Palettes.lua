@@ -657,10 +657,18 @@ local function restoreBarGradients()
     holdingBarGradients = false
 end
 
-local function syncBarGradients(p)
+local function syncBarGradients(p, map)
     local d = dui()
     if type(d) ~= "table" or type(d.Get) ~= "function" then return end
-    local wantXp = type(p) == "table" and type(p.xpColors) == "table" and p.xpColors or nil
+    local wantXp = nil
+    if type(p) == "table" then
+        local accentOverridden = type(map) == "table" and map.c2 ~= p.c2
+        if not accentOverridden and type(p.xpColors) == "table" then
+            wantXp = p.xpColors
+        elseif type(map) == "table" and map.c1 and map.c2 and map.c3 then
+            wantXp = { xp = map.c1, banked = map.c2, rested = map.c3 }
+        end
+    end
     local wantCast = type(p) == "table" and type(p.castGradient) == "table" and p.castGradient or nil
 
     holdingBarGradients = true
@@ -1278,7 +1286,7 @@ local function apply(id, fromQueue, quietLine)
     applying = false
     syncMicro()
     syncBorderShadow()
-    syncBarGradients(p)
+    syncBarGradients(p, map)
     notify()
     pcall(dressExtras)
     warnMissing()

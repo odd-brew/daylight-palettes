@@ -88,6 +88,9 @@ function ns.accentWash(accent, window, inks)
 end
 
 local function add(p)
+    if type(p.xpColors) ~= "table" and p.c1 and p.c2 and p.c3 then
+        p.xpColors = { xp = p.c1, banked = p.c2, rested = p.c3 }
+    end
     ns.byId[p.id] = p
     ns.order[#ns.order + 1] = p.id
 end

@@ -3653,19 +3653,37 @@ do
     check(sets.UnitFrames["casts.fill"], "customGradient", "#64 outrun sets UnitFrames casts.fill = customGradient")
     check(math.floor(sets.UnitFrames["casts.customGradient"].c2[2] * 255 + 0.5), 0xE8, "#64 outrun castGradient c2 G is 0xE8")
 
-    -- Switching to another palette restores XP and cast bar settings cleanly
+    -- Every palette in ns.order carries the 3-colour XP bar split rule
+    for i = 1, #ns.order do
+        local pid = ns.order[i]
+        local p = ns.byId[pid]
+        check(type(p.xpColors) == "table", true, "#64 " .. pid .. " has xpColors")
+        if type(p.xpColors) == "table" then
+            check(p.xpColors.xp.hex, p.c1.hex, "#64 " .. pid .. " xpColors.xp == c1")
+            check(p.xpColors.banked.hex, p.c2.hex, "#64 " .. pid .. " xpColors.banked == c2")
+            local wantRested = (pid == "spitfire") and "#FFF7EB" or p.c3.hex
+            check(p.xpColors.rested.hex, wantRested, "#64 " .. pid .. " xpColors.rested matches rule")
+        end
+    end
+
+    -- Switching to Ember applies Ember's c1/c2/c3 XP split and restores cast bar defaults
     looksEnv.SlashCmdList.PALETTES("ember")
-    check(sets.InfoPanel["xp.gradient"], true, "#64 leaving outrun restores InfoPanel xp.gradient")
-    check(sets.InfoPanel["xp.color"], "accent", "#64 leaving outrun restores InfoPanel xp.color")
-    check(sets.InfoPanel["xp.customGradient"].c1[1], 0.55, "#64 leaving outrun restores xp.customGradient c1")
-    check(sets.InfoPanel["xp.bankedColor"][2], 0.8, "#64 leaving outrun restores xp.bankedColor")
-    check(sets.InfoPanel["xp.restedColor"][3], 0.88, "#64 leaving outrun restores xp.restedColor")
+    check(sets.InfoPanel["xp.gradient"], false, "#64 ember keeps xp.gradient = false for solid split")
+    check(sets.InfoPanel["xp.color"], "custom", "#64 ember sets InfoPanel xp.color = custom")
+    check(math.floor(sets.InfoPanel["xp.customGradient"].c1[1] * 255 + 0.5), 0xC4, "#64 ember XP bar R is 0xC4")
+    check(math.floor(sets.InfoPanel["xp.bankedColor"][1] * 255 + 0.5), 0xE8, "#64 ember banked quest XP R is 0xE8")
+    check(math.floor(sets.InfoPanel["xp.restedColor"][1] * 255 + 0.5), 0xF3, "#64 ember rested XP R is 0xF3")
     check(sets.UnitFrames["casts.fill"], "pair", "#64 leaving outrun restores UnitFrames casts.fill")
     check(sets.UnitFrames["casts.customGradient"].c1[1], 0.2, "#64 leaving outrun restores casts.customGradient c1")
 
-    -- 6. Clean restore
+    -- 6. Clean restore (/palettes off restores original XP & cast bar settings cleanly)
     ns.looksSlash("off")
     looksEnv.SlashCmdList.PALETTES("off")
+    check(sets.InfoPanel["xp.gradient"], true, "#64 /palettes off restores InfoPanel xp.gradient")
+    check(sets.InfoPanel["xp.color"], "accent", "#64 /palettes off restores InfoPanel xp.color")
+    check(sets.InfoPanel["xp.customGradient"].c1[1], 0.55, "#64 /palettes off restores xp.customGradient c1")
+    check(sets.InfoPanel["xp.bankedColor"][2], 0.8, "#64 /palettes off restores xp.bankedColor")
+    check(sets.InfoPanel["xp.restedColor"][3], 0.88, "#64 /palettes off restores xp.restedColor")
     ui.Style = prevStyle
     sets.general.accentGradient = prevGrad
     sets.general.windowTintColor = prevTint
