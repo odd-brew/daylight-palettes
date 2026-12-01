@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daylight Palettes — Dynamic CSDM Service Diagram</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0f1117;
+      --surface: #161a23;
+      --surface-2: #1d2230;
+      --border: #2a3142;
+      --border-subtle: #232938;
+      --fg: #e7eaf0;
+      --muted: #98a2b3;
+      --code: #c7d2fe;
+      --primary: #e09f3e;
+      --primary-fg: #14110b;
+      --link: #7cb7ff;
+      --c-cap: #60a5fa;
+      --c-biz: #34d399;
+      --c-app: #a78bfa;
+      --c-ci: #f472b6;
+      --c-tech: #38bdf8;
+      --c-gov: #fbbf24;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f1f3f7;
+      --border: #d8dee9;
+      --border-subtle: #e5e9f0;
+      --fg: #171c26;
+      --muted: #556070;
+      --code: #3b4998;
+      --primary: #b45309;
+      --primary-fg: #ffffff;
+      --link: #1d4ed8;
+      --c-cap: #2563eb;
+      --c-biz: #059669;
+      --c-app: #7c3aed;
+      --c-ci: #db2777;
+      --c-tech: #0284c7;
+      --c-gov: #d97706;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: light) {
+      html:not([data-theme="dark"]) {
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --surface-2: #f1f3f7;
+        --border: #d8dee9;
+        --border-subtle: #e5e9f0;
+        --fg: #171c26;
+        --muted: #556070;
+        --code: #3b4998;
+        --primary: #b45309;
+        --primary-fg: #ffffff;
+        --link: #1d4ed8;
+        --c-cap: #2563eb;
+        --c-biz: #059669;
+        --c-app: #7c3aed;
+        --c-ci: #db2777;
+        --c-tech: #0284c7;
+        --c-gov: #d97706;
+        --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--code);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn, .icon-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .tab-btn:hover, .icon-btn:hover {
+      color: var(--fg);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--c-gov);
+      font-size: 13px;
+    }
+
+    .banner.visible { display: block; }
+    .banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .file-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .file-btn input { display: none; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .diagram-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .layer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .layer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .layer-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 480px) {
+      .grid-4 { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .node {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 11px;
+      color: var(--fg);
+      cursor: pointer;
+      transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+      font-family: inherit;
+    }
+
+    .node:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .node.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    .node.related {
+      border-color: var(--link);
+    }
+
+    .node-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .node-title {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--fg);
+    }
+
+    .node-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .strip {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .strip-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    .strip-btn:hover, .strip-btn.selected {
+      border-color: var(--primary);
+    }
+
+    .connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .connector::before, .connector::after {
+      content: "";
+      height: 1px;
+      width: 32px;
+      background: var(--border);
+    }
+
+    .connector-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .fanout {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      text-align: center;
+    }
+
+    .pillar {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pillar-footer {
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .ci-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding: 2px 0;
+    }
+
+    .mod-tags {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mod-tag {
+      padding: 3px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Inspector */
+    aside.inspector {
+      position: sticky;
+      top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .ins-head {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+    }
+
+    .ins-domain {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .ins-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    .ins-desc {
+      margin: 0 0 12px;
+      font-size: 13px;
+      color: var(--fg);
+    }
+
+    .ins-section {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .ins-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .ins-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rel-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rel-chip {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    .rel-chip:hover { border-color: var(--primary); }
+
+    .ins-source {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .ins-source a {
+      color: var(--link);
+      text-decoration: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ins-source a:hover { text-decoration: underline; }
+
+    .hidden { display: none !important; }
+
+    /* Runtime Flow SVG */
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    svg.flow-svg {
+      width: 100%;
+      min-width: 640px;
+      height: auto;
+      display: block;
+    }
+
+    .flow-line {
+      stroke: var(--muted);
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .flow-warn {
+      stroke: var(--c-gov);
+      stroke-width: 1.5;
+      stroke-dasharray: 5 4;
+      fill: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="title-row">
+          <h1 id="page-title">Daylight Palettes — CSDM Service Diagram</h1>
+          <span id="meta-badge" class="pill mono">Loading knowledge/…</span>
+          <span id="doc-count-badge" class="pill mono">0 docs</span>
+        </div>
+        <p id="page-subtitle" class="subtitle">
+          Dynamically rendered at runtime from <code>knowledge/**/*.md</code> (OKF v0.3 frontmatter &amp; Markdown contracts).
+        </p>
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs" role="tablist">
+          <button id="tab-csdm" class="tab-btn" role="tab" aria-selected="true">CSDM Service Map</button>
+          <button id="tab-flow" class="tab-btn" role="tab" aria-selected="false">Runtime Data Flow</button>
+        </div>
+        <button id="btn-reload" class="icon-btn" title="Re-fetch knowledge/*.md">Reload</button>
+        <button id="btn-theme" class="icon-btn" title="Toggle Light / Dark theme">Theme</button>
+      </div>
+    </header>
+
+    <div id="local-banner" class="banner" role="alert">
+      <div><strong>Could not fetch <code>knowledge/index.md</code> over HTTP</strong> (common when opening directly via <code>file://</code>).</div>
+      <div class="subtitle" style="margin-top:4px;">
+        Serve the repo with <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000/knowledge/service-diagram.html</code>, or select your local <code>knowledge/</code> directory below to load live:
+      </div>
+      <div class="banner-actions">
+        <label class="file-btn">
+          Open <code>knowledge/</code> Folder
+          <input id="folder-picker" type="file" webkitdirectory directory multiple accept=".md" />
+        </label>
+        <span id="load-error" class="mono"></span>
+      </div>
+    </div>
+
+    <div class="layout">
+      <main class="diagram-col">
+        <!-- View 1: Dynamic CSDM Service Map -->
+        <section id="view-csdm" class="diagram-col">
+          <!-- Layer 1: Capabilities -->
+          <div class="layer">
+            <div class="layer-head">
+              <div class="layer-title">
+                <span class="dot" style="background: var(--c-cap);"></span>
+                <span>1 · Design &amp; Planning — Capabilities</span>
+              </div>
+              <span class="mono">business-capability</span>
+            </div>
+            <div id="grid-capabilities" class="grid-4"></div>
+          </div>
+
+          <div class="connector"><span class="connector-badge">realized by &darr;</span></div>
+
+          <!-- Layer 2: Business Service & Offerings -->
+          <div class="layer">
+            <div class="layer-head">
+              <div class="layer-title">
+                <span class="dot" style="background: var(--c-biz);"></span>
+                <span id="biz-layer-label">2 · Sell / Consume — Business Service</span>
+              </div>
+              <button id="btn-biz-service" class="strip-btn mono">business-service &amp; SLAs</button>
+            </div>
+            <div id="grid-offerings" class="grid-3"></div>
+          </div>
+
+          <div class="connector"><span class="connector-badge">delivered by &darr;</span></div>
+
+          <!-- Layer 3: Application Service -->
+          <div class="layer">
+            <div class="layer-head">
+              <div class="layer-title">
+                <span class="dot" style="background: var(--c-app);"></span>
+                <span id="app-layer-label">3 · Manage Technical Services — Application Service</span>
+              </div>
+              <span id="app-meta" class="mono">application-service</span>
+            </div>
+            <div id="grid-modules" class="grid-4"></div>
+            <div id="app-strip" class="strip"></div>
+          </div>
+
+          <div class="fanout">
+            <div><span class="connector-badge">governed by &darr;</span></div>
+            <div><span class="connector-badge">manages CIs &darr;</span></div>
+            <div><span class="connector-badge">depends on &darr;</span></div>
+          </div>
+
+          <!-- Layer 4: Foundation, CI Inventory, Upstream Technical Service -->
+          <div class="grid-3">
+            <div class="layer pillar">
+              <div>
+                <div class="layer-head">
+                  <div class="layer-title">
+                    <span class="dot" style="background: var(--c-gov);"></span>
+                    <span>Foundation</span>
+                  </div>
+                </div>
+                <div id="list-foundation" style="display:flex; flex-direction:column; gap:8px;"></div>
+              </div>
+              <div id="foundation-footer" class="pillar-footer mono"></div>
+            </div>
+
+            <div class="layer pillar">
+              <div>
+                <div class="layer-head">
+                  <div class="layer-title">
+                    <span class="dot" style="background: var(--c-ci);"></span>
+                    <span>CI Inventory</span>
+                  </div>
+                </div>
+                <button id="node-ci-catalog" class="node"></button>
+              </div>
+              <div class="pillar-footer mono">catalog/ci-inventory.md</div>
+            </div>
+
+            <div class="layer pillar">
+              <div>
+                <div class="layer-head">
+                  <div class="layer-title">
+                    <span class="dot" style="background: var(--c-tech);"></span>
+                    <span>Upstream Tech Service</span>
+                  </div>
+                </div>
+                <button id="node-tech-service" class="node"></button>
+              </div>
+              <div id="tech-footer" class="pillar-footer mono"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 2: Dynamic Runtime Data Flow -->
+        <section id="view-flow" class="layer hidden">
+          <div class="layer-head">
+            <div>
+              <div class="layer-title">
+                <span class="dot" style="background: var(--c-app);"></span>
+                <span>Runtime Apply &amp; Rollback Flow</span>
+              </div>
+              <div class="subtitle">Populated live from <code>services/palettes-app-service.md</code>, <code>services/daylightui-tech-service.md</code>, and <code>foundation/boundaries.md</code>.</div>
+            </div>
+            <span class="mono">Click nodes to inspect</span>
+          </div>
+          <div id="flow-svg-host" class="svg-wrap"></div>
+        </section>
+      </main>
+
+      <!-- Inspector -->
+      <aside class="inspector" aria-live="polite">
+        <div class="ins-head">
+          <div class="ins-domain mono">
+            <span id="ins-dot" class="dot" style="background: var(--c-biz);"></span>
+            <span id="ins-domain">CSDM Inspector</span>
+          </div>
+          <h2 id="ins-title" class="ins-title">Loading…</h2>
+        </div>
+
+        <p id="ins-desc" class="ins-desc"></p>
+
+        <div class="ins-section">
+          <div class="ins-label">Details &amp; Contracts</div>
+          <ul id="ins-specs" class="ins-list"></ul>
+        </div>
+
+        <div id="ins-rels-wrap" class="ins-section">
+          <div class="ins-label">CSDM Relationships</div>
+          <div id="ins-rels" class="rel-chips"></div>
+        </div>
+
+        <div class="ins-section ins-source">
+          <span>Source doc:</span>
+          <a id="ins-source" class="mono" href="#" target="_blank" rel="noopener">knowledge/index.md</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const CSDM_REF_FIELDS = [
+        'x-realizes-capabilities',
+        'x-delivered-by-app-service',
+        'x-supports-offerings',
+        'x-depends-on-tech-services',
+        'x-governed-by'
+      ];
+
+      let docs = {};       // relPath (e.g. 'services/palettes-app-service.md') -> { path, meta, body, sections }
+      let nodes = {};      // nodeId -> { id, title, domain, color, desc, specs, rels, source }
+      let selectedId = null;
+
+      // ---------- OKF v0.3 YAML + Markdown Parsers ----------
+
+      function unquote(s) {
+        s = s.trim();
+        if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+          return s.slice(1, -1);
+        }
+        return s;
+      }
+
+      function parseYamlValue(raw) {
+        const s = raw.trim();
+        if (s.startsWith('[') && s.endsWith(']')) {
+          const inner = s.slice(1, -1).trim();
+          if (!inner) return [];
+          return inner.split(',').map(x => unquote(x)).filter(Boolean);
+        }
+        return unquote(s);
+      }
+
+      function parseFrontmatter(text) {
+        const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+        if (!match) return { meta: {}, body: text };
+        const fmLines = match[1].split(/\r?\n/);
+        const meta = {};
+        let nestedKey = null;
+
+        for (const line of fmLines) {
+          if (!line.trim() || line.trim().startsWith('#')) continue;
+          const m = line.match(/^(\s*)([\w-]+)\s*:\s*(.*)$/);
+          if (!m) continue;
+          const [, indent, key, val] = m;
+          if (indent.length === 0) {
+            if (val.trim() === '') {
+              meta[key] = {};
+              nestedKey = key;
+            } else {
+              meta[key] = parseYamlValue(val);
+              nestedKey = null;
+            }
+          } else if (nestedKey && typeof meta[nestedKey] === 'object') {
+            meta[nestedKey][key] = parseYamlValue(val);
+          }
+        }
+        return { meta, body: match[2] };
+      }
+
+      function stripMd(s) {
+        return (s || '')
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+          .replace(/\*\*([^*]+)\*\*/g, '$1')
+          .replace(/\*([^*]+)\*/g, '$1')
+          .replace(/`([^`]+)`/g, '$1')
+          .trim();
+      }
+
+      function parseSections(body) {
+        const sections = [];
+        let current = { heading: '_intro', level: 1, lines: [] };
+        for (const line of body.split(/\r?\n/)) {
+          const h = line.match(/^(#{2,3})\s+(.+)$/);
+          if (h) {
+            sections.push(current);
+            current = { heading: stripMd(h[2]), level: h[1].length, lines: [] };
+          } else {
+            current.lines.push(line);
+          }
+        }
+        sections.push(current);
+        return sections;
+      }
+
+      function parseTable(lines) {
+        const tables = [];
+        let i = 0;
+        while (i < lines.length) {
+          if (lines[i].trim().startsWith('|') && i + 1 < lines.length && /^\|[\s:|-]+\|/.test(lines[i + 1].trim())) {
+            const headers = lines[i].trim().slice(1, -1).split('|').map(c => stripMd(c));
+            i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].trim().startsWith('|')) {
+              const cells = lines[i].trim().slice(1, -1).split('|').map(c => stripMd(c));
+              const row = {};
+              headers.forEach((h, idx) => { row[h] = cells[idx] || ''; });
+              rows.push(row);
+              i++;
+            }
+            tables.push({ headers, rows });
+          } else {
+            i++;
+          }
+        }
+        return tables;
+      }
+
+      function parseBullets(lines) {
+        const out = [];
+        for (const line of lines) {
+          const m = line.match(/^\s*[-*]\s+(.+)$/);
+          if (m) out.push(stripMd(m[1]));
+        }
+        return out;
+      }
+
+      function firstParagraph(lines) {
+        const buf = [];
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t || t.startsWith('---') || t.startsWith('|') || t.startsWith('```') || t.startsWith('>')) {
+            if (buf.length) break;
+            continue;
+          }
+          if (t.startsWith('#')) continue;
+          buf.push(stripMd(t));
+        }
+        return buf.join(' ');
+      }
+
+      function findSection(doc, regex) {
+        if (!doc) return null;
+        return doc.sections.find(s => regex.test(s.heading)) || null;
+      }
+
+      function normalizeRelPath(p) {
+        const parts = [];
+        for (const seg of p.replace(/\\/g, '/').split('/')) {
+          if (seg === '..') parts.pop();
+          else if (seg && seg !== '.') parts.push(seg);
+        }
+        return parts.join('/');
+      }
+
+      function extractMarkdownLinks(body) {
+        const paths = new Set();
+        const re = /\[[^\]]+\]\(([^)#\s]+\.md)(?:#[^)]+)?\)/g;
+        let m;
+        while ((m = re.exec(body)) !== null) {
+          const target = m[1];
+          if (!/^https?:\/\//.test(target)) {
+            paths.add(normalizeRelPath(target));
+          }
+        }
+        return [...paths];
+      }
+
+      function parseDoc(path, raw) {
+        const { meta, body } = parseFrontmatter(raw);
+        return { path, meta, body, sections: parseSections(body) };
+      }
+
+      // ---------- Runtime Loader (HTTP fetch + local folder fallback) ----------
+
+      async function loadViaFetch() {
+        docs = {};
+        const queue = ['index.md'];
+        const seen = new Set(queue);
+
+        while (queue.length) {
+          const rel = queue.shift();
+          const res = await fetch('./' + rel, { cache: 'no-cache' });
+          if (!res.ok) {
+            if (rel === 'index.md') throw new Error(`HTTP ${res.status} fetching ./index.md`);
+            continue;
+          }
+          const raw = await res.text();
+          const doc = parseDoc(rel, raw);
+          docs[rel] = doc;
+
+          // Discover referenced knowledge docs from index.md links + OKF CSDM frontmatter
+          if (rel === 'index.md') {
+            for (const linked of extractMarkdownLinks(doc.body)) {
+              if (!seen.has(linked)) { seen.add(linked); queue.push(linked); }
+            }
+          }
+          for (const field of CSDM_REF_FIELDS) {
+            const val = doc.meta[field];
+            const list = Array.isArray(val) ? val : (val ? [val] : []);
+            for (const ref of list) {
+              const norm = normalizeRelPath(ref);
+              if (!seen.has(norm)) { seen.add(norm); queue.push(norm); }
+            }
+          }
+        }
+      }
+
+      async function loadFromFileList(fileList) {
+        docs = {};
+        for (const file of fileList) {
+          if (!file.name.endsWith('.md')) continue;
+          const rawPath = (file.webkitRelativePath || file.name).replace(/\\/g, '/');
+          // Strip leading "knowledge/" or top-level folder name
+          const parts = rawPath.split('/');
+          const kIdx = parts.indexOf('knowledge');
+          const rel = kIdx >= 0 ? parts.slice(kIdx + 1).join('/') : parts.slice(1).join('/') || file.name;
+          const text = await file.text();
+          docs[normalizeRelPath(rel)] = parseDoc(normalizeRelPath(rel), text);
+        }
+        if (!Object.keys(docs).length) {
+          throw new Error('No .md files found in selected directory.');
+        }
+      }
+
+      // ---------- Graph Synthesis from Loaded Knowledge Docs ----------
+
+      function findDocByEntity(entity) {
+        return Object.values(docs).find(d => d.meta['x-csdm-entity'] === entity);
+      }
+
+      function findDocsByDomain(domain) {
+        return Object.values(docs).filter(d => d.meta['x-csdm-domain'] === domain);
+      }
+
+      function buildModel() {
+        nodes = {};
+
+        const indexDoc = docs['index.md'];
+        const capDoc = findDocByEntity('business-capability') || docs['design/capabilities.md'];
+        const bizDoc = findDocByEntity('business-service') || docs['services/palettes-business-service.md'];
+        const appDoc = findDocByEntity('application-service') || docs['services/palettes-app-service.md'];
+        const ciDoc = findDocByEntity('configuration-item-catalog') || docs['catalog/ci-inventory.md'];
+        const techDoc = findDocByEntity('technical-service') || docs['services/daylightui-tech-service.md'];
+        const foundationDocs = findDocsByDomain('foundation')
+          .filter(d => d.meta['x-csdm-entity'] === 'policy' || (d.meta['x-csdm-entity'] === 'standard' && d.path.startsWith('foundation/')));
+
+        // Header metadata
+        const repo = indexDoc?.meta['x-repo'] || 'odd-brew/daylight-palettes';
+        const ver = indexDoc?.meta['x-addon-version'] || 'v1.0.1+';
+        const okfVer = indexDoc?.meta['okf_version'] || '0.3';
+        document.getElementById('page-title').textContent = 'Daylight Palettes — CSDM Service Diagram';
+        document.getElementById('meta-badge').textContent = `${repo} · ${ver} · OKF v${okfVer}`;
+        document.getElementById('doc-count-badge').textContent = `${Object.keys(docs).length} knowledge docs loaded`;
+
+        // 1. Capabilities
+        const capNodes = [];
+        if (capDoc) {
+          const capSections = capDoc.sections.filter(s => s.level === 2);
+          capSections.forEach((sec, idx) => {
+            const cleanTitle = sec.heading.replace(/^\d+\.\s*/, '');
+            const id = `cap-${idx}`;
+            const para = firstParagraph(sec.lines);
+            const node = {
+              id,
+              title: cleanTitle,
+              domain: `${capDoc.meta['x-csdm-domain'] || 'design-and-planning'} · business-capability`,
+              color: 'var(--c-cap)',
+              desc: para,
+              specs: [para],
+              rels: ['biz-service'],
+              source: `knowledge/${capDoc.path}`
+            };
+            nodes[id] = node;
+            capNodes.push(node);
+          });
+        }
+
+        // 2. Business Service + Offerings
+        const offeringNodes = [];
+        if (bizDoc) {
+          const offSec = findSection(bizDoc, /service offerings/i);
+          const slaSec = findSection(bizDoc, /sla|guarantee/i);
+          const offTables = offSec ? parseTable(offSec.lines) : [];
+          const slas = slaSec ? parseBullets(slaSec.lines) : [];
+
+          nodes['biz-service'] = {
+            id: 'biz-service',
+            title: bizDoc.meta.title || 'Palettes Business Service',
+            domain: `${bizDoc.meta['x-csdm-domain'] || 'sell-consume'} · business-service`,
+            color: 'var(--c-biz)',
+            desc: firstParagraph(bizDoc.sections[0]?.lines || []),
+            specs: slas.length ? slas : ['Defined in services/palettes-business-service.md'],
+            rels: [...capNodes.map(c => c.id), 'app-service'],
+            source: `knowledge/${bizDoc.path}`
+          };
+
+          if (offTables.length) {
+            offTables[0].rows.forEach((row, idx) => {
+              const name = row['Service Offering'] || row[offTables[0].headers[1]] || `Offering ${idx + 1}`;
+              const scope = row['Scope & Tiers'] || row[offTables[0].headers[2]] || '';
+              const std = row['Governing Standard'] || row[offTables[0].headers[3]] || '';
+              const id = `off-${idx}`;
+              const node = {
+                id,
+                title: name,
+                domain: 'sell-consume · service-offering',
+                color: 'var(--c-biz)',
+                desc: scope,
+                specs: [
+                  `Scope: ${scope}`,
+                  std ? `Governing standard: ${std}` : null
+                ].filter(Boolean),
+                rels: ['biz-service', 'app-service', 'ci-catalog'],
+                source: `knowledge/${bizDoc.path}`
+              };
+              nodes[id] = node;
+              offeringNodes.push(node);
+            });
+            nodes['biz-service'].rels.push(...offeringNodes.map(o => o.id));
+          }
+        }
+
+        // 3. Application Service + Lua Modules
+        const modNodes = [];
+        const stripNodes = [];
+        if (appDoc) {
+          const modSec = findSection(appDoc, /runtime lua modules/i);
+          const modTables = modSec ? parseTable(modSec.lines) : [];
+          const svSec = findSection(appDoc, /savedvariables/i);
+          const slashSec = findSection(appDoc, /slash commands/i);
+          const combatSec = findSection(appDoc, /combat lockdown/i);
+
+          nodes['app-service'] = {
+            id: 'app-service',
+            title: appDoc.meta.title || 'Palettes Application Service',
+            domain: `${appDoc.meta['x-csdm-domain'] || 'manage-technical-services'} · application-service`,
+            color: 'var(--c-app)',
+            desc: firstParagraph(appDoc.sections[0]?.lines || []),
+            specs: [
+              ...parseBullets(svSec?.lines || []),
+              ...parseBullets(slashSec?.lines || []),
+              ...parseBullets(combatSec?.lines || [])
+            ],
+            rels: ['biz-service', 'ci-catalog', 'tech-service', ...foundationDocs.map((_, i) => `gov-${i}`)],
+            source: `knowledge/${appDoc.path}`
+          };
+
+          if (modTables.length) {
+            modTables[0].rows.forEach((row, idx) => {
+              const order = row['Load Order'] || String(idx + 1);
+              const modPath = row['Module'] || `Module ${order}`;
+              const shortName = modPath.split('/').pop();
+              const resp = row['Responsibility'] || '';
+              const id = `mod-${idx}`;
+              const node = {
+                id,
+                order,
+                title: shortName,
+                fullPath: modPath,
+                domain: 'manage-technical-services · lua-module',
+                color: 'var(--c-app)',
+                desc: resp,
+                specs: [
+                  `Load order: #${order} (${modPath})`,
+                  `Responsibility: ${resp}`
+                ],
+                rels: ['app-service', 'ci-catalog', 'tech-service'],
+                source: `knowledge/${appDoc.path}`
+              };
+              nodes[id] = node;
+              modNodes.push(node);
+            });
+          }
+
+          if (svSec) {
+            nodes['app-storage'] = {
+              id: 'app-storage',
+              title: 'SavedVariables Persistence',
+              domain: 'manage-technical-services · persistence',
+              color: 'var(--c-ci)',
+              desc: 'Account-wide and per-character SavedVariables storage with deterministic fallbacks.',
+              specs: parseBullets(svSec.lines),
+              rels: ['app-service', 'ci-catalog'],
+              source: `knowledge/${appDoc.path}`
+            };
+            stripNodes.push({ id: 'app-storage', label: 'SavedVariables: PalettesAccount · PalettesChar' });
+          }
+
+          if (slashSec) {
+            nodes['app-slash'] = {
+              id: 'app-slash',
+              title: 'Slash Commands',
+              domain: 'manage-technical-services · interface',
+              color: 'var(--c-app)',
+              desc: 'In-game chat command entry points for Palettes and Looks.',
+              specs: parseBullets(slashSec.lines),
+              rels: ['app-service', 'biz-service'],
+              source: `knowledge/${appDoc.path}`
+            };
+            stripNodes.push({ id: 'app-slash', label: 'Slash: /palettes · /looks' });
+          }
+
+          if (combatSec) {
+            nodes['app-combat'] = {
+              id: 'app-combat',
+              title: 'Combat Lockdown Queue',
+              domain: 'manage-technical-services · runtime-safety',
+              color: 'var(--c-app)',
+              desc: 'Queues protected frame writes during combat lockdown until combat ends.',
+              specs: parseBullets(combatSec.lines),
+              rels: ['app-service', 'tech-service'],
+              source: `knowledge/${appDoc.path}`
+            };
+            stripNodes.push({ id: 'app-combat', label: 'Combat Queue: PLAYER_REGEN_ENABLED' });
+          }
+        }
+
+        // 4a. Foundation Policies & Standards
+        const govNodes = [];
+        foundationDocs.forEach((doc, idx) => {
+          const id = `gov-${idx}`;
+          const specs = [];
+          if (doc.meta['x-enforced-by']) {
+            specs.push(`Enforced by: ${doc.meta['x-enforced-by']}`);
+          }
+          if (doc.meta['x-constraints'] && typeof doc.meta['x-constraints'] === 'object') {
+            const pairs = Object.entries(doc.meta['x-constraints']).map(([k, v]) => `${k} = ${v}`);
+            specs.push(`Numeric constraints: ${pairs.join(', ')}`);
+          }
+          doc.sections.filter(s => s.level === 2).forEach(sec => {
+            specs.push(sec.heading.replace(/^\d+\.\s*/, ''));
+          });
+
+          const node = {
+            id,
+            title: doc.meta.title || doc.path,
+            shortTitle: doc.path.split('/').pop().replace('.md', ''),
+            entity: doc.meta['x-csdm-entity'] || 'standard',
+            enforcedBy: doc.meta['x-enforced-by'] || '',
+            constraints: doc.meta['x-constraints'] || null,
+            domain: `foundation · ${doc.meta['x-csdm-entity'] || 'standard'}`,
+            color: 'var(--c-gov)',
+            desc: firstParagraph(doc.sections[0]?.lines || []),
+            specs,
+            rels: ['app-service', 'ci-catalog', 'tech-service'],
+            source: `knowledge/${doc.path}`
+          };
+          nodes[id] = node;
+          govNodes.push(node);
+        });
+
+        // 4b. CI Inventory
+        let ciRows = [];
+        if (ciDoc) {
+          const ciSec = findSection(ciDoc, /ci class inventory/i);
+          const ciTables = ciSec ? parseTable(ciSec.lines) : [];
+          ciRows = ciTables.length ? ciTables[0].rows : [];
+          const paritySec = findSection(ciDoc, /automated parity/i);
+
+          nodes['ci-catalog'] = {
+            id: 'ci-catalog',
+            title: ciDoc.meta.title || 'Governed CI Inventory',
+            domain: `${ciDoc.meta['x-csdm-domain'] || 'manage-technical-services'} · configuration-item-catalog`,
+            color: 'var(--c-ci)',
+            desc: firstParagraph(ciDoc.sections[0]?.lines || []),
+            specs: [
+              ...ciRows.map(r => `${r['CI Class']}: ${r['Active Count (v1.0.1+)'] || Object.values(r)[2]}`),
+              ...parseBullets(paritySec?.lines || [])
+            ],
+            rels: ['app-service', ...govNodes.map(g => g.id)],
+            source: `knowledge/${ciDoc.path}`
+          };
+        }
+
+        // 4c. Upstream Technical Service (DaylightUI)
+        let upstreamModules = [];
+        if (techDoc) {
+          const modSec = findSection(techDoc, /upstream modules targeted/i);
+          const modTables = modSec ? parseTable(modSec.lines) : [];
+          upstreamModules = modTables.length ? modTables[0].rows : [];
+          const apiNs = techDoc.meta['x-api-namespace'] || 'DaylightUI.API.For("Palettes")';
+          const minVer = techDoc.meta['x-min-version'] || '2.4.5';
+          const lifeSec = findSection(techDoc, /snapshot & release lifecycle/i);
+          const lifeTables = lifeSec ? parseTable(lifeSec.lines) : [];
+
+          nodes['tech-service'] = {
+            id: 'tech-service',
+            title: techDoc.meta.title || 'DaylightUI Upstream Technical Service',
+            apiNs,
+            minVer,
+            upstreamRepo: techDoc.meta['x-upstream-repo'] || 'https://github.com/dayightt/DaylightUI',
+            domain: `${techDoc.meta['x-csdm-domain'] || 'manage-technical-services'} · technical-service`,
+            color: 'var(--c-tech)',
+            desc: firstParagraph(techDoc.sections[0]?.lines || []),
+            specs: [
+              `Minimum upstream version: >= ${minVer} (read-only dependency)`,
+              `Public API surface: ${apiNs} + DaylightUI.Batch(fn) + NotifyStyleChanged()`,
+              ...upstreamModules.map(m => `${m['Upstream Module']}: ${m['Notes'] || m['Scope / Surface Used by Palettes']}`),
+              ...(lifeTables[0]?.rows || []).map(r => `${r['Action']} (${r['Handler']}): ${r['Behavior']}`)
+            ],
+            rels: ['app-service', ...govNodes.map(g => g.id)],
+            source: `knowledge/${techDoc.path}`
+          };
+        }
+
+        renderCsdmView({ capNodes, offeringNodes, modNodes, stripNodes, govNodes, ciRows, upstreamModules });
+        renderFlowSvg({ modNodes, govNodes, upstreamModules });
+        selectNode(nodes['biz-service'] ? 'biz-service' : Object.keys(nodes)[0]);
+      }
+
+      // ---------- DOM Rendering ----------
+
+      function el(tag, attrs = {}, children = []) {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'class') node.className = v;
+          else if (k === 'text') node.textContent = v;
+          else if (k === 'html') node.innerHTML = v;
+          else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+          else node.setAttribute(k, v);
+        }
+        for (const c of children) {
+          if (typeof c === 'string') node.appendChild(document.createTextNode(c));
+          else if (c) node.appendChild(c);
+        }
+        return node;
+      }
+
+      function renderCsdmView({ capNodes, offeringNodes, modNodes, stripNodes, govNodes, ciRows, upstreamModules }) {
+        // 1. Capabilities
+        const capHost = document.getElementById('grid-capabilities');
+        capHost.innerHTML = '';
+        capNodes.forEach(n => {
+          capHost.appendChild(el('button', {
+            class: 'node',
+            'data-node': n.id,
+            onclick: () => selectNode(n.id)
+          }, [
+            el('div', { class: 'node-title', text: n.title }),
+            el('div', { class: 'node-meta', text: n.desc })
+          ]));
+        });
+
+        // 2. Business Service & Offerings
+        const bizBtn = document.getElementById('btn-biz-service');
+        bizBtn.setAttribute('data-node', 'biz-service');
+        bizBtn.onclick = () => selectNode('biz-service');
+
+        const offHost = document.getElementById('grid-offerings');
+        offHost.innerHTML = '';
+        offeringNodes.forEach(n => {
+          offHost.appendChild(el('button', {
+            class: 'node',
+            'data-node': n.id,
+            onclick: () => selectNode(n.id)
+          }, [
+            el('div', { class: 'node-title', text: n.title }),
+            el('div', { class: 'node-meta', text: n.desc })
+          ]));
+        });
+
+        // 3. Application Service Modules
+        const modHost = document.getElementById('grid-modules');
+        modHost.innerHTML = '';
+        modNodes.forEach(n => {
+          modHost.appendChild(el('button', {
+            class: 'node',
+            'data-node': n.id,
+            onclick: () => selectNode(n.id)
+          }, [
+            el('div', { class: 'node-head' }, [
+              el('span', { class: 'node-title mono', text: n.title }),
+              el('span', { class: 'mono', style: 'color: var(--muted)', text: `#${n.order}` })
+            ]),
+            el('div', { class: 'node-meta', text: n.desc })
+          ]));
+        });
+
+        const stripHost = document.getElementById('app-strip');
+        stripHost.innerHTML = '';
+        stripNodes.forEach(s => {
+          stripHost.appendChild(el('button', {
+            class: 'strip-btn mono',
+            'data-node': s.id,
+            text: s.label,
+            onclick: () => selectNode(s.id)
+          }));
+        });
+
+        // 4a. Foundation
+        const govHost = document.getElementById('list-foundation');
+        govHost.innerHTML = '';
+        const enforcers = new Set();
+        govNodes.forEach(n => {
+          if (n.enforcedBy) enforcers.add(n.enforcedBy.split('/').pop());
+          govHost.appendChild(el('button', {
+            class: 'node',
+            'data-node': n.id,
+            onclick: () => selectNode(n.id)
+          }, [
+            el('div', { class: 'node-head' }, [
+              el('span', { class: 'node-title', text: n.title }),
+            ]),
+            el('div', { class: 'node-meta', text: n.desc })
+          ]));
+        });
+        enforcers.add('okf_check.lua');
+        document.getElementById('foundation-footer').textContent = `Enforced: ${[...enforcers].join(' · ')}`;
+
+        // 4b. CI Inventory
+        const ciBtn = document.getElementById('node-ci-catalog');
+        ciBtn.innerHTML = '';
+        ciBtn.setAttribute('data-node', 'ci-catalog');
+        ciBtn.onclick = () => selectNode('ci-catalog');
+        ciRows.forEach(r => {
+          const countRaw = Object.values(r)[2] || '';
+          const shortCount = (countRaw.match(/^\d+/) ? countRaw.match(/^\d+[^.(]*/)[0].trim() : countRaw.slice(0, 26));
+          ciBtn.appendChild(el('div', { class: 'ci-row' }, [
+            el('span', { text: r['CI Class'] || '' }),
+            el('span', { class: 'mono', style: 'color: var(--muted)', text: shortCount })
+          ]));
+        });
+
+        // 4c. Upstream Technical Service
+        const techBtn = document.getElementById('node-tech-service');
+        const tech = nodes['tech-service'];
+        techBtn.innerHTML = '';
+        techBtn.setAttribute('data-node', 'tech-service');
+        techBtn.onclick = () => selectNode('tech-service');
+        if (tech) {
+          techBtn.appendChild(el('div', { class: 'node-head' }, [
+            el('span', { class: 'node-title', text: `DaylightUI (>= ${tech.minVer})` }),
+            el('span', { class: 'mono', style: 'color: var(--muted)', text: 'read-only' })
+          ]));
+          techBtn.appendChild(el('div', { class: 'node-meta mono', text: `${tech.apiNs} · Batch` }));
+          const tagGrid = el('div', { class: 'mod-tags' });
+          upstreamModules.forEach(m => {
+            const name = (m['Upstream Module'] || '').replace(/^DaylightUI_/, '').replace(/\s*\(.+\)/, '');
+            tagGrid.appendChild(el('span', { class: 'mod-tag', text: name }));
+          });
+          techBtn.appendChild(tagGrid);
+          document.getElementById('tech-footer').textContent = 'Public API only · No hooksecurefunc';
+        }
+      }
+
+      function renderFlowSvg({ modNodes, govNodes, upstreamModules }) {
+        const host = document.getElementById('flow-svg-host');
+        const tech = nodes['tech-service'] || { minVer: '2.4.5', apiNs: 'DaylightUI.API.For("Palettes")' };
+        const colourGov = govNodes.find(g => g.constraints);
+        const maxL = colourGov?.constraints?.max_lightness_lstar || '28';
+        const modNames = upstreamModules.map(m => (m['Upstream Module'] || '').replace(/^DaylightUI_/, '').replace(/\s*\(.+\)/, ''));
+        const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        host.innerHTML = `
+          <svg class="flow-svg" viewBox="0 0 760 410" role="img" aria-label="Dynamic runtime data flow diagram">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)" />
+              </marker>
+              <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--c-gov)" />
+              </marker>
+            </defs>
+
+            <g data-flow-node="biz-service" style="cursor:pointer">
+              <rect x="16" y="24" width="160" height="96" rx="10" fill="var(--surface-2)" stroke="var(--c-biz)" stroke-width="1.5" />
+              <text x="30" y="48" font-size="12" font-weight="650" fill="var(--fg)">Player Triggers</text>
+              <text x="30" y="68" font-size="12" fill="var(--muted)">• Palettes UI Panel</text>
+              <text x="30" y="86" font-size="12" fill="var(--muted)">• /palettes &amp; /looks</text>
+              <text x="30" y="104" font-size="12" fill="var(--muted)">• PAL2 Share Import</text>
+            </g>
+
+            <g data-flow-node="app-storage" style="cursor:pointer">
+              <rect x="16" y="156" width="160" height="96" rx="10" fill="var(--surface-2)" stroke="var(--c-ci)" stroke-width="1.5" />
+              <text x="30" y="180" font-size="12" font-weight="650" fill="var(--fg)">SavedVariables</text>
+              <text x="30" y="200" font-size="12" fill="var(--muted)">• PalettesAccount</text>
+              <text x="30" y="218" font-size="12" fill="var(--muted)">• PalettesChar (opt-in)</text>
+              <text x="30" y="236" font-size="12" fill="var(--muted)">• Snapshots &amp; Undo</text>
+            </g>
+
+            <g data-flow-node="app-combat" style="cursor:pointer">
+              <rect x="222" y="24" width="188" height="96" rx="10" fill="var(--surface-2)" stroke="var(--c-app)" stroke-width="1.5" />
+              <text x="236" y="48" font-size="12" font-weight="650" fill="var(--fg)">Combat Lockdown Gate</text>
+              <text x="236" y="68" font-size="12" fill="var(--muted)">InCombatLockdown()?</text>
+              <text x="236" y="86" font-size="12" fill="var(--muted)">Yes → Queue pending</text>
+              <text x="236" y="104" font-size="12" fill="var(--muted)">Flush: REGEN_ENABLED</text>
+            </g>
+
+            <g data-flow-node="app-service" style="cursor:pointer">
+              <rect x="222" y="156" width="188" height="106" rx="10" fill="var(--surface-2)" stroke="var(--c-app)" stroke-width="1.5" />
+              <text x="236" y="180" font-size="12" font-weight="650" fill="var(--fg)">Palettes Runtime (${modNodes.length} mods)</text>
+              <text x="236" y="200" font-size="12" fill="var(--muted)">• Clamp base L* ≤ ${esc(maxL)}</text>
+              <text x="236" y="218" font-size="12" fill="var(--muted)">• Capture Undo &amp; barSnap</text>
+              <text x="236" y="236" font-size="12" fill="var(--muted)">• Remap retired frame IDs</text>
+              <text x="236" y="254" font-size="12" fill="var(--muted)">• Clamp partyCastbar ≤ 14</text>
+            </g>
+
+            <g data-flow-node="gov-0" style="cursor:pointer">
+              <rect x="222" y="296" width="330" height="92" rx="10" fill="var(--surface-2)" stroke="var(--c-gov)" stroke-width="1.5" stroke-dasharray="5 4" />
+              <text x="236" y="320" font-size="12" font-weight="650" fill="var(--fg)">Foundation Guardrails (${govNodes.length} active docs)</text>
+              <text x="236" y="340" font-size="12" fill="var(--muted)">• Combat/class/reaction/power/money inks &amp; anchors immune</text>
+              <text x="236" y="358" font-size="12" fill="var(--muted)">• Neon glow excluded (wick/draught/latch, targetLight)</text>
+              <text x="236" y="376" font-size="12" fill="var(--muted)">• Forbidden keys blocked: tab.borderColor, general.lastNames</text>
+            </g>
+
+            <g data-flow-node="tech-service" style="cursor:pointer">
+              <rect x="458" y="24" width="286" height="238" rx="10" fill="var(--surface-2)" stroke="var(--c-tech)" stroke-width="1.5" />
+              <text x="474" y="48" font-size="12" font-weight="650" fill="var(--fg)">DaylightUI Tech Service (≥ ${esc(tech.minVer)})</text>
+              <text x="474" y="68" font-size="12" fill="var(--muted)">${esc(tech.apiNs)}</text>
+
+              <rect x="474" y="82" width="254" height="32" rx="6" fill="var(--surface)" stroke="var(--border)" />
+              <text x="486" y="102" font-size="12" fill="var(--fg)">view.Override() + DaylightUI.Batch()</text>
+
+              <rect x="474" y="126" width="121" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" />
+              <text x="484" y="152" font-size="12" font-weight="600" fill="var(--fg)">${esc(modNames[0] || 'UnitFrames')}</text>
+
+              <rect x="607" y="126" width="121" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" />
+              <text x="617" y="152" font-size="12" font-weight="600" fill="var(--fg)">${esc(modNames[1] || 'Nameplates')}</text>
+
+              <rect x="474" y="182" width="121" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" />
+              <text x="484" y="208" font-size="12" font-weight="600" fill="var(--fg)">${esc(modNames[2] || 'ActionBars')}</text>
+
+              <rect x="607" y="182" width="121" height="44" rx="6" fill="var(--surface)" stroke="var(--border)" />
+              <text x="617" y="208" font-size="12" font-weight="600" fill="var(--fg)">${esc(modNames[3] || 'InfoPanel')}</text>
+
+              <text x="474" y="248" font-size="12" fill="var(--muted)">NotifyStyleChanged() · API.Off() on Reset</text>
+            </g>
+
+            <path d="M 176 72 L 218 72" class="flow-line" marker-end="url(#arr)" />
+            <path d="M 316 120 L 316 152" class="flow-line" marker-end="url(#arr)" />
+            <path d="M 222 204 L 180 204" class="flow-line" marker-end="url(#arr)" />
+            <path d="M 410 204 L 454 140" class="flow-line" marker-end="url(#arr)" />
+            <path d="M 316 296 L 316 266" class="flow-warn" marker-end="url(#arr-warn)" />
+            <path d="M 495 296 L 524 266" class="flow-warn" marker-end="url(#arr-warn)" />
+          </svg>
+        `;
+
+        host.querySelectorAll('[data-flow-node]').forEach(g => {
+          g.addEventListener('click', () => selectNode(g.getAttribute('data-flow-node')));
+        });
+      }
+
+      function selectNode(id) {
+        const data = nodes[id];
+        if (!data) return;
+        selectedId = id;
+        const relSet = new Set(data.rels || []);
+
+        document.querySelectorAll('[data-node]').forEach(el => {
+          const nid = el.getAttribute('data-node');
+          el.classList.toggle('selected', nid === id);
+          el.classList.toggle('related', nid !== id && relSet.has(nid));
+        });
+
+        document.getElementById('ins-dot').style.background = data.color;
+        document.getElementById('ins-domain').textContent = data.domain;
+        document.getElementById('ins-title').textContent = data.title;
+        document.getElementById('ins-desc').textContent = data.desc || '—';
+
+        const specsEl = document.getElementById('ins-specs');
+        specsEl.innerHTML = '';
+        (data.specs || []).forEach(s => {
+          specsEl.appendChild(el('li', { text: s }));
+        });
+
+        const relsEl = document.getElementById('ins-rels');
+        relsEl.innerHTML = '';
+        const uniqueRels = [...new Set(data.rels || [])].filter(r => nodes[r] && r !== id);
+        document.getElementById('ins-rels-wrap').classList.toggle('hidden', uniqueRels.length === 0);
+        uniqueRels.forEach(r => {
+          relsEl.appendChild(el('button', {
+            class: 'rel-chip',
+            text: nodes[r].title,
+            onclick: () => selectNode(r)
+          }));
+        });
+
+        const srcLink = document.getElementById('ins-source');
+        srcLink.textContent = data.source;
+        srcLink.href = './' + data.source.replace(/^knowledge\//, '');
+      }
+
+      // ---------- UI Controls ----------
+
+      function setTab(mode) {
+        const isCsdm = mode === 'csdm';
+        document.getElementById('view-csdm').classList.toggle('hidden', !isCsdm);
+        document.getElementById('view-flow').classList.toggle('hidden', isCsdm);
+        document.getElementById('tab-csdm').setAttribute('aria-selected', String(isCsdm));
+        document.getElementById('tab-flow').setAttribute('aria-selected', String(!isCsdm));
+      }
+
+      document.getElementById('tab-csdm').addEventListener('click', () => setTab('csdm'));
+      document.getElementById('tab-flow').addEventListener('click', () => setTab('flow'));
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+        const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersLight ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', next);
+      });
+
+      document.getElementById('btn-reload').addEventListener('click', () => init());
+
+      document.getElementById('folder-picker').addEventListener('change', async (e) => {
+        try {
+          await loadFromFileList(e.target.files);
+          document.getElementById('local-banner').classList.remove('visible');
+          buildModel();
+        } catch (err) {
+          document.getElementById('load-error').textContent = String(err.message || err);
+        }
+      });
+
+      async function init() {
+        const banner = document.getElementById('local-banner');
+        const errEl = document.getElementById('load-error');
+        try {
+          await loadViaFetch();
+          banner.classList.remove('visible');
+          buildModel();
+        } catch (err) {
+          banner.classList.add('visible');
+          errEl.textContent = String(err.message || err);
+          document.getElementById('meta-badge').textContent = 'Awaiting knowledge/ files';
+          document.getElementById('ins-title').textContent = 'Local file access required';
+          document.getElementById('ins-desc').textContent = 'Serve the repository over HTTP or use the "Open knowledge/ Folder" button above to parse the Markdown contracts live.';
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

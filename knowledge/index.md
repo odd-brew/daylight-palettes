@@ -3,7 +3,7 @@ type: index
 title: Daylight Palettes CSDM & Configuration Governance Knowledge Base
 okf_version: "0.3"
 status: active
-trust: human-attested
+trust: agent-drafted
 x-repo: odd-brew/daylight-palettes
 x-addon-version: "1.0.1+"
 x-owner: odd-brew
@@ -33,6 +33,8 @@ This `/knowledge` bundle models [`odd-brew/daylight-palettes`](https://github.co
 | **Governance Ops** | [`log.md`](log.md) | `log` | Chronological audit trail of knowledge base updates, CSDM blast-radius traces, and validation runs. |
 
 ## CSDM Dependency Graph
+
+> **Interactive Diagram:** Open [`service-diagram.html`](service-diagram.html) over HTTP (e.g., `python3 -m http.server 8000` → `/knowledge/service-diagram.html`, or GitHub Pages) to render the live CSDM Service Map and Runtime Data Flow dynamically from `knowledge/**/*.md` at runtime.
 
 ```text
 design/capabilities.md (business-capability)
