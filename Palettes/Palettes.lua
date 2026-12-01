@@ -615,12 +615,32 @@ local function snapshotStops(grad)
     return saved
 end
 
+local function writeRgb(dst, src)
+    if type(dst) == "table" and type(src) == "table" and type(src[1]) == "number" then
+        dst[1], dst[2], dst[3] = src[1], src[2], src[3]
+    end
+end
+
+local function copyRgb(src)
+    if type(src) == "table" and type(src[1]) == "number" then
+        return { src[1], src[2], src[3] }
+    end
+end
+
 local function restoreBarGradients()
     local d = dui()
     if type(barSnap) == "table" and type(d) == "table" and type(d.Get) == "function" then
         if barSnap.xp then
             local ok, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
             if ok and type(xpGrad) == "table" then writeStops(xpGrad, barSnap.xp) end
+        end
+        if barSnap.xpBanked then
+            local ok, banked = pcall(d.Get, d, "InfoPanel", "xp.bankedColor")
+            if ok and type(banked) == "table" then writeRgb(banked, barSnap.xpBanked) end
+        end
+        if barSnap.xpRested then
+            local ok, rested = pcall(d.Get, d, "InfoPanel", "xp.restedColor")
+            if ok and type(rested) == "table" then writeRgb(rested, barSnap.xpRested) end
         end
         if barSnap.cast then
             local ok, castGrad = pcall(d.Get, d, "UnitFrames", "casts.customGradient")
@@ -629,37 +649,66 @@ local function restoreBarGradients()
     end
     barSnap = nil
     holdingBarGradients = true
-    release("xp.color")
+    release("xp.gradient")
     release("xp.customGradient.count")
-    release("casts.fill")
+    release("xp.color")
     release("casts.customGradient.count")
+    release("casts.fill")
     holdingBarGradients = false
 end
 
 local function syncBarGradients(p)
     local d = dui()
     if type(d) ~= "table" or type(d.Get) ~= "function" then return end
-    local wantXp = type(p) == "table" and type(p.xpGradient) == "table" and p.xpGradient or nil
+    local wantXp = type(p) == "table" and type(p.xpColors) == "table" and p.xpColors or nil
     local wantCast = type(p) == "table" and type(p.castGradient) == "table" and p.castGradient or nil
 
     holdingBarGradients = true
     if wantXp then
-        local ok, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
-        if ok and type(xpGrad) == "table" then
+        local okG, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
+        local okB, xpBanked = pcall(d.Get, d, "InfoPanel", "xp.bankedColor")
+        local okR, xpRested = pcall(d.Get, d, "InfoPanel", "xp.restedColor")
+        if okG and type(xpGrad) == "table" then
             barSnap = barSnap or {}
             if not barSnap.xp then barSnap.xp = snapshotStops(xpGrad) end
-            writeStops(xpGrad, wantXp)
-            override("xp.customGradient.count", #wantXp, "InfoPanel", true)
+            writeStops(xpGrad, { wantXp.xp, wantXp.xp })
+        end
+        if okB and type(xpBanked) == "table" and wantXp.banked then
+            barSnap = barSnap or {}
+            if not barSnap.xpBanked then barSnap.xpBanked = copyRgb(xpBanked) end
+            writeRgb(xpBanked, wantXp.banked)
+        end
+        if okR and type(xpRested) == "table" and wantXp.rested then
+            barSnap = barSnap or {}
+            if not barSnap.xpRested then barSnap.xpRested = copyRgb(xpRested) end
+            writeRgb(xpRested, wantXp.rested)
+        end
+        if (okG and type(xpGrad) == "table") or (okB and type(xpBanked) == "table") or (okR and type(xpRested) == "table") then
+            override("xp.gradient", false, "InfoPanel", true)
+            override("xp.customGradient.count", 2, "InfoPanel", true)
             override("xp.color", "custom", "InfoPanel", true)
         end
     else
-        if type(barSnap) == "table" and barSnap.xp then
-            local ok, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
-            if ok and type(xpGrad) == "table" then writeStops(xpGrad, barSnap.xp) end
-            barSnap.xp = nil
+        if type(barSnap) == "table" then
+            if barSnap.xp then
+                local ok, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
+                if ok and type(xpGrad) == "table" then writeStops(xpGrad, barSnap.xp) end
+                barSnap.xp = nil
+            end
+            if barSnap.xpBanked then
+                local ok, banked = pcall(d.Get, d, "InfoPanel", "xp.bankedColor")
+                if ok and type(banked) == "table" then writeRgb(banked, barSnap.xpBanked) end
+                barSnap.xpBanked = nil
+            end
+            if barSnap.xpRested then
+                local ok, rested = pcall(d.Get, d, "InfoPanel", "xp.restedColor")
+                if ok and type(rested) == "table" then writeRgb(rested, barSnap.xpRested) end
+                barSnap.xpRested = nil
+            end
         end
-        release("xp.color")
+        release("xp.gradient")
         release("xp.customGradient.count")
+        release("xp.color")
     end
 
     if wantCast then
@@ -677,8 +726,8 @@ local function syncBarGradients(p)
             if ok and type(castGrad) == "table" then writeStops(castGrad, barSnap.cast) end
             barSnap.cast = nil
         end
-        release("casts.fill")
         release("casts.customGradient.count")
+        release("casts.fill")
     end
     holdingBarGradients = false
 end

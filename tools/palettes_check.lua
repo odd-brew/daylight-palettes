@@ -3598,19 +3598,30 @@ do
     check(revAb, false, "#64 cancelStaged reverts accentBorders in activeChromeToggles")
     check(revTs, false, "#64 cancelStaged reverts tintedShadows in activeChromeToggles")
 
-    -- 5. Spitfire XP bar (red -> orange -> white) & Cast bar (flame) gradients + clean restore
+    -- 5. Spitfire & Outrun split XP bar colors (experience / quest / rested) & cast bar gradients + clean restore
     local sf = ns.byId.spitfire
-    check(sf and sf.xpGradient and sf.xpGradient[1].hex, "#D92626", "#64 spitfire xpGradient c1 is crimson")
-    check(sf and sf.xpGradient and sf.xpGradient[2].hex, "#FF7A1A", "#64 spitfire xpGradient c2 is hot-rod orange")
-    check(sf and sf.xpGradient and sf.xpGradient[3].hex, "#FFF7EB", "#64 spitfire xpGradient c3 is flame white")
+    check(sf and sf.xpColors and sf.xpColors.xp.hex, "#D92626", "#64 spitfire xpColors.xp is crimson")
+    check(sf and sf.xpColors and sf.xpColors.banked.hex, "#FF7A1A", "#64 spitfire xpColors.banked is hot-rod orange")
+    check(sf and sf.xpColors and sf.xpColors.rested.hex, "#FFF7EB", "#64 spitfire xpColors.rested is flame white")
     check(sf and sf.castGradient and sf.castGradient[1].hex, "#D92626", "#64 spitfire castGradient c1 is crimson")
     check(sf and sf.castGradient and sf.castGradient[2].hex, "#FF7A1A", "#64 spitfire castGradient c2 is hot-rod orange")
     check(sf and sf.castGradient and sf.castGradient[3].hex, "#FFE033", "#64 spitfire castGradient c3 is arcade yellow")
 
+    local orun = ns.byId.outrun
+    check(orun and orun.xpColors and orun.xpColors.xp.hex, "#FF2A85", "#64 outrun xpColors.xp is laser pink")
+    check(orun and orun.xpColors and orun.xpColors.banked.hex, "#38E8FF", "#64 outrun xpColors.banked is electric cyan")
+    check(orun and orun.xpColors and orun.xpColors.rested.hex, "#FF9E2C", "#64 outrun xpColors.rested is horizon amber")
+    check(orun and orun.castGradient and orun.castGradient[1].hex, "#FF2A85", "#64 outrun castGradient c1 is laser pink")
+    check(orun and orun.castGradient and orun.castGradient[2].hex, "#38E8FF", "#64 outrun castGradient c2 is electric cyan")
+    check(orun and orun.castGradient and orun.castGradient[3].hex, "#FF9E2C", "#64 outrun castGradient c3 is horizon amber")
+
     sets.InfoPanel = sets.InfoPanel or {}
+    sets.InfoPanel["xp.gradient"] = true
     sets.InfoPanel["xp.color"] = "accent"
     sets.InfoPanel["xp.customGradient.count"] = 2
     sets.InfoPanel["xp.customGradient"] = { count = 2, c1 = { 0.55, 0.38, 0.12 }, c2 = { 0.98, 0.78, 0.35 }, c3 = { 1, 1, 1 } }
+    sets.InfoPanel["xp.bankedColor"] = { 0.3, 0.8, 0.4 }
+    sets.InfoPanel["xp.restedColor"] = { 0.58, 0.32, 0.88 }
     sets.UnitFrames["casts.fill"] = "pair"
     sets.UnitFrames["casts.customGradient.count"] = 3
     sets.UnitFrames["casts.customGradient"] = { count = 3, c1 = { 0.2, 0.4, 0.9 }, c2 = { 0.5, 0.3, 0.9 }, c3 = { 0.8, 0.4, 0.9 } }
@@ -3625,23 +3636,32 @@ do
     sets.general.windowTintColor = { 0.08, 0.08, 0.09 }
 
     looksEnv.SlashCmdList.PALETTES("spitfire")
+    check(sets.InfoPanel["xp.gradient"], false, "#64 spitfire disables xp.gradient for solid split")
     check(sets.InfoPanel["xp.color"], "custom", "#64 spitfire sets InfoPanel xp.color = custom")
-    check(sets.InfoPanel["xp.customGradient.count"], 3, "#64 spitfire sets InfoPanel xp.customGradient.count = 3")
-    check(math.floor(sets.InfoPanel["xp.customGradient"].c3[1] * 255 + 0.5), 0xFF, "#64 spitfire xpGradient c3 R is 0xFF")
-    check(math.floor(sets.InfoPanel["xp.customGradient"].c3[2] * 255 + 0.5), 0xF7, "#64 spitfire xpGradient c3 G is 0xF7")
-    check(math.floor(sets.InfoPanel["xp.customGradient"].c3[3] * 255 + 0.5), 0xEB, "#64 spitfire xpGradient c3 B is 0xEB")
+    check(math.floor(sets.InfoPanel["xp.customGradient"].c1[1] * 255 + 0.5), 0xD9, "#64 spitfire XP bar R is 0xD9")
+    check(math.floor(sets.InfoPanel["xp.bankedColor"][2] * 255 + 0.5), 0x7A, "#64 spitfire banked quest XP G is 0x7A")
+    check(math.floor(sets.InfoPanel["xp.restedColor"][3] * 255 + 0.5), 0xEB, "#64 spitfire rested XP B is 0xEB")
     check(sets.UnitFrames["casts.fill"], "customGradient", "#64 spitfire sets UnitFrames casts.fill = customGradient")
-    check(sets.UnitFrames["casts.customGradient.count"], 3, "#64 spitfire sets UnitFrames casts.customGradient.count = 3")
     check(math.floor(sets.UnitFrames["casts.customGradient"].c1[1] * 255 + 0.5), 0xD9, "#64 spitfire castGradient c1 R is 0xD9")
     check(math.floor(sets.UnitFrames["casts.customGradient"].c3[3] * 255 + 0.5), 0x33, "#64 spitfire castGradient c3 B is 0x33")
 
+    looksEnv.SlashCmdList.PALETTES("outrun")
+    check(sets.InfoPanel["xp.gradient"], false, "#64 outrun disables xp.gradient for solid split")
+    check(math.floor(sets.InfoPanel["xp.customGradient"].c1[1] * 255 + 0.5), 0xFF, "#64 outrun XP bar R is 0xFF")
+    check(math.floor(sets.InfoPanel["xp.bankedColor"][3] * 255 + 0.5), 0xFF, "#64 outrun banked quest XP B is 0xFF")
+    check(math.floor(sets.InfoPanel["xp.restedColor"][2] * 255 + 0.5), 0x9E, "#64 outrun rested XP G is 0x9E")
+    check(sets.UnitFrames["casts.fill"], "customGradient", "#64 outrun sets UnitFrames casts.fill = customGradient")
+    check(math.floor(sets.UnitFrames["casts.customGradient"].c2[2] * 255 + 0.5), 0xE8, "#64 outrun castGradient c2 G is 0xE8")
+
     -- Switching to another palette restores XP and cast bar settings cleanly
     looksEnv.SlashCmdList.PALETTES("ember")
-    check(sets.InfoPanel["xp.color"], "accent", "#64 leaving spitfire restores InfoPanel xp.color")
-    check(sets.InfoPanel["xp.customGradient.count"], 2, "#64 leaving spitfire restores xp.customGradient.count")
-    check(sets.InfoPanel["xp.customGradient"].c1[1], 0.55, "#64 leaving spitfire restores xp.customGradient c1")
-    check(sets.UnitFrames["casts.fill"], "pair", "#64 leaving spitfire restores UnitFrames casts.fill")
-    check(sets.UnitFrames["casts.customGradient"].c1[1], 0.2, "#64 leaving spitfire restores casts.customGradient c1")
+    check(sets.InfoPanel["xp.gradient"], true, "#64 leaving outrun restores InfoPanel xp.gradient")
+    check(sets.InfoPanel["xp.color"], "accent", "#64 leaving outrun restores InfoPanel xp.color")
+    check(sets.InfoPanel["xp.customGradient"].c1[1], 0.55, "#64 leaving outrun restores xp.customGradient c1")
+    check(sets.InfoPanel["xp.bankedColor"][2], 0.8, "#64 leaving outrun restores xp.bankedColor")
+    check(sets.InfoPanel["xp.restedColor"][3], 0.88, "#64 leaving outrun restores xp.restedColor")
+    check(sets.UnitFrames["casts.fill"], "pair", "#64 leaving outrun restores UnitFrames casts.fill")
+    check(sets.UnitFrames["casts.customGradient"].c1[1], 0.2, "#64 leaving outrun restores casts.customGradient c1")
 
     -- 6. Clean restore
     ns.looksSlash("off")

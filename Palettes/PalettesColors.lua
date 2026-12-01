@@ -322,7 +322,7 @@ sheet({
     band = C("#2B1212"), bandLit = C("#471C18"),
     c1 = C("#D92626"), c2 = C("#FF7A1A"), c3 = C("#FFE033"),
     title = C("#FFF7EB"), text = C("#F2E6D8"), label = C("#D4B29C"), off = C("#9E8272"),
-    xpGradient = { C("#D92626"), C("#FF7A1A"), C("#FFF7EB") },
+    xpColors = { xp = C("#D92626"), banked = C("#FF7A1A"), rested = C("#FFF7EB") },
     castGradient = { C("#D92626"), C("#FF7A1A"), C("#FFE033") },
 })
 sheet({
@@ -332,6 +332,8 @@ sheet({
     band = C("#231540"), bandLit = C("#372163"),
     c1 = C("#FF2A85"), c2 = C("#38E8FF"), c3 = C("#FF9E2C"),
     title = C("#F7F2FF"), text = C("#E8DFF7"), label = C("#B8A6D9"), off = C("#8A78AD"),
+    xpColors = { xp = C("#FF2A85"), banked = C("#38E8FF"), rested = C("#FF9E2C") },
+    castGradient = { C("#FF2A85"), C("#38E8FF"), C("#FF9E2C") },
 })
 
 -- v3. Same dark path. Two accent gradients are nudged so near pairs stay apart.
