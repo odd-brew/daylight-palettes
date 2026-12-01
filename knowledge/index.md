@@ -34,7 +34,7 @@ This `/knowledge` bundle models [`odd-brew/daylight-palettes`](https://github.co
 
 ## CSDM Dependency Graph
 
-> **Interactive Diagram:** Open [`service-diagram.html`](service-diagram.html) over HTTP (e.g., `python3 -m http.server 8000` → `/knowledge/service-diagram.html`, or GitHub Pages) to render the live CSDM Service Map and Runtime Data Flow dynamically from `knowledge/**/*.md` at runtime.
+> **Interactive Diagram:** View the live diagram on [GitHub Pages](https://odd-brew.github.io/daylight-palettes/service-diagram.html) (auto-deployed from `knowledge/` via `.github/workflows/pages.yml`), or open [`service-diagram.html`](service-diagram.html) locally over HTTP (e.g., `python3 -m http.server 8000` → `/knowledge/service-diagram.html`) to render the CSDM Service Map and Runtime Data Flow dynamically from `knowledge/**/*.md`.
 
 ```text
 design/capabilities.md (business-capability)
