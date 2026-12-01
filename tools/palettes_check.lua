@@ -1314,8 +1314,8 @@ do
     end
 end
 
-if not toc:find("## Version: 1.0.0", 1, true) then
-    fail("version stays 1.0.0")
+if not toc:find("## Version: 1.0.1", 1, true) then
+    fail("version stays 1.0.1")
 end
 if not toc:find("frame looks", 1, true) or toc:find("glow styles", 1, true) then
     fail("toc notes must cover frame looks and not glow styles")
@@ -4335,6 +4335,41 @@ do
     local looksH = type(lItem and lItem.height) == "function" and lItem.height() or 0
     -- 24 (SUBTAB_H) + 14 + 7 * (62 + 6) + 20 = 534
     check(looksH >= 534, true, "#68 Looks tab height accommodates 7 rows without overflow")
+
+    -- v1.0.1: Spec-driven Accent Borders & Tinted Shadows across Core presets (off), Novelty presets (on), palettes, and user overrides
+    for _, th in ipairs(ns.themes) do
+        local wantAb, wantTs = ns.themeChromeSpec(th)
+        if (th.category or "core") == "novelty" then
+            check(wantAb, true, "v1.0.1 novelty preset " .. th.id .. " accentBorders = true")
+            check(wantTs, true, "v1.0.1 novelty preset " .. th.id .. " tintedShadows = true")
+        else
+            check(wantAb, false, "v1.0.1 core preset " .. th.id .. " accentBorders = false")
+            check(wantTs, false, "v1.0.1 core preset " .. th.id .. " tintedShadows = false")
+        end
+    end
+    local pAb1, pTs1 = ns.paletteChromeSpec({ borderColor = "accent", shadowColor = "black" })
+    check(pAb1, true, "v1.0.1 paletteChromeSpec borderColor=accent -> true")
+    check(pTs1, false, "v1.0.1 paletteChromeSpec shadowColor=black -> false")
+    local pAb2, pTs2 = ns.paletteChromeSpec({ accentBorders = false, tintedShadows = true })
+    check(pAb2, false, "v1.0.1 paletteChromeSpec accentBorders=false -> false")
+    check(pTs2, true, "v1.0.1 paletteChromeSpec tintedShadows=true -> true")
+    local pAb3, pTs3 = ns.paletteChromeSpec(ns.byId.ember)
+    check(pAb3, nil, "v1.0.1 unspecified palette leaves accentBorders nil")
+    check(pTs3, nil, "v1.0.1 unspecified palette leaves tintedShadows nil")
+
+    -- User can stage a Core preset and still toggle Accent Borders ON for a custom setup
+    ns.stagePick("theme", "hearthnight", function() ns.looksSlash("hearthnight") end, false, "Hearthnight")
+    local abStaged1, tsStaged1 = ns.activeChromeToggles()
+    check(abStaged1, false, "v1.0.1 staged Core preset previews accentBorders = false")
+    check(tsStaged1, false, "v1.0.1 staged Core preset previews tintedShadows = false")
+    ns.stagePick("chrome", "accentBorders", function() ui:Set("Palettes", "accentBorders", true) end, false, "Accent borders", nil, true)
+    local abStaged2, tsStaged2 = ns.activeChromeToggles()
+    check(abStaged2, true, "v1.0.1 user toggle overrides staged Core preset accentBorders -> true")
+    check(tsStaged2, false, "v1.0.1 user toggle keeps staged Core preset tintedShadows = false")
+    ns.staged.commit()
+    ns.staged = nil
+    check(palDb.accentBorders, true, "v1.0.1 committing Core preset + user toggle keeps accentBorders = true")
+    check(palDb.tintedShadows, false, "v1.0.1 committing Core preset + user toggle keeps tintedShadows = false")
 
     -- Final cleanup
     ns.looksSlash("off")
