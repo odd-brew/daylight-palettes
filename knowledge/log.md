@@ -36,3 +36,12 @@ Chronological audit trail of `/knowledge` bundle updates, CSDM blast-radius trac
 - **Modified Files:** [`service-diagram.html`](service-diagram.html), [`index.md`](index.md) (`trust: agent-drafted`), [`log.md`](log.md).
 - **Validation:** Verified with `lua5.1 tools/okf_check.lua`, `lua5.1 tools/palettes_check.lua`, `bash tools/secret_scan.sh`, and runtime HTTP load test against `knowledge/`.
 
+---
+
+## 2026-12-01 — Publish Dynamic CSDM Service Diagram via GitHub Pages (`.github/workflows/pages.yml`)
+
+- **Change:** Added `.github/workflows/pages.yml` to deploy `knowledge/` (with `.nojekyll` so raw OKF Markdown files are served verbatim and `index.html` mirrored from [`service-diagram.html`](service-diagram.html)) to GitHub Pages whenever `knowledge/**` updates on `main`.
+- **Modified Files:** `.github/workflows/pages.yml`, [`index.md`](index.md), [`log.md`](log.md).
+- **Validation:** Verified with `lua5.1 tools/okf_check.lua`, `lua5.1 tools/palettes_check.lua`, and `bash tools/secret_scan.sh`.
+
+
