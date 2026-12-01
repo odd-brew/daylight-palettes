@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.0.0] - 2026-11-30
+
+### Added
+- **Core & Novelty Presets Sub-Tabs (`Presets` Tab):** Split the Presets tab into a single-row **Core** (default, 12 grounded *WoW: Forever* presets in a 6×2 grid) and **Novelty** (8 stylistic/retro accent-rimmed showcase presets in a 4×2 grid) sub-tab bar while keeping the shared **Preset Recipe** card and **My Presets** slots anchored below. Switching sub-tabs swaps only the visible preset cards without mutating staged or applied settings.
+- **8 Brand-New Dark Colour Palettes (20 → 28 Dark, 45 → 53 Total):**
+  - **Spitfire**, **Outrun**, **Mutagen**, **Starlight**, **Brazier**, **Marquee**, **Alembic**, and **Console** — all dark-only (`L* <= 28`), WCAG-verified across both `background` and `band` surfaces, combat-color immune, with precomputed 3:1 class chrome shades across all 13 classes and matching 3-stop `castGradient` fills.
+- **Universal 3-Colour Solid XP Bar Split:** Every palette now drives a crisp 3-colour XP bar split (`xp = c1`, `banked = c2`, `rested = c3`, with Spitfire's `#FFF7EB` flame-white rested accent) with clean restore on `/palettes off`.
+- **16 New Looks Across 3 Categories (69 → 85 Total):**
+  - **Player/Target (12 → 20):** **Hot-Rod Flame**, **Horizon Grid**, **Bio-Tank**, **Starlight Ribbon**, **Brazier**, **Marquee**, **Alembic**, and **Console**.
+  - **Cast Bars (12 → 19, `partyCastbar` height clamped `<= 14px`):** **Exhaust Flare**, **Laser Prism**, **Acid Slosh**, **Torch Arc**, **Coin Beam**, **Flask Slosh**, **Scanline Bar**, plus an updated **Pixel Arc** (`silk` texture, rounded `8px` corners, Core-compatible `shell` border / `black` shadow).
+  - **Nameplates (8 → 9):** **Crypt Plate** (unslanted 156×12 dungeon plate with matte fill and accent-rimmed preview).
+- **8 Novelty Presets (`borderColor = "accent"`, `shadowColor = "accent"`):** **Spitfire**, **Synthwave**, **Toxic Arcade**, **Starlight Cartridge**, **Dungeon Crawler**, **Arcade Cabinet**, **Alchemical Lab**, and **Midnight Terminal** — all showcasing DaylightUI v2.4.5+ accent borders and tinted shadows with live Preview Deck staging.
+
+### Fixed
+- **Bar Slant & Angle Alignment:** Enforced unified slant, angle direction, and lean across player/target health, power, focus, ToT, cast bars, swing/druid/combo bars, and nameplates (`slantUnder = false`, `lean = 0.50` on dual-slanted unit frames/nameplates; `ownAngle = false`, `lean = 0.21` on hung cast bars so they inherit the parent frame slope cleanly; `tab.slant = "off"` on flat frames).
+- **Core Preset Border & Shadow Override Release:** Reverted Core looks to `shell` borders and `black` shadows and released `general.borderColor` / `general.shadowColor` overrides cleanly when switching from Novelty presets back to Core presets or turning accent borders / tinted shadows off.
+- **Looks Grid Overflow & Dynamic Height:** Automatically switches Looks categories with 9+ options (`Player/Target`, `Cast Bars`, `Action Bars`, `Nameplates`) to a 3-column grid at `w >= 600` and computes the Looks container height dynamically from the tallest category so cards never extend below the window frame.
+- **Live Preset Preview Cast Bars:** Previewing presets in Player & Target mode now updates both `playerCastbar` and `targetCastbar` live before applying.
+
 ## [0.10.0] - 2026-11-30
 
 ### Added
