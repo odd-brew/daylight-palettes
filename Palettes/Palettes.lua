@@ -440,7 +440,7 @@ local handles = {}
 
 local holdingIcon
 
-local function override(path, value, scope)
+local function override(path, value, scope, optional)
     local d = dui()
     local api = type(d) == "table" and d.API
     local off = type(api) == "table" and api.Off
@@ -453,18 +453,18 @@ local function override(path, value, scope)
         end
     end
     if type(api) ~= "table" or type(api.For) ~= "function" then
-        skip("setting overrides")
+        if not optional then skip("setting overrides") end
         return
     end
     local view = api.For("Palettes")
     if type(view) ~= "table" or type(view.Override) ~= "function" then
-        skip("setting overrides")
+        if not optional then skip("setting overrides") end
         return
     end
     local ok, handle = pcall(view.Override, scope or "general", path, value)
     if ok and type(handle) == "table" then
         handles[#handles + 1] = { ref = handle, path = path, scope = scope or "general", value = value }
-    else
+    elseif not optional then
         skip("setting overrides")
     end
 end
@@ -585,6 +585,104 @@ function ns.revertChromeToggles()
     if type(previewDeckRefresh) == "function" then pcall(previewDeckRefresh) end
 end
 
+local barSnap = nil
+local holdingBarGradients = false
+
+local function writeStops(grad, stops)
+    if type(grad) ~= "table" or type(stops) ~= "table" then return end
+    for i = 1, 3 do
+        local src = stops[i]
+        local key = "c" .. i
+        if type(src) == "table" and type(src[1]) == "number" then
+            if type(grad[key]) == "table" then
+                grad[key][1], grad[key][2], grad[key][3] = src[1], src[2], src[3]
+            else
+                grad[key] = { src[1], src[2], src[3] }
+            end
+        end
+    end
+end
+
+local function snapshotStops(grad)
+    if type(grad) ~= "table" then return nil end
+    local saved = {}
+    for i = 1, 3 do
+        local key = "c" .. i
+        if type(grad[key]) == "table" and type(grad[key][1]) == "number" then
+            saved[i] = { grad[key][1], grad[key][2], grad[key][3] }
+        end
+    end
+    return saved
+end
+
+local function restoreBarGradients()
+    local d = dui()
+    if type(barSnap) == "table" and type(d) == "table" and type(d.Get) == "function" then
+        if barSnap.xp then
+            local ok, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
+            if ok and type(xpGrad) == "table" then writeStops(xpGrad, barSnap.xp) end
+        end
+        if barSnap.cast then
+            local ok, castGrad = pcall(d.Get, d, "UnitFrames", "casts.customGradient")
+            if ok and type(castGrad) == "table" then writeStops(castGrad, barSnap.cast) end
+        end
+    end
+    barSnap = nil
+    holdingBarGradients = true
+    release("xp.color")
+    release("xp.customGradient.count")
+    release("casts.fill")
+    release("casts.customGradient.count")
+    holdingBarGradients = false
+end
+
+local function syncBarGradients(p)
+    local d = dui()
+    if type(d) ~= "table" or type(d.Get) ~= "function" then return end
+    local wantXp = type(p) == "table" and type(p.xpGradient) == "table" and p.xpGradient or nil
+    local wantCast = type(p) == "table" and type(p.castGradient) == "table" and p.castGradient or nil
+
+    holdingBarGradients = true
+    if wantXp then
+        local ok, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
+        if ok and type(xpGrad) == "table" then
+            barSnap = barSnap or {}
+            if not barSnap.xp then barSnap.xp = snapshotStops(xpGrad) end
+            writeStops(xpGrad, wantXp)
+            override("xp.customGradient.count", #wantXp, "InfoPanel", true)
+            override("xp.color", "custom", "InfoPanel", true)
+        end
+    else
+        if type(barSnap) == "table" and barSnap.xp then
+            local ok, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
+            if ok and type(xpGrad) == "table" then writeStops(xpGrad, barSnap.xp) end
+            barSnap.xp = nil
+        end
+        release("xp.color")
+        release("xp.customGradient.count")
+    end
+
+    if wantCast then
+        local ok, castGrad = pcall(d.Get, d, "UnitFrames", "casts.customGradient")
+        if ok and type(castGrad) == "table" then
+            barSnap = barSnap or {}
+            if not barSnap.cast then barSnap.cast = snapshotStops(castGrad) end
+            writeStops(castGrad, wantCast)
+            override("casts.customGradient.count", #wantCast, "UnitFrames", true)
+            override("casts.fill", "customGradient", "UnitFrames", true)
+        end
+    else
+        if type(barSnap) == "table" and barSnap.cast then
+            local ok, castGrad = pcall(d.Get, d, "UnitFrames", "casts.customGradient")
+            if ok and type(castGrad) == "table" then writeStops(castGrad, barSnap.cast) end
+            barSnap.cast = nil
+        end
+        release("casts.fill")
+        release("casts.customGradient.count")
+    end
+    holdingBarGradients = false
+end
+
 local function savedColors()
     if not snap then return end
     writeMap(snap, snap.count)
@@ -595,6 +693,7 @@ local function restore(quiet)
         writeMap(snap, snap.count)
         pcall(refreshLook, snap)
     end
+    restoreBarGradients()
     holdingBorderShadow = true
     release(nil)
     holdingBorderShadow = false
@@ -656,6 +755,7 @@ local function lift(path)
     end
     writeMap(restored, path == "accentGradient" and 3 or snap.count)
     pcall(refreshLook, snap)
+    restoreBarGradients()
     release(nil)
     if type(d) == "table" and type(d.Set) == "function" then
         if type(keepAccent) == "string" then d:Set("general", "accent", keepAccent) end
@@ -1129,6 +1229,7 @@ local function apply(id, fromQueue, quietLine)
     applying = false
     syncMicro()
     syncBorderShadow()
+    syncBarGradients(p)
     notify()
     pcall(dressExtras)
     warnMissing()
@@ -1707,6 +1808,9 @@ function onSettingRun(scope, path)
     end
     if scope == "ActionBars" and path == "skinMenus" then
         syncMicro()
+        return
+    end
+    if holdingBarGradients and (scope == "InfoPanel" or scope == "UnitFrames") then
         return
     end
     if (scope == "UnitFrames" or scope == "ActionBars" or scope == "Nameplates")

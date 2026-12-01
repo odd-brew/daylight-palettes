@@ -322,6 +322,8 @@ sheet({
     band = C("#2B1212"), bandLit = C("#471C18"),
     c1 = C("#D92626"), c2 = C("#FF7A1A"), c3 = C("#FFE033"),
     title = C("#FFF7EB"), text = C("#F2E6D8"), label = C("#D4B29C"), off = C("#9E8272"),
+    xpGradient = { C("#D92626"), C("#FF7A1A"), C("#FFF7EB") },
+    castGradient = { C("#D92626"), C("#FF7A1A"), C("#FFE033") },
 })
 sheet({
     id = "outrun", name = "Outrun", group = "dark",

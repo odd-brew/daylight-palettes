@@ -3598,9 +3598,57 @@ do
     check(revAb, false, "#64 cancelStaged reverts accentBorders in activeChromeToggles")
     check(revTs, false, "#64 cancelStaged reverts tintedShadows in activeChromeToggles")
 
-    -- 5. Clean restore
+    -- 5. Spitfire XP bar (red -> orange -> white) & Cast bar (flame) gradients + clean restore
+    local sf = ns.byId.spitfire
+    check(sf and sf.xpGradient and sf.xpGradient[1].hex, "#D92626", "#64 spitfire xpGradient c1 is crimson")
+    check(sf and sf.xpGradient and sf.xpGradient[2].hex, "#FF7A1A", "#64 spitfire xpGradient c2 is hot-rod orange")
+    check(sf and sf.xpGradient and sf.xpGradient[3].hex, "#FFF7EB", "#64 spitfire xpGradient c3 is flame white")
+    check(sf and sf.castGradient and sf.castGradient[1].hex, "#D92626", "#64 spitfire castGradient c1 is crimson")
+    check(sf and sf.castGradient and sf.castGradient[2].hex, "#FF7A1A", "#64 spitfire castGradient c2 is hot-rod orange")
+    check(sf and sf.castGradient and sf.castGradient[3].hex, "#FFE033", "#64 spitfire castGradient c3 is arcade yellow")
+
+    sets.InfoPanel = sets.InfoPanel or {}
+    sets.InfoPanel["xp.color"] = "accent"
+    sets.InfoPanel["xp.customGradient.count"] = 2
+    sets.InfoPanel["xp.customGradient"] = { count = 2, c1 = { 0.55, 0.38, 0.12 }, c2 = { 0.98, 0.78, 0.35 }, c3 = { 1, 1, 1 } }
+    sets.UnitFrames["casts.fill"] = "pair"
+    sets.UnitFrames["casts.customGradient.count"] = 3
+    sets.UnitFrames["casts.customGradient"] = { count = 3, c1 = { 0.2, 0.4, 0.9 }, c2 = { 0.5, 0.3, 0.9 }, c3 = { 0.8, 0.4, 0.9 } }
+    local prevStyle = ui.Style
+    local prevGrad = sets.general.accentGradient
+    local prevTint = sets.general.windowTintColor
+    ui.Style = {
+        BORDER = { 0, 0, 0 }, BAND = { 0.1, 0.1, 0.1 }, BAND_LIT = { 0.2, 0.2, 0.2 }, BACKGROUND = { 0.05, 0.05, 0.05 },
+        INK = { TITLE = { 1, 1, 1 }, VALUE = { 1, 1, 1 }, TEXT = { 0.9, 0.9, 0.9 }, LABEL = { 0.7, 0.7, 0.7 }, OFF = { 0.5, 0.5, 0.5 } },
+    }
+    sets.general.accentGradient = { count = 3, c1 = { 0.2, 0.8, 0.7 }, c2 = { 0.5, 0.4, 0.9 }, c3 = { 1, 0.4, 0.6 } }
+    sets.general.windowTintColor = { 0.08, 0.08, 0.09 }
+
+    looksEnv.SlashCmdList.PALETTES("spitfire")
+    check(sets.InfoPanel["xp.color"], "custom", "#64 spitfire sets InfoPanel xp.color = custom")
+    check(sets.InfoPanel["xp.customGradient.count"], 3, "#64 spitfire sets InfoPanel xp.customGradient.count = 3")
+    check(math.floor(sets.InfoPanel["xp.customGradient"].c3[1] * 255 + 0.5), 0xFF, "#64 spitfire xpGradient c3 R is 0xFF")
+    check(math.floor(sets.InfoPanel["xp.customGradient"].c3[2] * 255 + 0.5), 0xF7, "#64 spitfire xpGradient c3 G is 0xF7")
+    check(math.floor(sets.InfoPanel["xp.customGradient"].c3[3] * 255 + 0.5), 0xEB, "#64 spitfire xpGradient c3 B is 0xEB")
+    check(sets.UnitFrames["casts.fill"], "customGradient", "#64 spitfire sets UnitFrames casts.fill = customGradient")
+    check(sets.UnitFrames["casts.customGradient.count"], 3, "#64 spitfire sets UnitFrames casts.customGradient.count = 3")
+    check(math.floor(sets.UnitFrames["casts.customGradient"].c1[1] * 255 + 0.5), 0xD9, "#64 spitfire castGradient c1 R is 0xD9")
+    check(math.floor(sets.UnitFrames["casts.customGradient"].c3[3] * 255 + 0.5), 0x33, "#64 spitfire castGradient c3 B is 0x33")
+
+    -- Switching to another palette restores XP and cast bar settings cleanly
+    looksEnv.SlashCmdList.PALETTES("ember")
+    check(sets.InfoPanel["xp.color"], "accent", "#64 leaving spitfire restores InfoPanel xp.color")
+    check(sets.InfoPanel["xp.customGradient.count"], 2, "#64 leaving spitfire restores xp.customGradient.count")
+    check(sets.InfoPanel["xp.customGradient"].c1[1], 0.55, "#64 leaving spitfire restores xp.customGradient c1")
+    check(sets.UnitFrames["casts.fill"], "pair", "#64 leaving spitfire restores UnitFrames casts.fill")
+    check(sets.UnitFrames["casts.customGradient"].c1[1], 0.2, "#64 leaving spitfire restores casts.customGradient c1")
+
+    -- 6. Clean restore
     ns.looksSlash("off")
     looksEnv.SlashCmdList.PALETTES("off")
+    ui.Style = prevStyle
+    sets.general.accentGradient = prevGrad
+    sets.general.windowTintColor = prevTint
     check(userRestored(), true, "#64 off restores original frame snapshot cleanly")
     check(palDb.palette, "off", "#64 /palettes off restores daylight cleanly")
 end
