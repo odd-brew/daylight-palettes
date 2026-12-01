@@ -440,7 +440,7 @@ local handles = {}
 
 local holdingIcon
 
-local function override(path, value, scope)
+local function override(path, value, scope, optional)
     local d = dui()
     local api = type(d) == "table" and d.API
     local off = type(api) == "table" and api.Off
@@ -453,18 +453,18 @@ local function override(path, value, scope)
         end
     end
     if type(api) ~= "table" or type(api.For) ~= "function" then
-        skip("setting overrides")
+        if not optional then skip("setting overrides") end
         return
     end
     local view = api.For("Palettes")
     if type(view) ~= "table" or type(view.Override) ~= "function" then
-        skip("setting overrides")
+        if not optional then skip("setting overrides") end
         return
     end
     local ok, handle = pcall(view.Override, scope or "general", path, value)
     if ok and type(handle) == "table" then
         handles[#handles + 1] = { ref = handle, path = path, scope = scope or "general", value = value }
-    else
+    elseif not optional then
         skip("setting overrides")
     end
 end
@@ -519,6 +519,13 @@ end
 function ns.activeChromeToggles()
     local ab, ts = savedChromeToggles()
     if type(ns.staged) == "table" then
+        if ns.staged.baseKind == "theme" and type(ns.themeById) == "function" then
+            local baseTheme = ns.themeById(ns.staged.baseId)
+            if type(baseTheme) == "table" then
+                ab = baseTheme.borderColor == "accent"
+                ts = baseTheme.shadowColor == "accent"
+            end
+        end
         if type(ns.staged.accentBorders) == "boolean" then ab = ns.staged.accentBorders end
         if type(ns.staged.tintedShadows) == "boolean" then ts = ns.staged.tintedShadows end
     end
@@ -526,25 +533,21 @@ function ns.activeChromeToggles()
 end
 
 local function syncBorderShadow(previewBorders, previewShadows)
-    local ab, ts
-    if type(previewBorders) == "boolean" or type(previewShadows) == "boolean" then
-        local curAb, curTs = savedChromeToggles()
-        ab = type(previewBorders) == "boolean" and previewBorders or curAb
-        ts = type(previewShadows) == "boolean" and previewShadows or curTs
-    else
-        ab, ts = savedChromeToggles()
-    end
+    local curAb, curTs = savedChromeToggles()
+    local ab, ts = curAb, curTs
+    if type(previewBorders) == "boolean" then ab = previewBorders end
+    if type(previewShadows) == "boolean" then ts = previewShadows end
     holdingBorderShadow = true
     if ab then
         override("borderColor", "accent", "general")
-    elseif paintedId or type(previewBorders) == "boolean" then
+    elseif type(previewBorders) == "boolean" and curAb then
         override("borderColor", "shell", "general")
     else
         release("borderColor")
     end
     if ts then
         override("shadowColor", "accent", "general")
-    elseif paintedId or type(previewShadows) == "boolean" then
+    elseif type(previewShadows) == "boolean" and curTs then
         override("shadowColor", "black", "general")
     else
         release("shadowColor")
@@ -578,6 +581,161 @@ function ns.revertChromeToggles()
     if type(previewDeckRefresh) == "function" then pcall(previewDeckRefresh) end
 end
 
+local barSnap = nil
+local holdingBarGradients = false
+
+local function writeStops(grad, stops)
+    if type(grad) ~= "table" or type(stops) ~= "table" then return end
+    for i = 1, 3 do
+        local src = stops[i]
+        local key = "c" .. i
+        if type(src) == "table" and type(src[1]) == "number" then
+            if type(grad[key]) == "table" then
+                grad[key][1], grad[key][2], grad[key][3] = src[1], src[2], src[3]
+            else
+                grad[key] = { src[1], src[2], src[3] }
+            end
+        end
+    end
+end
+
+local function snapshotStops(grad)
+    if type(grad) ~= "table" then return nil end
+    local saved = {}
+    for i = 1, 3 do
+        local key = "c" .. i
+        if type(grad[key]) == "table" and type(grad[key][1]) == "number" then
+            saved[i] = { grad[key][1], grad[key][2], grad[key][3] }
+        end
+    end
+    return saved
+end
+
+local function writeRgb(dst, src)
+    if type(dst) == "table" and type(src) == "table" and type(src[1]) == "number" then
+        dst[1], dst[2], dst[3] = src[1], src[2], src[3]
+    end
+end
+
+local function copyRgb(src)
+    if type(src) == "table" and type(src[1]) == "number" then
+        return { src[1], src[2], src[3] }
+    end
+end
+
+local function restoreBarGradients()
+    local d = dui()
+    if type(barSnap) == "table" and type(d) == "table" and type(d.Get) == "function" then
+        if barSnap.xp then
+            local ok, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
+            if ok and type(xpGrad) == "table" then writeStops(xpGrad, barSnap.xp) end
+        end
+        if barSnap.xpBanked then
+            local ok, banked = pcall(d.Get, d, "InfoPanel", "xp.bankedColor")
+            if ok and type(banked) == "table" then writeRgb(banked, barSnap.xpBanked) end
+        end
+        if barSnap.xpRested then
+            local ok, rested = pcall(d.Get, d, "InfoPanel", "xp.restedColor")
+            if ok and type(rested) == "table" then writeRgb(rested, barSnap.xpRested) end
+        end
+        if barSnap.cast then
+            local ok, castGrad = pcall(d.Get, d, "UnitFrames", "casts.customGradient")
+            if ok and type(castGrad) == "table" then writeStops(castGrad, barSnap.cast) end
+        end
+    end
+    barSnap = nil
+    holdingBarGradients = true
+    release("xp.gradient")
+    release("xp.customGradient.count")
+    release("xp.color")
+    release("casts.customGradient.count")
+    release("casts.fill")
+    holdingBarGradients = false
+end
+
+local function syncBarGradients(p, map)
+    local d = dui()
+    if type(d) ~= "table" or type(d.Get) ~= "function" then return end
+    local wantXp = nil
+    if type(p) == "table" then
+        local accentOverridden = type(map) == "table" and map.c2 ~= p.c2
+        if not accentOverridden and type(p.xpColors) == "table" then
+            wantXp = p.xpColors
+        elseif type(map) == "table" and map.c1 and map.c2 and map.c3 then
+            wantXp = { xp = map.c1, banked = map.c2, rested = map.c3 }
+        end
+    end
+    local wantCast = type(p) == "table" and type(p.castGradient) == "table" and p.castGradient or nil
+
+    holdingBarGradients = true
+    if wantXp then
+        local okG, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
+        local okB, xpBanked = pcall(d.Get, d, "InfoPanel", "xp.bankedColor")
+        local okR, xpRested = pcall(d.Get, d, "InfoPanel", "xp.restedColor")
+        if okG and type(xpGrad) == "table" then
+            barSnap = barSnap or {}
+            if not barSnap.xp then barSnap.xp = snapshotStops(xpGrad) end
+            writeStops(xpGrad, { wantXp.xp, wantXp.xp })
+        end
+        if okB and type(xpBanked) == "table" and wantXp.banked then
+            barSnap = barSnap or {}
+            if not barSnap.xpBanked then barSnap.xpBanked = copyRgb(xpBanked) end
+            writeRgb(xpBanked, wantXp.banked)
+        end
+        if okR and type(xpRested) == "table" and wantXp.rested then
+            barSnap = barSnap or {}
+            if not barSnap.xpRested then barSnap.xpRested = copyRgb(xpRested) end
+            writeRgb(xpRested, wantXp.rested)
+        end
+        if (okG and type(xpGrad) == "table") or (okB and type(xpBanked) == "table") or (okR and type(xpRested) == "table") then
+            override("xp.gradient", false, "InfoPanel", true)
+            override("xp.customGradient.count", 2, "InfoPanel", true)
+            override("xp.color", "custom", "InfoPanel", true)
+        end
+    else
+        if type(barSnap) == "table" then
+            if barSnap.xp then
+                local ok, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
+                if ok and type(xpGrad) == "table" then writeStops(xpGrad, barSnap.xp) end
+                barSnap.xp = nil
+            end
+            if barSnap.xpBanked then
+                local ok, banked = pcall(d.Get, d, "InfoPanel", "xp.bankedColor")
+                if ok and type(banked) == "table" then writeRgb(banked, barSnap.xpBanked) end
+                barSnap.xpBanked = nil
+            end
+            if barSnap.xpRested then
+                local ok, rested = pcall(d.Get, d, "InfoPanel", "xp.restedColor")
+                if ok and type(rested) == "table" then writeRgb(rested, barSnap.xpRested) end
+                barSnap.xpRested = nil
+            end
+        end
+        release("xp.gradient")
+        release("xp.customGradient.count")
+        release("xp.color")
+    end
+
+    if wantCast then
+        local ok, castGrad = pcall(d.Get, d, "UnitFrames", "casts.customGradient")
+        if ok and type(castGrad) == "table" then
+            barSnap = barSnap or {}
+            if not barSnap.cast then barSnap.cast = snapshotStops(castGrad) end
+            writeStops(castGrad, wantCast)
+            override("casts.customGradient.count", #wantCast, "UnitFrames", true)
+            override("casts.fill", "customGradient", "UnitFrames", true)
+        end
+    else
+        if type(barSnap) == "table" and barSnap.cast then
+            local ok, castGrad = pcall(d.Get, d, "UnitFrames", "casts.customGradient")
+            if ok and type(castGrad) == "table" then writeStops(castGrad, barSnap.cast) end
+            barSnap.cast = nil
+        end
+        release("casts.customGradient.count")
+        release("casts.fill")
+    end
+    holdingBarGradients = false
+end
+
 local function savedColors()
     if not snap then return end
     writeMap(snap, snap.count)
@@ -588,6 +746,7 @@ local function restore(quiet)
         writeMap(snap, snap.count)
         pcall(refreshLook, snap)
     end
+    restoreBarGradients()
     holdingBorderShadow = true
     release(nil)
     holdingBorderShadow = false
@@ -649,6 +808,7 @@ local function lift(path)
     end
     writeMap(restored, path == "accentGradient" and 3 or snap.count)
     pcall(refreshLook, snap)
+    restoreBarGradients()
     release(nil)
     if type(d) == "table" and type(d.Set) == "function" then
         if type(keepAccent) == "string" then d:Set("general", "accent", keepAccent) end
@@ -1122,6 +1282,7 @@ local function apply(id, fromQueue, quietLine)
     applying = false
     syncMicro()
     syncBorderShadow()
+    syncBarGradients(p, map)
     notify()
     pcall(dressExtras)
     warnMissing()
@@ -1700,6 +1861,9 @@ function onSettingRun(scope, path)
     end
     if scope == "ActionBars" and path == "skinMenus" then
         syncMicro()
+        return
+    end
+    if holdingBarGradients and (scope == "InfoPanel" or scope == "UnitFrames") then
         return
     end
     if (scope == "UnitFrames" or scope == "ActionBars" or scope == "Nameplates")
@@ -3928,12 +4092,21 @@ function ns.stagePick(kind, id, commit, live, label, recipe, catKey, overrides)
     if kind == "theme" or kind == "mypreset" or kind == "reset" then
         if live or (draft and draft.baseKind == kind and draft.baseId == id and draft.count == 1) then
             ns.staged = nil
+            ns.revertChromeToggles()
         else
             ns.staged = rebuildStagedSummary({
                 baseKind = kind, baseId = id, baseLabel = label or id,
                 baseCommit = commit, recipe = recipe, overrides = overrides,
                 looks = {}, lookLabels = {}, lookCommits = {},
             })
+            if kind == "theme" and type(ns.themeById) == "function" then
+                local th = ns.themeById(id)
+                if type(th) == "table" then
+                    ns.previewChromeToggles(th.borderColor == "accent", th.shadowColor == "accent")
+                end
+            elseif kind == "reset" then
+                ns.previewChromeToggles(false, false)
+            end
         end
         if type(ns.notePreview) == "function" then ns.notePreview() end
         return
@@ -3969,8 +4142,10 @@ function ns.stagePick(kind, id, commit, live, label, recipe, catKey, overrides)
     elseif kind == "chrome" and (id == "accentBorders" or id == "tintedShadows") then
         local want = (catKey == true)
         local curAb, curTs = savedChromeToggles()
-        local savedVal = (id == "accentBorders") and curAb or curTs
-        if want == savedVal then
+        local baseAb = baseTheme and (baseTheme.borderColor == "accent") or curAb
+        local baseTs = baseTheme and (baseTheme.shadowColor == "accent") or curTs
+        local baseVal = (id == "accentBorders") and baseAb or baseTs
+        if want == baseVal then
             if id == "accentBorders" then
                 draft.accentBorders = nil
                 draft.accentBordersCommit = nil
@@ -3987,7 +4162,9 @@ function ns.stagePick(kind, id, commit, live, label, recipe, catKey, overrides)
                 draft.tintedShadowsCommit = commit
             end
         end
-        ns.previewChromeToggles(draft.accentBorders, draft.tintedShadows)
+        local effAb = type(draft.accentBorders) == "boolean" and draft.accentBorders or (baseTheme and (baseTheme.borderColor == "accent") or nil)
+        local effTs = type(draft.tintedShadows) == "boolean" and draft.tintedShadows or (baseTheme and (baseTheme.shadowColor == "accent") or nil)
+        ns.previewChromeToggles(effAb, effTs)
     elseif kind == "frame" then
         local baseVal = (baseTheme and baseTheme.frame) or (baseRec and baseRec.frame)
         local isNoOp = hasBasePreset and (baseVal == id) or (not hasBasePreset and live)

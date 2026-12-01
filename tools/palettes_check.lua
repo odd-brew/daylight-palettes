@@ -55,13 +55,15 @@ local function hex(id, key)
 end
 
 check(type(ns.byId), "table", "byId")
-check(ns.order and #ns.order or 0, 45, "palette count")
+check(ns.order and #ns.order or 0, 53, "palette count")
 
 local ids = {
     "ember", "tide", "dusk", "ash", "pine",
     "forgeglow", "nightglass", "vesper", "carmine-night", "gilded", "phosphor", "ink", "sightline",
     "vanilla", "forever",
     "verdigris", "abyssal", "cinderclay", "lichen", "twilight",
+    "spitfire", "outrun", "mutagen", "starlight",
+    "brazier", "marquee", "alembic", "console",
     "warrior", "mage", "paladin", "priest",
     "hunter", "rogue", "shaman", "warlock", "druid",
     "keepstone", "ironbanner", "sapphire-crown", "crownwall", "deepforge",
@@ -138,7 +140,7 @@ for id, want in pairs(v2) do
     end
 end
 
-for i = 1, 20 do
+for i = 1, 28 do
     local p = ns.byId[ids[i]]
     if p.group ~= "dark" then fail(ids[i] .. " should be a dark palette") end
     if p.windowAlpha ~= nil then fail(ids[i] .. " should not force window opacity") end
@@ -159,7 +161,7 @@ end
 
 check(ns.groups and #ns.groups, 3, "palette groups")
 check(ns.groups and ns.groups[1].label, "Dark", "dark group")
-check(ns.groups and #ns.groups[1].ids, 20, "dark count")
+check(ns.groups and #ns.groups[1].ids, 28, "dark count")
 check(ns.groups and ns.groups[2].label, "Class themes", "class group")
 check(ns.groups and #ns.groups[2].ids, 9, "class theme count")
 check(ns.groups and ns.groups[3].label, "Realm themes", "realm group")
@@ -527,7 +529,7 @@ else
         fail("PalettesCustom.lua failed: " .. tostring(customRunErr))
     end
 end
-check(ns.order and #ns.order or 0, 45, "custom does not add a forty-sixth palette")
+check(ns.order and #ns.order or 0, 53, "custom does not add a fifty-fourth palette")
 check(ns.byId.custom and ns.byId.custom.name, "Custom", "custom palette name")
 check(ns.byId.custom and ns.byId.custom.mood, "Your own background, band and accent, saved at this character.", "custom palette description")
 
@@ -1312,8 +1314,8 @@ do
     end
 end
 
-if not toc:find("## Version: 0.10.0", 1, true) then
-    fail("version stays 0.10.0")
+if not toc:find("## Version: 1.0.0", 1, true) then
+    fail("version stays 1.0.0")
 end
 if not toc:find("frame looks", 1, true) or toc:find("glow styles", 1, true) then
     fail("toc notes must cover frame looks and not glow styles")
@@ -1395,9 +1397,9 @@ local moods = {
 for i = 1, #moods do
     if not looksSource:find(moods[i], 1, true) then fail("missing preset mood: " .. moods[i]) end
 end
-local OFF_LINE = "Looks: off. Type /looks flagon, trestle, beam, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, or off."
-local BEAM_LINE = "Looks: Beam is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, or off."
-local HEARTH_LINE = "Looks: Hearthnight is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, or off."
+local OFF_LINE = "Looks: off. Type /looks flagon, trestle, beam, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hotrod, horizon, biotank, starlight_ribbon, brazier, marquee, alembic, console, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, spitfire, outrun_grid, toxic_arcade, starlight_cartridge, dungeon_crawler, arcade_cabinet, alchemical_lab, midnight_terminal, or off."
+local BEAM_LINE = "Looks: Beam is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hotrod, horizon, biotank, starlight_ribbon, brazier, marquee, alembic, console, hearthnight, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, spitfire, outrun_grid, toxic_arcade, starlight_cartridge, dungeon_crawler, arcade_cabinet, alchemical_lab, midnight_terminal, or off."
+local HEARTH_LINE = "Looks: Hearthnight is on. Type /looks flagon, trestle, stream, ledger, crest, slate, anvil, channel, chevron, monolith, hotrod, horizon, biotank, starlight_ribbon, brazier, marquee, alembic, console, harvestide, tidemark, oldroad, vigil, snug, bastionline, arcanum, canopy, blackrockledger, sunwell_prism, abyssal_forge, spitfire, outrun_grid, toxic_arcade, starlight_cartridge, dungeon_crawler, arcade_cabinet, alchemical_lab, midnight_terminal, or off."
 local CHANGED_LINE = "Looks: Hearthnight (changed) is on. Type /looks flagon, trestle, stream, ledger, crest, slate, hearthnight, harvestide, tidemark, oldroad, vigil, snug, or off."
 
 local function piece()
@@ -1993,7 +1995,7 @@ ns.looksGuard = nil
 if type(body) == "table" and type(body.build) == "function" then
     local built, buildErr = pcall(body.build, row)
     if not built then fail("looks tab did not build: " .. tostring(buildErr)) end
-    check(type(row.lines) == "table" and #row.lines or 0, 69, "all 8 Looks categories register 69 option cards")
+    check(type(row.lines) == "table" and #row.lines or 0, 85, "all 8 Looks categories register 85 option cards")
     check(row.lines[1] and row.lines[1].id, "daylight_standard", "frame row 1 is daylight_standard")
     check(row.lines[1] and row.lines[1].kind, "frame", "frame row 1 is a frame")
     for i = 1, #FRAME_IDS do
@@ -2314,7 +2316,7 @@ local themeBody = themeGroups[1].items[1]
 if type(themeBody) == "table" and type(themeBody.build) == "function" then
     local builtTheme, themeErr = pcall(themeBody.build, themeRow)
     if not builtTheme then fail("themes tab did not build: " .. tostring(themeErr)) end
-    check(type(themeRow.lines) == "table" and #themeRow.lines or 0, 12, "twelve core theme rows")
+    check(type(themeRow.lines) == "table" and #themeRow.lines or 0, 20, "twenty theme rows (12 core + 8 novelty)")
     local hearth = themeRow.lines[1]
     local lastTheme = themeRow.lines[6]
     check(hearth.baseName, "Hearthnight", "theme order still starts with Hearthnight")
@@ -2836,21 +2838,29 @@ end
 
 -- Issues #34, #41-#44 regression checks
 do
-    -- #41, #34, #53 & #59: 12 core presets exact 9-layer recipes
-    check(#ns.themes, 12, "#41 twelve core presets")
+    -- #41, #34, #53, #59, #64, #66 & #68: 20 presets (12 core + 8 novelty) exact 9-layer recipes
+    check(#ns.themes, 20, "#41 twenty presets")
     local wantRecipes = {
-        hearthnight = { "ember", "beam", "compact_beam", "compact_pill", "framed", "framed", "molten", "classic", "sculpted" },
-        harvestide = { "vanilla", "stream", "slim_ribbon", "compact_pill", "standard", "tiles", "silk", "classic", "standard" },
+        hearthnight = { "ember", "beam", "compact_beam", "match", "framed", "framed", "molten", "classic", "sculpted" },
+        harvestide = { "vanilla", "stream", "slim_ribbon", "match", "standard", "tiles", "silk", "classic", "standard" },
         tidemark = { "tide", "slate", "minimal_slate", "slim_bar", "compact", "tight", "tide", "flat", "razor" },
-        oldroad = { "forever", "crest", "compact_beam", "crisp_square", "framed", "framed", "brushed", "heavy", "sculpted" },
-        vigil = { "paladin", "stream", "slim_ribbon", "compact_pill", "healer", "matte", "silk", "circle", "triage" },
-        snug = { "gilded", "flagon", "match", "compact_pill", "standard", "tiles", "flow", "circle", "standard" },
+        oldroad = { "forever", "crest", "compact_beam", "match", "framed", "framed", "brushed", "heavy", "sculpted" },
+        vigil = { "paladin", "stream", "slim_ribbon", "match", "healer", "matte", "silk", "circle", "triage" },
+        snug = { "gilded", "flagon", "match", "match", "standard", "tiles", "flow", "circle", "standard" },
         bastionline = { "sightline", "anvil", "watch_plate", "crisp_square", "ward_stack", "tight", "interrupt_flare", "chamfer_oct", "flat" },
-        arcanum = { "kirintor", "channel", "slim_ribbon", "slim_bar", "squad_ribbon", "tiles", "arcane_comet", "hex_cell", "razor" },
+        arcanum = { "kirintor", "channel", "match", "slim_bar", "squad_ribbon", "tiles", "arcane_comet", "hex_cell", "razor" },
         canopy = { "verdigris", "trestle", "compact_beam", "angled_chip", "squad_ribbon", "triage_cells", "silk", "shield", "angled_blade" },
         blackrockledger = { "blackrock", "ledger", "minimal_slate", "slim_bar", "compact", "triage_cells", "matte", "borderless", "razor" },
         sunwell_prism = { "sunspire", "chevron", "twin_bevel", "mirror_wedge", "squad_ribbon", "tiles", "daybreak_prism", "shield", "split_chevron" },
         abyssal_forge = { "abyssal", "monolith", "borderless_strip", "wide_badge", "ward_stack", "triage_cells", "pixel_arc", "hex_cell", "ward_triage" },
+        spitfire = { "spitfire", "hotrod", "compact_beam", "angled_chip", "framed", "framed", "exhaust_flare", "heavy", "angled_blade" },
+        outrun_grid = { "outrun", "horizon", "match", "match", "squad_ribbon", "tiles", "laser_prism", "hex_cell", "split_chevron" },
+        toxic_arcade = { "mutagen", "biotank", "watch_plate", "crisp_square", "ward_stack", "tight", "acid_slosh", "chamfer_oct", "flat" },
+        starlight_cartridge = { "starlight", "starlight_ribbon", "match", "compact_pill", "squad_ribbon", "tiles", "pixel_arc", "circle", "ward_triage" },
+        dungeon_crawler = { "brazier", "brazier", "watch_plate", "crisp_square", "ward_stack", "tight", "torch_arc", "chamfer_oct", "crypt_plate" },
+        arcade_cabinet = { "marquee", "marquee", "twin_bevel", "mirror_wedge", "squad_ribbon", "tiles", "coin_beam", "hex_cell", "split_chevron" },
+        alchemical_lab = { "alembic", "alembic", "match", "slim_bar", "squad_ribbon", "triage_cells", "flask_slosh", "circle", "ward_triage" },
+        midnight_terminal = { "console", "console", "minimal_slate", "slim_bar", "compact", "tight", "scanline_bar", "borderless", "razor" },
     }
     for i = 1, #ns.themes do
         local t = ns.themes[i]
@@ -2903,7 +2913,7 @@ do
 
     -- #34 & #53: 6 curated Nameplate looks & strict Combat-Color Immunity
     local npList = ns.extraLooks and ns.extraLooks.nameplates or {}
-    check(#npList, 8, "#34 eight curated Nameplate looks")
+    check(#npList, 9, "#34 nine curated Nameplate looks")
     local forbiddenCombatKeys = {
         healthColor = true, healthCustom = true, healthGradient = true,
         threat = true, threatFill = true, threatAggro = true, threatWarn = true, threatLost = true,
@@ -3061,9 +3071,9 @@ do
     check(#ns.extraLooks.tot, 8, "#59 tot has 8 looks (4x2)")
     check(#ns.extraLooks.party, 6, "#53 party has 6 looks (3x2)")
     check(#ns.extraLooks.raid, 6, "#53 raid has 6 looks (3x2)")
-    check(#ns.extraLooks.castbars, 12, "#59 castbars has 12 looks (4x3)")
+    check(#ns.extraLooks.castbars, 19, "#68 castbars has 19 looks")
     check(#ns.extraLooks.actionbars, 9, "#53 actionbars has 9 looks (3x3)")
-    check(#ns.extraLooks.nameplates, 8, "#59 nameplates has 8 looks (4x2)")
+    check(#ns.extraLooks.nameplates, 9, "#68 nameplates has 9 looks (3x3)")
 
     -- 3. Channel writes tide barFx; switching to Anvil restores saved barFx; partyCastbar <= 14
     seedFrames()
@@ -3319,21 +3329,21 @@ do
     ns.looksSlash("chevron")
     check(sets.UnitFrames["player.slant"], true, "#59 chevron sets player.slant")
     check(sets.UnitFrames["player.slantOuter"], true, "#59 chevron sets player.slantOuter")
-    check(sets.UnitFrames["player.slantUnder"], true, "#59 chevron sets player.slantUnder")
-    check(sets.UnitFrames["player.slantUnderOuter"], true, "#59 chevron sets player.slantUnderOuter")
+    check(sets.UnitFrames["player.slantUnder"], false, "#59 chevron sets player.slantUnder = false")
+    check(sets.UnitFrames["player.slantUnderOuter"], false, "#59 chevron sets player.slantUnderOuter = false")
     check(sets.UnitFrames["player.ownAngle"], true, "#59 chevron sets player.ownAngle")
-    check(sets.UnitFrames["player.lean"], 0.85, "#59 chevron sets player.lean")
+    check(sets.UnitFrames["player.lean"], 0.50, "#59 chevron sets player.lean")
     check(sets.UnitFrames["player.portrait"], "3d", "#59 chevron sets player.portrait = 3d")
     check(sets.UnitFrames["player.portraitShape"], "square", "#59 chevron sets player.portraitShape = square")
     check(sets.UnitFrames["player.portraitBox"], "tall", "#59 chevron sets player.portraitBox = tall")
     check(sets.UnitFrames["player.portraitRingWidth"], "hairline", "#59 chevron sets player.portraitRingWidth = hairline")
     check(sets.UnitFrames["player.shell.borderColor"], "shell", "#59 chevron sets player.shell.borderColor = shell")
 
-    -- 2. Monolith writes wide ringless portrait, accent rim, molten barFx, and target-only flip
+    -- 2. Monolith writes wide ringless portrait, shell border, molten barFx, and target-only flip
     ns.looksSlash("monolith")
     check(sets.UnitFrames["player.portraitBox"], "wide", "#59 monolith sets player.portraitBox = wide")
     check(sets.UnitFrames["player.portraitRingWidth"], "none", "#59 monolith sets player.portraitRingWidth = none")
-    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#59 monolith sets player.shell.borderColor = accent")
+    check(sets.UnitFrames["player.shell.borderColor"], "shell", "#59 monolith keeps player.shell.borderColor = shell")
     check(sets.UnitFrames["player.barFx.health.style"], "molten", "#59 monolith sets player.barFx.health.style = molten")
     check(sets.UnitFrames["player.barFx.health.flip"], false, "#59 monolith keeps player.barFx.health.flip = false")
     check(sets.UnitFrames["target.barFx.health.flip"], true, "#59 monolith sets target.barFx.health.flip = true")
@@ -3347,21 +3357,23 @@ do
     -- 3. Focus: Twin Bevel & Rimless Focus
     ns.looksSlash("twin_bevel")
     check(sets.UnitFrames["focus.slantOuter"], true, "#59 twin_bevel sets focus.slantOuter")
-    check(sets.UnitFrames["focus.lean"], 0.8, "#59 twin_bevel sets focus.lean")
+    check(sets.UnitFrames["focus.slantUnder"], false, "#59 twin_bevel sets focus.slantUnder = false")
+    check(sets.UnitFrames["focus.slantUnderOuter"], false, "#59 twin_bevel sets focus.slantUnderOuter = false")
+    check(sets.UnitFrames["focus.lean"], 0.50, "#59 twin_bevel sets focus.lean")
     check(sets.UnitFrames["focus.portraitBox"], "tall", "#59 twin_bevel sets focus.portraitBox = tall")
     check(sets.UnitFrames["focus.portraitRingWidth"], "hairline", "#59 twin_bevel sets focus.portraitRingWidth = hairline")
-    check(sets.UnitFrames["focus.shell.borderColor"], "accent", "#59 twin_bevel sets focus.shell.borderColor = accent")
+    check(sets.UnitFrames["focus.shell.borderColor"], "shell", "#59 twin_bevel keeps focus.shell.borderColor = shell")
     ns.looksSlash("borderless_strip")
     check(sets.UnitFrames["focus.portrait"], "none", "#59 borderless_strip sets focus.portrait = none")
     check(sets.UnitFrames["focus.shell.borderPx"], 1, "#59 borderless_strip sets focus.shell.borderPx = 1")
-    check(sets.UnitFrames["focus.shell.borderColor"], "accent", "#59 borderless_strip sets focus.shell.borderColor = accent")
+    check(sets.UnitFrames["focus.shell.borderColor"], "shell", "#59 borderless_strip keeps focus.shell.borderColor = shell")
     check(sets.UnitFrames["focus.barFx.health.style"], "cinders", "#59 borderless_strip sets focus.barFx.health.style = cinders")
 
     -- 4. ToT: Mirror Wedge & Wide Crest
     ns.looksSlash("mirror_wedge")
     check(sets.UnitFrames["targettarget.slantOuter"], true, "#59 mirror_wedge sets targettarget.slantOuter")
-    check(sets.UnitFrames["targettarget.lean"], 0.85, "#59 mirror_wedge sets targettarget.lean")
-    check(sets.UnitFrames["targettarget.shell.borderColor"], "accent", "#59 mirror_wedge sets targettarget.shell.borderColor = accent")
+    check(sets.UnitFrames["targettarget.lean"], 0.50, "#59 mirror_wedge sets targettarget.lean")
+    check(sets.UnitFrames["targettarget.shell.borderColor"], "shell", "#59 mirror_wedge keeps targettarget.shell.borderColor = shell")
     check(sets.UnitFrames["targettarget.barFx.health.flip"], true, "#59 mirror_wedge sets targettarget.barFx.health.flip = true")
     ns.looksSlash("wide_badge")
     check(sets.UnitFrames["targettarget.portrait"], "class", "#59 wide_badge sets targettarget.portrait = class")
@@ -3372,15 +3384,15 @@ do
     -- 5. Cast Bars: Daybreak Prism, Pixel Arc, Liquid Slosh (with target/focus flip & partyCastbar <= 14)
     ns.looksSlash("daybreak_prism")
     check(sets.UnitFrames["playerCastbar.slantLeft"], true, "#59 daybreak_prism sets slantLeft")
-    check(sets.UnitFrames["playerCastbar.slantUnder"], true, "#59 daybreak_prism sets slantUnder")
-    check(sets.UnitFrames["playerCastbar.slantUnderLeft"], true, "#59 daybreak_prism sets slantUnderLeft")
+    check(sets.UnitFrames["playerCastbar.slantUnder"], false, "#59 daybreak_prism sets slantUnder = false")
+    check(sets.UnitFrames["playerCastbar.slantUnderLeft"], false, "#59 daybreak_prism sets slantUnderLeft = false")
     check(sets.UnitFrames["playerCastbar.barFx.style"], "daybreak", "#59 daybreak_prism sets daybreak barFx")
-    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#59 daybreak_prism sets accent rim")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "shell", "#59 daybreak_prism keeps shell rim")
     check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#59 daybreak_prism clamps partyCastbar height <= 14")
 
     ns.looksSlash("pixel_arc")
     check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelarc", "#59 pixel_arc sets pixelarc barFx")
-    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#59 pixel_arc sets accent shadow")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "black", "#59 pixel_arc keeps black shadow")
     check(sets.UnitFrames["playerCastbar.shell.shadowPx"], 4, "#59 pixel_arc sets shadowPx = 4")
     check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#59 pixel_arc clamps partyCastbar height <= 14")
 
@@ -3397,9 +3409,9 @@ do
     check(sets.Nameplates["width"], 164, "#59 split_chevron width = 164")
     check(sets.Nameplates["height"], 14, "#59 split_chevron height = 14")
     check(sets.Nameplates["slantLeft"], true, "#59 split_chevron slantLeft = true")
-    check(sets.Nameplates["slantUnder"], true, "#59 split_chevron slantUnder = true")
-    check(sets.Nameplates["slantUnderLeft"], true, "#59 split_chevron slantUnderLeft = true")
-    check(sets.Nameplates["slantAngle"], 0.85, "#59 split_chevron slantAngle = 0.85")
+    check(sets.Nameplates["slantUnder"], false, "#59 split_chevron slantUnder = false")
+    check(sets.Nameplates["slantUnderLeft"], false, "#59 split_chevron slantUnderLeft = false")
+    check(sets.Nameplates["slantAngle"], 0.50, "#59 split_chevron slantAngle = 0.50")
     check(sets.Nameplates["barFx.cast.style"], "pixelblaze", "#59 split_chevron cast barFx = pixelblaze")
 
     ns.looksSlash("ward_triage")
@@ -3436,6 +3448,899 @@ do
     -- 9. Clean up
     ns.looksSlash("off")
     check(userRestored(), true, "#59 off restores original frame snapshot cleanly")
+end
+
+-- Issue #62: Spitfire (90s Flame) & Outrun (Synthwave) dark palettes
+do
+    local retroSpecs = {
+        spitfire = {
+            name = "Spitfire",
+            group = "dark",
+            mood = "Volcanic charcoal layered with 90s hot-rod crimson, orange, and yellow flame.",
+            window = "#0B0B0D", background = "#111113", border = "#040405",
+            band = "#2B1212", bandLit = "#471C18",
+            c1 = "#D92626", c2 = "#FF7A1A", c3 = "#FFE033",
+            title = "#FFF7EB", text = "#F2E6D8", label = "#D4B29C", off = "#9E8272",
+        },
+        outrun = {
+            name = "Outrun",
+            group = "dark",
+            mood = "Midnight violet grid struck with electric cyan and laser-pink sunset.",
+            window = "#0B0714", background = "#110B1E", border = "#040208",
+            band = "#231540", bandLit = "#372163",
+            c1 = "#FF2A85", c2 = "#38E8FF", c3 = "#FF9E2C",
+            title = "#F7F2FF", text = "#E8DFF7", label = "#B8A6D9", off = "#8A78AD",
+        },
+    }
+    local function lin(c) return c <= 0.04045 and c / 12.92 or ((c + 0.055) / 1.055) ^ 2.4 end
+    local function lstar(col)
+        local Y = 0.2126 * lin(col[1]) + 0.7152 * lin(col[2]) + 0.0722 * lin(col[3])
+        return Y > 0.008856 and (116 * (Y ^ (1 / 3)) - 16) or (903.3 * Y)
+    end
+    for id, want in pairs(retroSpecs) do
+        local p = ns.byId[id]
+        check(type(p), "table", "#62 palette exists: " .. id)
+        if p then
+            check(p.name, want.name, "#62 " .. id .. " name")
+            check(p.group, want.group, "#62 " .. id .. " group")
+            check(p.mood, want.mood, "#62 " .. id .. " mood")
+            for i = 1, #v2Keys do
+                local key = v2Keys[i]
+                check(hex(id, key), want[key], "#62 " .. id .. " " .. key)
+            end
+            check(lstar(p.window) <= 28, true, "#62 " .. id .. " window L* <= 28")
+            check(lstar(p.background) <= 28, true, "#62 " .. id .. " background L* <= 28")
+            check(ns.ratio(p.text, p.background) >= 6.6, true, "#62 " .. id .. " text/bg >= 6.6")
+            check(ns.ratio(p.title, p.background) >= 4.5, true, "#62 " .. id .. " title/bg >= 4.5")
+            check(ns.ratio(p.title, p.band) >= 4.5, true, "#62 " .. id .. " title/band >= 4.5")
+            check(ns.ratio(p.text, p.band) >= 4.5, true, "#62 " .. id .. " text/band >= 4.5")
+            check(ns.ratio(p.label, p.background) >= 4.5, true, "#62 " .. id .. " label/bg >= 4.5")
+            check(ns.ratio(p.label, p.band) >= 4.5, true, "#62 " .. id .. " label/band >= 4.5")
+            check(ns.ratio(p.c2, p.background) >= 3.0, true, "#62 " .. id .. " c2/bg >= 3.0")
+            check(ns.ratio(p.c2, p.band) >= 3.0, true, "#62 " .. id .. " c2/band >= 3.0")
+            check(ns.ratio(p.off, p.background) >= 3.0, true, "#62 " .. id .. " off/bg >= 3.0")
+            check(ns.ratio(p.off, p.band) >= 3.0, true, "#62 " .. id .. " off/band >= 3.0")
+            for _, cls in ipairs(ns.classes) do
+                local sh = ns.shadeOf[cls.id] and ns.shadeOf[cls.id][id]
+                check(type(sh), "string", "#62 shadeOf[" .. cls.id .. "][" .. id .. "] exists")
+                if sh then
+                    check(ns.accentPasses(ns.hexColor(sh), p), true, "#62 shadeOf[" .. cls.id .. "][" .. id .. "] clears 3:1")
+                end
+            end
+        end
+    end
+
+    -- Slash commands resolve both IDs and display names, and /palettes off restores cleanly
+    looksEnv.SlashCmdList.PALETTES("spitfire")
+    check(palDb.palette, "spitfire", "#62 /palettes spitfire applies spitfire")
+    looksEnv.SlashCmdList.PALETTES("Outrun")
+    check(palDb.palette, "outrun", "#62 /palettes Outrun applies outrun")
+    looksEnv.SlashCmdList.PALETTES("Spitfire")
+    check(palDb.palette, "spitfire", "#62 /palettes Spitfire applies spitfire")
+    looksEnv.SlashCmdList.PALETTES("outrun")
+    check(palDb.palette, "outrun", "#62 /palettes outrun applies outrun")
+    looksEnv.SlashCmdList.PALETTES("off")
+    check(palDb.palette, "off", "#62 /palettes off restores daylight")
+end
+
+-- Issue #64: Border/Shadow Accent Showcase + Spitfire & Synthwave Presets
+do
+    seedFrames()
+
+    -- 1. Player & Target Showcase Looks: Hot-Rod Flame & Horizon Grid
+    ns.looksSlash("hotrod")
+    check(sets.UnitFrames["player.height"], 32, "#64 hotrod sets player.height = 32")
+    check(sets.UnitFrames["player.slant"], true, "#64 hotrod sets player.slant = true")
+    check(sets.UnitFrames["player.portrait"], "3d", "#64 hotrod sets player.portrait = 3d")
+    check(sets.UnitFrames["player.portraitShape"], "angled", "#64 hotrod sets player.portraitShape = angled")
+    check(sets.UnitFrames["player.shell.borderPx"], 3, "#64 hotrod sets player.shell.borderPx = 3")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#64 hotrod sets player.shell.borderColor = accent")
+    check(sets.UnitFrames["player.shell.shadowPx"], 5, "#64 hotrod sets player.shell.shadowPx = 5")
+    check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#64 hotrod sets player.shell.shadowColor = accent")
+    check(sets.UnitFrames["player.barFx.health.style"], "flow", "#64 hotrod sets player.barFx.health.style = flow")
+
+    ns.looksSlash("horizon")
+    check(sets.UnitFrames["player.style"], "ribbon", "#64 horizon sets player.style = ribbon")
+    check(sets.UnitFrames["player.height"], 28, "#64 horizon sets player.height = 28")
+    check(sets.UnitFrames["player.portraitRingWidth"], "hairline", "#64 horizon sets player.portraitRingWidth = hairline")
+    check(sets.UnitFrames["player.shell.borderPx"], 1, "#64 horizon sets player.shell.borderPx = 1")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#64 horizon sets player.shell.borderColor = accent")
+    check(sets.UnitFrames["player.shell.shadowPx"], 4, "#64 horizon sets player.shell.shadowPx = 4")
+    check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#64 horizon sets player.shell.shadowColor = accent")
+
+    -- Switching back to beam resets shell borderColor/shadowColor cleanly (no leak)
+    ns.looksSlash("beam")
+    check(sets.UnitFrames["player.shell.borderColor"], "shell", "#64 switching to beam resets shell.borderColor = shell")
+    check(sets.UnitFrames["player.shell.shadowColor"], "black", "#64 switching to beam resets shell.shadowColor = black")
+
+    -- 2. Cast Bars Showcase Looks: Exhaust Flare & Laser Prism (partyCastbar <= 14)
+    ns.looksSlash("exhaust_flare")
+    check(sets.UnitFrames["playerCastbar.height"], 24, "#64 exhaust_flare sets playerCastbar.height = 24")
+    check(sets.UnitFrames["playerCastbar.slant"], true, "#64 exhaust_flare sets playerCastbar.slant = true")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelsparks", "#64 exhaust_flare sets pixelsparks FX")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#64 exhaust_flare sets accent border")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#64 exhaust_flare sets accent shadow")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#64 exhaust_flare clamps partyCastbar height <= 14")
+
+    ns.looksSlash("laser_prism")
+    check(sets.UnitFrames["playerCastbar.height"], 20, "#64 laser_prism sets playerCastbar.height = 20")
+    check(sets.UnitFrames["playerCastbar.slant"], true, "#64 laser_prism sets slant = true")
+    check(sets.UnitFrames["playerCastbar.slantLeft"], true, "#64 laser_prism sets slantLeft = true")
+    check(sets.UnitFrames["playerCastbar.slantUnder"], false, "#64 laser_prism sets slantUnder = false")
+    check(sets.UnitFrames["playerCastbar.slantUnderLeft"], false, "#64 laser_prism sets slantUnderLeft = false")
+    check(sets.UnitFrames["playerCastbar.ownAngle"], false, "#64 laser_prism inherits frame angle (ownAngle = false)")
+    check(sets.UnitFrames["playerCastbar.lean"], 0.21, "#64 laser_prism sets lean = 0.21")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "comet", "#64 laser_prism sets comet FX")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#64 laser_prism sets accent border")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#64 laser_prism sets accent shadow")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#64 laser_prism clamps partyCastbar height <= 14")
+
+    -- 3. Showcase Core Presets: Spitfire & Synthwave (with accentBorders & tintedShadows)
+    ns.looksSlash("spitfire")
+    check(palDb.palette, "spitfire", "#64 spitfire preset sets spitfire palette")
+    check(palDb.accentBorders, true, "#64 spitfire preset enables accentBorders")
+    check(palDb.tintedShadows, true, "#64 spitfire preset enables tintedShadows")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#64 spitfire preset applies hotrod accent border")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelsparks", "#64 spitfire preset applies exhaust_flare castbar")
+    check(sets.Nameplates["slant"], true, "#64 spitfire preset applies angled_blade nameplates")
+
+    ns.looksSlash("synthwave")
+    check(palDb.palette, "outrun", "#64 /looks synthwave resolves outrun_grid preset and sets outrun palette")
+    check(palDb.accentBorders, true, "#64 synthwave preset enables accentBorders")
+    check(palDb.tintedShadows, true, "#64 synthwave preset enables tintedShadows")
+    check(sets.UnitFrames["player.style"], "ribbon", "#64 synthwave preset applies horizon frame")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "comet", "#64 synthwave preset applies laser_prism castbar")
+    check(sets.ActionBars["look.shape"], "hexagon", "#64 synthwave preset applies hex_cell actionbars")
+
+    -- Switching to a non-showcase preset resets accentBorders & tintedShadows cleanly
+    ns.looksSlash("hearthnight")
+    check(palDb.palette, "ember", "#64 hearthnight sets ember palette")
+    check(palDb.accentBorders, false, "#64 hearthnight resets accentBorders to false")
+    check(palDb.tintedShadows, false, "#64 hearthnight resets tintedShadows to false")
+
+    -- 4. Live Preview Deck parity when staging a showcase Core Preset
+    ns.stagePick("theme", "spitfire", function() end, false, "Spitfire")
+    local stAb, stTs = ns.activeChromeToggles()
+    check(stAb, true, "#64 staging spitfire enables accentBorders in activeChromeToggles")
+    check(stTs, true, "#64 staging spitfire enables tintedShadows in activeChromeToggles")
+    ns.cancelStaged()
+    local revAb, revTs = ns.activeChromeToggles()
+    check(revAb, false, "#64 cancelStaged reverts accentBorders in activeChromeToggles")
+    check(revTs, false, "#64 cancelStaged reverts tintedShadows in activeChromeToggles")
+
+    -- 5. Spitfire & Outrun split XP bar colors (experience / quest / rested) & cast bar gradients + clean restore
+    local sf = ns.byId.spitfire
+    check(sf and sf.xpColors and sf.xpColors.xp.hex, "#D92626", "#64 spitfire xpColors.xp is crimson")
+    check(sf and sf.xpColors and sf.xpColors.banked.hex, "#FF7A1A", "#64 spitfire xpColors.banked is hot-rod orange")
+    check(sf and sf.xpColors and sf.xpColors.rested.hex, "#FFF7EB", "#64 spitfire xpColors.rested is flame white")
+    check(sf and sf.castGradient and sf.castGradient[1].hex, "#D92626", "#64 spitfire castGradient c1 is crimson")
+    check(sf and sf.castGradient and sf.castGradient[2].hex, "#FF7A1A", "#64 spitfire castGradient c2 is hot-rod orange")
+    check(sf and sf.castGradient and sf.castGradient[3].hex, "#FFE033", "#64 spitfire castGradient c3 is arcade yellow")
+
+    local orun = ns.byId.outrun
+    check(orun and orun.xpColors and orun.xpColors.xp.hex, "#FF2A85", "#64 outrun xpColors.xp is laser pink")
+    check(orun and orun.xpColors and orun.xpColors.banked.hex, "#38E8FF", "#64 outrun xpColors.banked is electric cyan")
+    check(orun and orun.xpColors and orun.xpColors.rested.hex, "#FF9E2C", "#64 outrun xpColors.rested is horizon amber")
+    check(orun and orun.castGradient and orun.castGradient[1].hex, "#FF2A85", "#64 outrun castGradient c1 is laser pink")
+    check(orun and orun.castGradient and orun.castGradient[2].hex, "#38E8FF", "#64 outrun castGradient c2 is electric cyan")
+    check(orun and orun.castGradient and orun.castGradient[3].hex, "#FF9E2C", "#64 outrun castGradient c3 is horizon amber")
+
+    sets.InfoPanel = sets.InfoPanel or {}
+    sets.InfoPanel["xp.gradient"] = true
+    sets.InfoPanel["xp.color"] = "accent"
+    sets.InfoPanel["xp.customGradient.count"] = 2
+    sets.InfoPanel["xp.customGradient"] = { count = 2, c1 = { 0.55, 0.38, 0.12 }, c2 = { 0.98, 0.78, 0.35 }, c3 = { 1, 1, 1 } }
+    sets.InfoPanel["xp.bankedColor"] = { 0.3, 0.8, 0.4 }
+    sets.InfoPanel["xp.restedColor"] = { 0.58, 0.32, 0.88 }
+    sets.UnitFrames["casts.fill"] = "pair"
+    sets.UnitFrames["casts.customGradient.count"] = 3
+    sets.UnitFrames["casts.customGradient"] = { count = 3, c1 = { 0.2, 0.4, 0.9 }, c2 = { 0.5, 0.3, 0.9 }, c3 = { 0.8, 0.4, 0.9 } }
+    local prevStyle = ui.Style
+    local prevGrad = sets.general.accentGradient
+    local prevTint = sets.general.windowTintColor
+    ui.Style = {
+        BORDER = { 0, 0, 0 }, BAND = { 0.1, 0.1, 0.1 }, BAND_LIT = { 0.2, 0.2, 0.2 }, BACKGROUND = { 0.05, 0.05, 0.05 },
+        INK = { TITLE = { 1, 1, 1 }, VALUE = { 1, 1, 1 }, TEXT = { 0.9, 0.9, 0.9 }, LABEL = { 0.7, 0.7, 0.7 }, OFF = { 0.5, 0.5, 0.5 } },
+    }
+    sets.general.accentGradient = { count = 3, c1 = { 0.2, 0.8, 0.7 }, c2 = { 0.5, 0.4, 0.9 }, c3 = { 1, 0.4, 0.6 } }
+    sets.general.windowTintColor = { 0.08, 0.08, 0.09 }
+
+    looksEnv.SlashCmdList.PALETTES("spitfire")
+    check(sets.InfoPanel["xp.gradient"], false, "#64 spitfire disables xp.gradient for solid split")
+    check(sets.InfoPanel["xp.color"], "custom", "#64 spitfire sets InfoPanel xp.color = custom")
+    check(math.floor(sets.InfoPanel["xp.customGradient"].c1[1] * 255 + 0.5), 0xD9, "#64 spitfire XP bar R is 0xD9")
+    check(math.floor(sets.InfoPanel["xp.bankedColor"][2] * 255 + 0.5), 0x7A, "#64 spitfire banked quest XP G is 0x7A")
+    check(math.floor(sets.InfoPanel["xp.restedColor"][3] * 255 + 0.5), 0xEB, "#64 spitfire rested XP B is 0xEB")
+    check(sets.UnitFrames["casts.fill"], "customGradient", "#64 spitfire sets UnitFrames casts.fill = customGradient")
+    check(math.floor(sets.UnitFrames["casts.customGradient"].c1[1] * 255 + 0.5), 0xD9, "#64 spitfire castGradient c1 R is 0xD9")
+    check(math.floor(sets.UnitFrames["casts.customGradient"].c3[3] * 255 + 0.5), 0x33, "#64 spitfire castGradient c3 B is 0x33")
+
+    looksEnv.SlashCmdList.PALETTES("outrun")
+    check(sets.InfoPanel["xp.gradient"], false, "#64 outrun disables xp.gradient for solid split")
+    check(math.floor(sets.InfoPanel["xp.customGradient"].c1[1] * 255 + 0.5), 0xFF, "#64 outrun XP bar R is 0xFF")
+    check(math.floor(sets.InfoPanel["xp.bankedColor"][3] * 255 + 0.5), 0xFF, "#64 outrun banked quest XP B is 0xFF")
+    check(math.floor(sets.InfoPanel["xp.restedColor"][2] * 255 + 0.5), 0x9E, "#64 outrun rested XP G is 0x9E")
+    check(sets.UnitFrames["casts.fill"], "customGradient", "#64 outrun sets UnitFrames casts.fill = customGradient")
+    check(math.floor(sets.UnitFrames["casts.customGradient"].c2[2] * 255 + 0.5), 0xE8, "#64 outrun castGradient c2 G is 0xE8")
+
+    -- Every palette in ns.order carries the 3-colour XP bar split rule
+    for i = 1, #ns.order do
+        local pid = ns.order[i]
+        local p = ns.byId[pid]
+        check(type(p.xpColors) == "table", true, "#64 " .. pid .. " has xpColors")
+        if type(p.xpColors) == "table" then
+            check(p.xpColors.xp.hex, p.c1.hex, "#64 " .. pid .. " xpColors.xp == c1")
+            check(p.xpColors.banked.hex, p.c2.hex, "#64 " .. pid .. " xpColors.banked == c2")
+            local wantRested = (pid == "spitfire") and "#FFF7EB" or p.c3.hex
+            check(p.xpColors.rested.hex, wantRested, "#64 " .. pid .. " xpColors.rested matches rule")
+        end
+    end
+
+    -- Switching to Ember applies Ember's c1/c2/c3 XP split and restores cast bar defaults
+    looksEnv.SlashCmdList.PALETTES("ember")
+    check(sets.InfoPanel["xp.gradient"], false, "#64 ember keeps xp.gradient = false for solid split")
+    check(sets.InfoPanel["xp.color"], "custom", "#64 ember sets InfoPanel xp.color = custom")
+    check(math.floor(sets.InfoPanel["xp.customGradient"].c1[1] * 255 + 0.5), 0xC4, "#64 ember XP bar R is 0xC4")
+    check(math.floor(sets.InfoPanel["xp.bankedColor"][1] * 255 + 0.5), 0xE8, "#64 ember banked quest XP R is 0xE8")
+    check(math.floor(sets.InfoPanel["xp.restedColor"][1] * 255 + 0.5), 0xF3, "#64 ember rested XP R is 0xF3")
+    check(sets.UnitFrames["casts.fill"], "pair", "#64 leaving outrun restores UnitFrames casts.fill")
+    check(sets.UnitFrames["casts.customGradient"].c1[1], 0.2, "#64 leaving outrun restores casts.customGradient c1")
+
+    -- 6. Clean restore (/palettes off restores original XP & cast bar settings cleanly)
+    ns.looksSlash("off")
+    looksEnv.SlashCmdList.PALETTES("off")
+    check(sets.InfoPanel["xp.gradient"], true, "#64 /palettes off restores InfoPanel xp.gradient")
+    check(sets.InfoPanel["xp.color"], "accent", "#64 /palettes off restores InfoPanel xp.color")
+    check(sets.InfoPanel["xp.customGradient"].c1[1], 0.55, "#64 /palettes off restores xp.customGradient c1")
+    check(sets.InfoPanel["xp.bankedColor"][2], 0.8, "#64 /palettes off restores xp.bankedColor")
+    check(sets.InfoPanel["xp.restedColor"][3], 0.88, "#64 /palettes off restores xp.restedColor")
+    ui.Style = prevStyle
+    sets.general.accentGradient = prevGrad
+    sets.general.windowTintColor = prevTint
+    check(userRestored(), true, "#64 off restores original frame snapshot cleanly")
+    check(palDb.palette, "off", "#64 /palettes off restores daylight cleanly")
+end
+
+-- Issue #66: Core/Novelty Presets sub-tabs, Mutagen & Starlight palettes, 4 more Looks, Toxic Arcade & Starlight Cartridge
+do
+    -- 1. Mutagen & Starlight exact sheet() tokens, L* <= 28, WCAG contrast floors, shadeOf 3:1
+    local noveltySpecs = {
+        mutagen = {
+            name = "Mutagen", group = "dark",
+            mood = "Obsidian swamp-green infused with radioactive acid-lime ooze.",
+            window = "#070A07", background = "#0B0F0B", border = "#030403",
+            band = "#172416", bandLit = "#243822",
+            c1 = "#44B828", c2 = "#8CFF33", c3 = "#E8FF4D",
+            title = "#F4FFF0", text = "#E2F5DC", label = "#A4C99B", off = "#76996E",
+        },
+        starlight = {
+            name = "Starlight", group = "dark",
+            mood = "Starry midnight indigo dusted with warm rose-gold and celestial blue.",
+            window = "#090812", background = "#0E0D1C", border = "#030308",
+            band = "#1F1B38", bandLit = "#302A54",
+            c1 = "#78A8FF", c2 = "#FF94B8", c3 = "#FFE49E",
+            title = "#FFF5F9", text = "#F2E4EC", label = "#C4AFC2", off = "#927E94",
+        },
+    }
+    local function lin(c) return c <= 0.04045 and c / 12.92 or ((c + 0.055) / 1.055) ^ 2.4 end
+    local function lstar(col)
+        local Y = 0.2126 * lin(col[1]) + 0.7152 * lin(col[2]) + 0.0722 * lin(col[3])
+        return Y > 0.008856 and (116 * (Y ^ (1 / 3)) - 16) or (903.3 * Y)
+    end
+    for id, want in pairs(noveltySpecs) do
+        local p = ns.byId[id]
+        check(type(p), "table", "#66 palette exists: " .. id)
+        if p then
+            check(p.name, want.name, "#66 " .. id .. " name")
+            check(p.group, want.group, "#66 " .. id .. " group")
+            check(p.mood, want.mood, "#66 " .. id .. " mood")
+            for i = 1, #v2Keys do
+                local key = v2Keys[i]
+                check(hex(id, key), want[key], "#66 " .. id .. " " .. key)
+            end
+            check(lstar(p.window) <= 28, true, "#66 " .. id .. " window L* <= 28")
+            check(lstar(p.background) <= 28, true, "#66 " .. id .. " background L* <= 28")
+            check(ns.ratio(p.text, p.background) >= 6.6, true, "#66 " .. id .. " text/bg >= 6.6")
+            check(ns.ratio(p.title, p.background) >= 4.5, true, "#66 " .. id .. " title/bg >= 4.5")
+            check(ns.ratio(p.title, p.band) >= 4.5, true, "#66 " .. id .. " title/band >= 4.5")
+            check(ns.ratio(p.text, p.band) >= 4.5, true, "#66 " .. id .. " text/band >= 4.5")
+            check(ns.ratio(p.label, p.background) >= 4.5, true, "#66 " .. id .. " label/bg >= 4.5")
+            check(ns.ratio(p.label, p.band) >= 4.5, true, "#66 " .. id .. " label/band >= 4.5")
+            check(ns.ratio(p.c2, p.background) >= 3.0, true, "#66 " .. id .. " c2/bg >= 3.0")
+            check(ns.ratio(p.c2, p.band) >= 3.0, true, "#66 " .. id .. " c2/band >= 3.0")
+            check(ns.ratio(p.off, p.background) >= 3.0, true, "#66 " .. id .. " off/bg >= 3.0")
+            check(ns.ratio(p.off, p.band) >= 3.0, true, "#66 " .. id .. " off/band >= 3.0")
+            for _, cls in ipairs(ns.classes) do
+                local sh = ns.shadeOf[cls.id] and ns.shadeOf[cls.id][id]
+                check(type(sh), "string", "#66 shadeOf[" .. cls.id .. "][" .. id .. "] exists")
+                if sh then
+                    check(ns.accentPasses(ns.hexColor(sh), p), true, "#66 shadeOf[" .. cls.id .. "][" .. id .. "] clears 3:1")
+                end
+            end
+        end
+    end
+
+    -- 2. New Looks: Bio-Tank, Starlight Ribbon, Acid Slosh, updated Pixel Arc
+    seedFrames()
+    ns.looksSlash("biotank")
+    check(sets.UnitFrames["player.portraitBox"], "wide", "#66 biotank sets portraitBox = wide")
+    check(sets.UnitFrames["player.portraitRingWidth"], "hairline", "#66 biotank sets portraitRingWidth = hairline")
+    check(sets.UnitFrames["player.shell.borderPx"], 4, "#66 biotank sets borderPx = 4")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#66 biotank sets borderColor = accent")
+    check(sets.UnitFrames["player.shell.shadowPx"], 5, "#66 biotank sets shadowPx = 5")
+    check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#66 biotank sets shadowColor = accent")
+
+    ns.looksSlash("starlight_ribbon")
+    check(sets.UnitFrames["player.style"], "ribbon", "#66 starlight_ribbon sets style = ribbon")
+    check(sets.UnitFrames["player.slant"], false, "#66 starlight_ribbon sets slant = false")
+    check(sets.UnitFrames["player.slantOuter"], false, "#66 starlight_ribbon sets slantOuter = false")
+    check(sets.UnitFrames["player.slantUnder"], false, "#66 starlight_ribbon sets slantUnder = false")
+    check(sets.UnitFrames["player.slantUnderOuter"], false, "#66 starlight_ribbon sets slantUnderOuter = false")
+    check(sets.UnitFrames["player.barFx.health.style"], "tide", "#66 starlight_ribbon sets tide health FX")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#66 starlight_ribbon sets borderColor = accent")
+    check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#66 starlight_ribbon sets shadowColor = accent")
+
+    ns.looksSlash("acid_slosh")
+    check(sets.UnitFrames["playerCastbar.height"], 22, "#66 acid_slosh sets playerCastbar height = 22")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "slosh", "#66 acid_slosh sets slosh FX")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#66 acid_slosh sets accent border")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#66 acid_slosh sets accent shadow")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#66 acid_slosh clamps partyCastbar height <= 14")
+
+    ns.looksSlash("pixel_arc")
+    check(sets.UnitFrames["playerCastbar.media.bar"], "silk", "#66 pixel_arc uses silk bar texture")
+    check(sets.UnitFrames["playerCastbar.shell.cornerPx"], 8, "#66 pixel_arc sets cornerPx = 8")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "shell", "#66 pixel_arc keeps shell border for Core compatibility")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "black", "#66 pixel_arc keeps black shadow for Core compatibility")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#66 pixel_arc clamps partyCastbar height <= 14")
+
+    -- Core presets never force accent borders or tinted shadows (opt-in via Colours tab toggles)
+    for i = 1, #ns.themes do
+        local th = ns.themes[i]
+        if (th.category or "core") == "core" then
+            check(th.borderColor, nil, "#66 core preset " .. th.id .. " does not force borderColor")
+            check(th.shadowColor, nil, "#66 core preset " .. th.id .. " does not force shadowColor")
+        end
+    end
+
+    -- 3. Novelty Presets: Toxic Arcade & Starlight Cartridge
+    ns.looksSlash("toxic_arcade")
+    check(palDb.palette, "mutagen", "#66 toxic_arcade sets mutagen palette")
+    check(palDb.accentBorders, true, "#66 toxic_arcade enables accentBorders")
+    check(palDb.tintedShadows, true, "#66 toxic_arcade enables tintedShadows")
+    check(sets.UnitFrames["player.portraitBox"], "wide", "#66 toxic_arcade applies biotank frame")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "slosh", "#66 toxic_arcade applies acid_slosh castbar")
+
+    ns.looksSlash("starlight cartridge")
+    check(palDb.palette, "starlight", "#66 /looks 'starlight cartridge' resolves starlight_cartridge and sets starlight palette")
+    check(palDb.accentBorders, true, "#66 starlight_cartridge enables accentBorders")
+    check(palDb.tintedShadows, true, "#66 starlight_cartridge enables tintedShadows")
+    check(sets.UnitFrames["player.barFx.health.style"], "tide", "#66 starlight_cartridge applies starlight_ribbon frame")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelarc", "#66 starlight_cartridge applies pixel_arc castbar")
+
+    -- 4. Core / Novelty Presets sub-tabs swap visible cards without altering staged or applied state
+    check(ns.getPresetsSubTab(), "core", "#66 default Presets sub-tab is core")
+    local pRow = piece()
+    local tPage = ns.themesPage()
+    local tItem = tPage and tPage.groups and tPage.groups[1] and tPage.groups[1].items and tPage.groups[1].items[1]
+    tItem.build(pRow)
+    check(type(pRow.subTabs) == "table" and #pRow.subTabs, 2, "#66 Presets tab builds 2 sub-tab buttons (Core, Novelty)")
+    local coreShown, novShown = 0, 0
+    for i = 1, #pRow.lines do
+        if pRow.lines[i].button.shown ~= false then
+            if pRow.lines[i].category == "novelty" then novShown = novShown + 1 else coreShown = coreShown + 1 end
+        end
+    end
+    check(coreShown, 12, "#66 Core sub-tab shows all 12 core presets")
+    check(novShown, 0, "#66 Core sub-tab hides novelty presets")
+
+    ns.stagePick("theme", "toxic_arcade", function() end, false, "Toxic Arcade")
+    ns.setPresetsSubTab("novelty")
+    check(ns.getPresetsSubTab(), "novelty", "#66 setPresetsSubTab switches to novelty")
+    check(ns.staged and ns.staged.baseId, "toxic_arcade", "#66 switching Presets sub-tab preserves ns.staged")
+    local coreShown2, novShown2 = 0, 0
+    for i = 1, #pRow.lines do
+        if pRow.lines[i].button.shown ~= false then
+            if pRow.lines[i].category == "novelty" then novShown2 = novShown2 + 1 else coreShown2 = coreShown2 + 1 end
+        end
+    end
+    check(coreShown2, 0, "#66 Novelty sub-tab hides core presets")
+    check(novShown2, 8, "#68 Novelty sub-tab shows all 8 novelty presets")
+    ns.setPresetsSubTab("core")
+    check(ns.staged and ns.staged.baseId, "toxic_arcade", "#66 switching back to Core still preserves ns.staged")
+    ns.cancelStaged()
+
+    -- 5. Clean restore
+    ns.looksSlash("off")
+    looksEnv.SlashCmdList.PALETTES("off")
+    check(userRestored(), true, "#66 off restores original frame snapshot cleanly")
+    check(palDb.palette, "off", "#66 /palettes off restores daylight cleanly")
+end
+
+-- Bar Slant & Angle Alignment Rule + Retroactive Cleanup Guardrails (Core + Novelty Presets & Live Castbar Preview)
+do
+    local unitSlantKeys = { "slant", "slantOuter", "slantUnder", "slantUnderOuter", "ownAngle", "lean" }
+    local barSlantKeys = { "slant", "slantLeft", "slantUnder", "slantUnderLeft", "ownAngle", "lean" }
+    local plateSlantKeys = { "slant", "slantLeft", "slantUnder", "slantUnderLeft", "slantAngle", "comboSlant" }
+
+    -- 1. Complete key coverage & internal coherence on every Look across all categories
+    for _, cat in ipairs({ "focus", "tot", "party", "raid" }) do
+        for _, opt in ipairs(ns.extraLooks[cat]) do
+            if not opt.isMatch then
+                local s = opt.settings
+                for _, k in ipairs(unitSlantKeys) do
+                    check(s[k] ~= nil, true, "slant rule: " .. cat .. "." .. opt.id .. " defines " .. k)
+                end
+                if not s.slant then
+                    check(s.slantOuter, false, "slant rule: flat " .. cat .. "." .. opt.id .. " slantOuter=false")
+                    check(s.slantUnder, false, "slant rule: flat " .. cat .. "." .. opt.id .. " slantUnder=false")
+                    check(s.slantUnderOuter, false, "slant rule: flat " .. cat .. "." .. opt.id .. " slantUnderOuter=false")
+                    check(s.ownAngle, false, "slant rule: flat " .. cat .. "." .. opt.id .. " ownAngle=false")
+                    check(s.lean, 0.21, "slant rule: flat " .. cat .. "." .. opt.id .. " lean=0.21")
+                    if s["tab.slant"] ~= nil then
+                        check(s["tab.slant"], "off", "slant rule: flat " .. cat .. "." .. opt.id .. " tab.slant=off")
+                    end
+                elseif not s.slantOuter then
+                    check(s.slantUnderOuter, false, "slant rule: single-slant " .. cat .. "." .. opt.id .. " slantUnderOuter=false")
+                end
+            end
+        end
+    end
+
+    for _, opt in ipairs(ns.extraLooks.castbars) do
+        local s = opt.settings
+        for _, k in ipairs(barSlantKeys) do
+            check(s[k] ~= nil, true, "slant rule: castbars." .. opt.id .. " defines " .. k)
+        end
+        if not s.slant then
+            check(s.slantLeft, false, "slant rule: flat castbars." .. opt.id .. " slantLeft=false")
+            check(s.slantUnder, false, "slant rule: flat castbars." .. opt.id .. " slantUnder=false")
+            check(s.slantUnderLeft, false, "slant rule: flat castbars." .. opt.id .. " slantUnderLeft=false")
+            check(s.ownAngle, false, "slant rule: flat castbars." .. opt.id .. " ownAngle=false")
+            check(s.lean, 0.21, "slant rule: flat castbars." .. opt.id .. " lean=0.21")
+        elseif not s.slantLeft then
+            check(s.slantUnderLeft, false, "slant rule: single-slant castbars." .. opt.id .. " slantUnderLeft=false")
+        end
+    end
+
+    for _, opt in ipairs(ns.extraLooks.nameplates) do
+        local s = opt.settings
+        for _, k in ipairs(plateSlantKeys) do
+            check(s[k] ~= nil, true, "slant rule: nameplates." .. opt.id .. " defines " .. k)
+        end
+        check(s.comboSlant, s.slant, "slant rule: nameplates." .. opt.id .. " comboSlant matches slant")
+        if not s.slant then
+            check(s.slantLeft, false, "slant rule: flat nameplates." .. opt.id .. " slantLeft=false")
+            check(s.slantUnder, false, "slant rule: flat nameplates." .. opt.id .. " slantUnder=false")
+            check(s.slantUnderLeft, false, "slant rule: flat nameplates." .. opt.id .. " slantUnderLeft=false")
+        elseif not s.slantLeft then
+            check(s.slantUnderLeft, false, "slant rule: single-slant nameplates." .. opt.id .. " slantUnderLeft=false")
+        end
+    end
+
+    -- 2. Semantic combat/cast/power color & anchor guardrails
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "casts.locked"), false, "slant guardrail: casts.locked excluded")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "casts.interrupted"), false, "slant guardrail: casts.interrupted excluded")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "casts.classColor"), false, "slant guardrail: casts.classColor excluded")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "targetCasts.locked"), false, "slant guardrail: targetCasts.locked excluded")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "targetCasts.interrupted"), false, "slant guardrail: targetCasts.interrupted excluded")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "swing.colors.main"), false, "slant guardrail: swing.colors.main excluded")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "swing.slant"), true, "slant guardrail: swing.slant is owned")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "druid.slant"), true, "slant guardrail: druid.slant is owned")
+    check(ns.isOwnedLookKey("castbars", "UnitFrames", "combo.slant"), true, "slant guardrail: combo.slant is owned")
+    check(ns.isOwnedLookKey("focus", "UnitFrames", "focus.powerSlant"), true, "slant guardrail: focus.powerSlant is owned")
+    check(ns.isOwnedLookKey("player_target", "UnitFrames", "player.powerSlant"), true, "slant guardrail: player.powerSlant is owned")
+
+    -- 3. Every Preset (Core + Novelty) aligns slant, angle direction, and lean across frame, power, focus, ToT, castbars, swing/resource, and nameplates
+    local extraSentinels = {
+        ["casts.locked"] = "user:casts.locked",
+        ["casts.interrupted"] = "user:casts.interrupted",
+        ["casts.classColor"] = false,
+        ["targetCasts.locked"] = "user:targetCasts.locked",
+        ["playerCastbar.x"] = 12,
+        ["playerCastbar.y"] = -4,
+        ["swing.slant"] = false,
+        ["swing.slantLeft"] = false,
+        ["swing.slantUnder"] = false,
+        ["swing.slantUnderLeft"] = false,
+        ["swing.ownAngle"] = false,
+        ["swing.lean"] = 0.21,
+        ["druid.slant"] = true,
+        ["druid.slantLeft"] = false,
+        ["druid.slantUnder"] = false,
+        ["druid.slantUnderLeft"] = false,
+        ["druid.ownAngle"] = false,
+        ["druid.lean"] = 0.21,
+        ["combo.slant"] = true,
+        ["combo.slantOuter"] = false,
+        ["combo.slantUnder"] = false,
+        ["combo.slantUnderOuter"] = false,
+        ["focus.slant"] = true,
+        ["focus.slantOuter"] = false,
+        ["focus.slantUnder"] = false,
+        ["focus.slantUnderOuter"] = false,
+        ["focus.ownAngle"] = false,
+        ["focus.lean"] = 0.21,
+        ["focus.powerSlant"] = true,
+        ["focus.powerSlantBoth"] = false,
+        ["focus.powerSlantUnder"] = false,
+        ["focus.powerSlantUnderLeft"] = false,
+        ["focus.powerOwnAngle"] = false,
+        ["focus.powerLean"] = 0.21,
+        ["targettarget.slant"] = true,
+        ["targettarget.slantOuter"] = false,
+        ["targettarget.slantUnder"] = false,
+        ["targettarget.slantUnderOuter"] = false,
+        ["targettarget.ownAngle"] = false,
+        ["targettarget.lean"] = 0.21,
+        ["playerCastbar.slant"] = true,
+        ["playerCastbar.slantLeft"] = false,
+        ["playerCastbar.slantUnder"] = false,
+        ["playerCastbar.slantUnderLeft"] = false,
+        ["playerCastbar.ownAngle"] = false,
+        ["playerCastbar.lean"] = 0.21,
+        ["targetCastbar.slant"] = true,
+        ["targetCastbar.slantLeft"] = false,
+        ["targetCastbar.slantUnder"] = false,
+        ["targetCastbar.slantUnderLeft"] = false,
+        ["targetCastbar.ownAngle"] = false,
+        ["targetCastbar.lean"] = 0.21,
+    }
+    local plateSeed = {
+        slant = true, slantLeft = false, slantUnder = false, slantUnderLeft = false, slantAngle = 0.60, comboSlant = false,
+    }
+
+    local function seedCluster()
+        seedFrames()
+        for k, v in pairs(extraSentinels) do sets.UnitFrames[k] = v end
+        for k, v in pairs(plateSeed) do sets.Nameplates[k] = v end
+    end
+
+    seedCluster()
+    for _, theme in ipairs(ns.themes) do
+        ns.looksSlash(theme.id)
+        local pSlant = sets.UnitFrames["player.slant"]
+        local pOuter = sets.UnitFrames["player.slantOuter"]
+        local pUnder = sets.UnitFrames["player.slantUnder"]
+        local pUnderOuter = sets.UnitFrames["player.slantUnderOuter"]
+        local pOwn = sets.UnitFrames["player.ownAngle"]
+        local pLean = sets.UnitFrames["player.lean"]
+
+        check(sets.UnitFrames["target.slant"], pSlant, "cluster " .. theme.id .. ": target.slant matches player")
+        check(sets.UnitFrames["target.slantOuter"], pOuter, "cluster " .. theme.id .. ": target.slantOuter matches player")
+        check(sets.UnitFrames["target.slantUnder"], pUnder, "cluster " .. theme.id .. ": target.slantUnder matches player")
+        check(sets.UnitFrames["target.slantUnderOuter"], pUnderOuter, "cluster " .. theme.id .. ": target.slantUnderOuter matches player")
+        check(sets.UnitFrames["target.ownAngle"], pOwn, "cluster " .. theme.id .. ": target.ownAngle matches player")
+        check(sets.UnitFrames["target.lean"], pLean, "cluster " .. theme.id .. ": target.lean matches player")
+        check(sets.UnitFrames["player.powerSlant"], pSlant, "cluster " .. theme.id .. ": player.powerSlant")
+        check(sets.UnitFrames["target.powerSlant"], pSlant, "cluster " .. theme.id .. ": target.powerSlant")
+        check(sets.UnitFrames["player.powerSlantUnder"], pUnder, "cluster " .. theme.id .. ": player.powerSlantUnder")
+        check(sets.UnitFrames["player.powerSlantUnderLeft"], pUnderOuter, "cluster " .. theme.id .. ": player.powerSlantUnderLeft")
+        check(sets.UnitFrames["target.powerSlantUnder"], pUnderOuter, "cluster " .. theme.id .. ": target.powerSlantUnder mirrored")
+        check(sets.UnitFrames["target.powerSlantUnderLeft"], pUnder, "cluster " .. theme.id .. ": target.powerSlantUnderLeft mirrored")
+
+        check(sets.UnitFrames["focus.slant"], pSlant, "cluster " .. theme.id .. ": focus.slant")
+        check(sets.UnitFrames["focus.slantOuter"], pOuter, "cluster " .. theme.id .. ": focus.slantOuter")
+        check(sets.UnitFrames["focus.slantUnder"], pUnder, "cluster " .. theme.id .. ": focus.slantUnder")
+        check(sets.UnitFrames["focus.slantUnderOuter"], pUnderOuter, "cluster " .. theme.id .. ": focus.slantUnderOuter")
+        check(sets.UnitFrames["focus.ownAngle"], pOwn, "cluster " .. theme.id .. ": focus.ownAngle")
+        check(sets.UnitFrames["focus.lean"], pLean, "cluster " .. theme.id .. ": focus.lean")
+        check(sets.UnitFrames["focus.powerSlant"], pSlant, "cluster " .. theme.id .. ": focus.powerSlant")
+        check(sets.UnitFrames["targettarget.slant"], pSlant, "cluster " .. theme.id .. ": tot.slant")
+        check(sets.UnitFrames["targettarget.slantOuter"], pOuter, "cluster " .. theme.id .. ": tot.slantOuter")
+        check(sets.UnitFrames["targettarget.slantUnder"], pUnder, "cluster " .. theme.id .. ": tot.slantUnder")
+        check(sets.UnitFrames["targettarget.slantUnderOuter"], pUnderOuter, "cluster " .. theme.id .. ": tot.slantUnderOuter")
+        check(sets.UnitFrames["targettarget.ownAngle"], pOwn, "cluster " .. theme.id .. ": tot.ownAngle")
+        check(sets.UnitFrames["targettarget.lean"], pLean, "cluster " .. theme.id .. ": tot.lean")
+
+        check(pUnder, false, "cluster " .. theme.id .. ": player.slantUnder=false (no chevron/sawtooth castbar step)")
+        check(pUnderOuter, false, "cluster " .. theme.id .. ": player.slantUnderOuter=false")
+        for _, cb in ipairs({ "playerCastbar", "targetCastbar", "focusCastbar", "partyCastbar", "swing", "druid" }) do
+            check(sets.UnitFrames[cb .. ".slant"], pSlant, "cluster " .. theme.id .. ": " .. cb .. ".slant")
+            check(sets.UnitFrames[cb .. ".slantLeft"], pOuter, "cluster " .. theme.id .. ": " .. cb .. ".slantLeft")
+            check(sets.UnitFrames[cb .. ".slantUnder"], pUnder, "cluster " .. theme.id .. ": " .. cb .. ".slantUnder")
+            check(sets.UnitFrames[cb .. ".slantUnderLeft"], pUnderOuter, "cluster " .. theme.id .. ": " .. cb .. ".slantUnderLeft")
+            -- ownAngle=false lets hung cast/swing bars inherit the parent frame's exact slope as one unbroken diagonal.
+            check(sets.UnitFrames[cb .. ".ownAngle"], false, "cluster " .. theme.id .. ": " .. cb .. ".ownAngle=false")
+            check(sets.UnitFrames[cb .. ".lean"], 0.21, "cluster " .. theme.id .. ": " .. cb .. ".lean=0.21")
+        end
+        check(sets.UnitFrames["combo.slant"], pSlant, "cluster " .. theme.id .. ": combo.slant")
+        check(sets.UnitFrames["combo.slantOuter"], pOuter, "cluster " .. theme.id .. ": combo.slantOuter")
+        check(sets.UnitFrames["combo.slantUnder"], pUnder, "cluster " .. theme.id .. ": combo.slantUnder")
+        check(sets.UnitFrames["combo.slantUnderOuter"], pUnderOuter, "cluster " .. theme.id .. ": combo.slantUnderOuter")
+
+        check(sets.Nameplates["slant"], pSlant, "cluster " .. theme.id .. ": nameplates.slant")
+        check(sets.Nameplates["slantLeft"], pOuter, "cluster " .. theme.id .. ": nameplates.slantLeft")
+        check(sets.Nameplates["slantUnder"], pUnder, "cluster " .. theme.id .. ": nameplates.slantUnder")
+        check(sets.Nameplates["slantUnderLeft"], pUnderOuter, "cluster " .. theme.id .. ": nameplates.slantUnderLeft")
+        check(sets.Nameplates["comboSlant"], pSlant, "cluster " .. theme.id .. ": nameplates.comboSlant")
+        if pOwn then
+            check(sets.Nameplates["slantAngle"], pLean, "cluster " .. theme.id .. ": nameplates.slantAngle matches custom lean")
+        end
+
+        check(sets.UnitFrames["casts.locked"], "user:casts.locked", "cluster " .. theme.id .. ": casts.locked untouched")
+        check(sets.UnitFrames["casts.interrupted"], "user:casts.interrupted", "cluster " .. theme.id .. ": casts.interrupted untouched")
+        check(sets.UnitFrames["casts.classColor"], false, "cluster " .. theme.id .. ": casts.classColor untouched")
+        check(sets.UnitFrames["targetCasts.locked"], "user:targetCasts.locked", "cluster " .. theme.id .. ": targetCasts.locked untouched")
+        check(sets.UnitFrames["playerCastbar.x"], 12, "cluster " .. theme.id .. ": playerCastbar.x untouched")
+        check(sets.UnitFrames["playerCastbar.y"], -4, "cluster " .. theme.id .. ": playerCastbar.y untouched")
+    end
+
+    -- 4. Live Preset Preview in Player & Target mode updates BOTH playerCastbar and targetCastbar (not frozen on last applied castbar)
+    ns.looksSlash("starlight_cartridge")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelarc", "live preview setup: starlight applies pixelarc")
+    ns.setLooksOpen(true)
+    ns.stagePick("theme", "outrun_grid", function() end, false, "Synthwave")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "comet", "preset preview updates playerCastbar to Synthwave laser_prism")
+    check(sets.UnitFrames["targetCastbar.barFx.style"], "comet", "preset preview updates targetCastbar to Synthwave laser_prism")
+    check(sets.UnitFrames["targetCastbar.slantLeft"], true, "preset preview updates targetCastbar slantLeft")
+    check(sets.UnitFrames["targetCastbar.ownAngle"], false, "preset preview keeps targetCastbar ownAngle=false to inherit frame slope")
+    ns.stagePick("theme", "hearthnight", function() end, false, "Hearthnight")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "embers", "preset preview updates playerCastbar to Hearthnight molten")
+    check(sets.UnitFrames["targetCastbar.barFx.style"], "embers", "preset preview updates targetCastbar to Hearthnight molten")
+    check(sets.UnitFrames["targetCastbar.slantLeft"], false, "preset preview clears stale targetCastbar slantLeft")
+    ns.cancelStaged()
+    ns.setLooksOpen(false)
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelarc", "cancel preview restores live playerCastbar")
+    check(sets.UnitFrames["targetCastbar.barFx.style"], "pixelarc", "cancel preview restores live targetCastbar")
+
+    -- 5. Clean switching from steep dual-slanted preset (sunwell_prism) to flat preset (tidemark) leaves zero stale properties
+    ns.looksSlash("sunwell_prism")
+    ns.looksSlash("tidemark")
+    check(sets.UnitFrames["player.slant"], false, "switch->flat: player.slant=false")
+    check(sets.UnitFrames["player.slantOuter"], false, "switch->flat: player.slantOuter=false")
+    check(sets.UnitFrames["player.slantUnder"], false, "switch->flat: player.slantUnder=false")
+    check(sets.UnitFrames["player.ownAngle"], false, "switch->flat: player.ownAngle=false")
+    check(sets.UnitFrames["player.lean"], 0.21, "switch->flat: player.lean=0.21")
+    check(sets.UnitFrames["swing.slant"], false, "switch->flat: swing.slant=false")
+    check(sets.UnitFrames["swing.slantLeft"], false, "switch->flat: swing.slantLeft=false")
+    check(sets.UnitFrames["swing.ownAngle"], false, "switch->flat: swing.ownAngle=false")
+    check(sets.UnitFrames["swing.lean"], 0.21, "switch->flat: swing.lean=0.21")
+    check(sets.UnitFrames["combo.slant"], false, "switch->flat: combo.slant=false")
+    check(sets.Nameplates["slant"], false, "switch->flat: nameplates.slant=false")
+    check(sets.Nameplates["slantLeft"], false, "switch->flat: nameplates.slantLeft=false")
+    check(sets.Nameplates["comboSlant"], false, "switch->flat: nameplates.comboSlant=false")
+
+    -- 6. Reset Looks & /palettes off restore all user slant/angle keys cleanly
+    ns.restoreLooksOnly()
+    check(userRestored(), true, "Reset Looks restores player/target frame snapshot")
+    check(sets.UnitFrames["swing.slant"], false, "Reset Looks restores swing.slant")
+    check(sets.UnitFrames["swing.ownAngle"], false, "Reset Looks restores swing.ownAngle")
+    check(sets.UnitFrames["druid.slant"], true, "Reset Looks restores druid.slant")
+    check(sets.UnitFrames["combo.slant"], true, "Reset Looks restores combo.slant")
+    check(sets.UnitFrames["focus.slant"], true, "Reset Looks restores focus.slant")
+    check(sets.UnitFrames["focus.powerSlant"], true, "Reset Looks restores focus.powerSlant")
+    check(sets.Nameplates["slant"], true, "Reset Looks restores nameplates.slant")
+    check(sets.Nameplates["comboSlant"], false, "Reset Looks restores nameplates.comboSlant")
+
+    -- 7. First-apply Undo restores all slant/angle keys across frame, castbars, swing, focus, and nameplates
+    seedCluster()
+    account.looksSnapshot = nil
+    local preShot = ns.captureUndo("theme")
+    ns.looksSlash("sunwell_prism")
+    ns.applyUndoShot(preShot)
+    check(userRestored(), true, "Undo restores player/target frame slant/angle keys")
+    check(sets.UnitFrames["swing.slant"], false, "Undo restores swing.slant")
+    check(sets.UnitFrames["swing.slantLeft"], false, "Undo restores swing.slantLeft")
+    check(sets.UnitFrames["swing.lean"], 0.21, "Undo restores swing.lean")
+    check(sets.UnitFrames["focus.slantOuter"], false, "Undo restores focus.slantOuter")
+    check(sets.UnitFrames["focus.lean"], 0.21, "Undo restores focus.lean")
+    check(sets.UnitFrames["targettarget.slantOuter"], false, "Undo restores targettarget.slantOuter")
+    check(sets.Nameplates["slantLeft"], false, "Undo restores nameplates.slantLeft")
+    check(sets.Nameplates["slantAngle"], 0.60, "Undo restores nameplates.slantAngle")
+    check(sets.Nameplates["comboSlant"], false, "Undo restores nameplates.comboSlant")
+
+    -- Final cleanup
+    ns.looksSlash("off")
+    looksEnv.SlashCmdList.PALETTES("off")
+    check(userRestored(), true, "slant rule final off restores original frame snapshot cleanly")
+end
+
+-- Issue #68: +4 Brand-New Novelty Presets, 4 Dark Palettes (Brazier, Marquee, Alembic, Console) & 9 New Looks
+do
+    -- 1. Exact sheet() tokens, L* <= 28, WCAG contrast floors, shadeOf 3:1, castGradient, and 3-colour XP bar split
+    local batch2Palettes = {
+        brazier = {
+            name = "Brazier", group = "dark",
+            mood = "Torchlit dungeon stone, iron rims, and warm ember accents.",
+            window = "#0B0A09", background = "#110F0D", border = "#040303",
+            band = "#241B14", bandLit = "#38291E",
+            c1 = "#C85A17", c2 = "#F09428", c3 = "#FFE28A",
+            title = "#FFF7EB", text = "#F2E6D6", label = "#CBB092", off = "#987E64",
+        },
+        marquee = {
+            name = "Marquee", group = "dark",
+            mood = "Arcade-cabinet indigo struck with neon coral, cyan-mint, and marquee gold.",
+            window = "#090814", background = "#0F0D1F", border = "#030308",
+            band = "#1E193B", bandLit = "#2F275C",
+            c1 = "#FF3B7F", c2 = "#40F0C8", c3 = "#FFE65A",
+            title = "#F6F5FF", text = "#E4E1F7", label = "#B2AAD9", off = "#827AA8",
+        },
+        alembic = {
+            name = "Alembic", group = "dark",
+            mood = "Dark apothecary slate with luminous elixir emerald, chartreuse, and gold.",
+            window = "#080E0D", background = "#0D1614", border = "#030605",
+            band = "#162925", bandLit = "#233F39",
+            c1 = "#26B88C", c2 = "#7CF258", c3 = "#F5C443",
+            title = "#F2FCF9", text = "#DFF2EC", label = "#9EC7B9", off = "#70998C",
+        },
+        console = {
+            name = "Console", group = "dark",
+            mood = "CRT terminal charcoal with crisp signal-cyan, ice, and amber accents.",
+            window = "#090B0E", background = "#0E1116", border = "#030405",
+            band = "#171C24", bandLit = "#242C38",
+            c1 = "#46B8D8", c2 = "#8CE8FF", c3 = "#F2B84B",
+            title = "#F4F8FC", text = "#E1E8F0", label = "#A4B2C2", off = "#748294",
+        },
+    }
+    local function lin(c) return c <= 0.04045 and c / 12.92 or ((c + 0.055) / 1.055) ^ 2.4 end
+    local function lstar(col)
+        local Y = 0.2126 * lin(col[1]) + 0.7152 * lin(col[2]) + 0.0722 * lin(col[3])
+        return Y > 0.008856 and (116 * (Y ^ (1 / 3)) - 16) or (903.3 * Y)
+    end
+    for id, want in pairs(batch2Palettes) do
+        local p = ns.byId[id]
+        check(type(p), "table", "#68 palette exists: " .. id)
+        if p then
+            check(p.name, want.name, "#68 " .. id .. " name")
+            check(p.group, want.group, "#68 " .. id .. " group")
+            check(p.mood, want.mood, "#68 " .. id .. " mood")
+            for i = 1, #v2Keys do
+                local key = v2Keys[i]
+                check(hex(id, key), want[key], "#68 " .. id .. " " .. key)
+            end
+            check(type(p.xpColors) == "table", true, "#68 " .. id .. " has xpColors")
+            check(p.xpColors.xp.hex, want.c1, "#68 " .. id .. " xpColors.xp == c1")
+            check(p.xpColors.banked.hex, want.c2, "#68 " .. id .. " xpColors.banked == c2")
+            check(p.xpColors.rested.hex, want.c3, "#68 " .. id .. " xpColors.rested == c3")
+            check(type(p.castGradient) == "table" and #p.castGradient, 3, "#68 " .. id .. " has 3-stop castGradient")
+            check(p.castGradient[1].hex, want.c1, "#68 " .. id .. " castGradient[1] == c1")
+            check(p.castGradient[2].hex, want.c2, "#68 " .. id .. " castGradient[2] == c2")
+            check(p.castGradient[3].hex, want.c3, "#68 " .. id .. " castGradient[3] == c3")
+            check(lstar(p.window) <= 28, true, "#68 " .. id .. " window L* <= 28")
+            check(lstar(p.background) <= 28, true, "#68 " .. id .. " background L* <= 28")
+            check(ns.ratio(p.text, p.background) >= 6.6, true, "#68 " .. id .. " text/bg >= 6.6")
+            check(ns.ratio(p.title, p.background) >= 4.5, true, "#68 " .. id .. " title/bg >= 4.5")
+            check(ns.ratio(p.title, p.band) >= 4.5, true, "#68 " .. id .. " title/band >= 4.5")
+            check(ns.ratio(p.text, p.band) >= 4.5, true, "#68 " .. id .. " text/band >= 4.5")
+            check(ns.ratio(p.label, p.background) >= 4.5, true, "#68 " .. id .. " label/bg >= 4.5")
+            check(ns.ratio(p.label, p.band) >= 4.5, true, "#68 " .. id .. " label/band >= 4.5")
+            check(ns.ratio(p.c2, p.background) >= 3.0, true, "#68 " .. id .. " c2/bg >= 3.0")
+            check(ns.ratio(p.c2, p.band) >= 3.0, true, "#68 " .. id .. " c2/band >= 3.0")
+            check(ns.ratio(p.off, p.background) >= 3.0, true, "#68 " .. id .. " off/bg >= 3.0")
+            check(ns.ratio(p.off, p.band) >= 3.0, true, "#68 " .. id .. " off/band >= 3.0")
+            for _, cls in ipairs(ns.classes) do
+                local sh = ns.shadeOf[cls.id] and ns.shadeOf[cls.id][id]
+                check(type(sh), "string", "#68 shadeOf[" .. cls.id .. "][" .. id .. "] exists")
+                if sh then
+                    check(ns.accentPasses(ns.hexColor(sh), p), true, "#68 shadeOf[" .. cls.id .. "][" .. id .. "] clears 3:1")
+                end
+            end
+        end
+    end
+
+    -- 2. New Player & Target Looks (brazier, marquee, alembic, console)
+    seedFrames()
+    ns.looksSlash("brazier")
+    check(sets.UnitFrames["player.height"], 30, "#68 brazier height = 30")
+    check(sets.UnitFrames["player.slant"], false, "#68 brazier slant = false")
+    check(sets.UnitFrames["player.portrait"], "3d", "#68 brazier portrait = 3d")
+    check(sets.UnitFrames["player.portraitShape"], "square", "#68 brazier portraitShape = square")
+    check(sets.UnitFrames["player.portraitRing"], "dark", "#68 brazier portraitRing = dark")
+    check(sets.UnitFrames["player.portraitRingWidth"], "thick", "#68 brazier portraitRingWidth = thick")
+    check(sets.UnitFrames["player.tab.slant"], "off", "#68 brazier tab.slant = off")
+    check(sets.UnitFrames["player.shell.borderPx"], 3, "#68 brazier borderPx = 3")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#68 brazier borderColor = accent")
+    check(sets.UnitFrames["player.shell.shadowPx"], 4, "#68 brazier shadowPx = 4")
+    check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#68 brazier shadowColor = accent")
+
+    ns.looksSlash("marquee")
+    check(sets.UnitFrames["player.height"], 30, "#68 marquee height = 30")
+    check(sets.UnitFrames["player.slant"], true, "#68 marquee slant = true")
+    check(sets.UnitFrames["player.slantOuter"], true, "#68 marquee slantOuter = true")
+    check(sets.UnitFrames["player.slantUnder"], false, "#68 marquee slantUnder = false")
+    check(sets.UnitFrames["player.slantUnderOuter"], false, "#68 marquee slantUnderOuter = false")
+    check(sets.UnitFrames["player.lean"], 0.50, "#68 marquee lean = 0.50")
+    check(sets.UnitFrames["player.portrait"], "class", "#68 marquee portrait = class")
+    check(sets.UnitFrames["player.portraitBox"], "wide", "#68 marquee portraitBox = wide")
+    check(sets.UnitFrames["player.portraitRingWidth"], "hairline", "#68 marquee portraitRingWidth = hairline")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#68 marquee borderColor = accent")
+    check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#68 marquee shadowColor = accent")
+
+    ns.looksSlash("alembic")
+    check(sets.UnitFrames["player.height"], 28, "#68 alembic height = 28")
+    check(sets.UnitFrames["player.slant"], false, "#68 alembic slant = false")
+    check(sets.UnitFrames["player.portraitShape"], "round", "#68 alembic portraitShape = round")
+    check(sets.UnitFrames["player.portraitRing"], "class", "#68 alembic portraitRing = class")
+    check(sets.UnitFrames["player.barFx.health.style"], "tide", "#68 alembic tide health FX")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#68 alembic borderColor = accent")
+    check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#68 alembic shadowColor = accent")
+
+    ns.looksSlash("console")
+    check(sets.UnitFrames["player.height"], 24, "#68 console height = 24")
+    check(sets.UnitFrames["player.slant"], false, "#68 console slant = false")
+    check(sets.UnitFrames["player.portrait"], "none", "#68 console portrait = none")
+    check(sets.UnitFrames["player.showPower"], true, "#68 console showPower = true")
+    check(sets.UnitFrames["player.powerHeight"], 4, "#68 console powerHeight = 4")
+    check(sets.UnitFrames["player.tab.slant"], "off", "#68 console tab.slant = off")
+    check(sets.UnitFrames["player.shell.borderColor"], "accent", "#68 console borderColor = accent")
+    check(sets.UnitFrames["player.shell.shadowColor"], "accent", "#68 console shadowColor = accent")
+
+    -- 3. New Cast Bar Looks (torch_arc, coin_beam, flask_slosh, scanline_bar) & Nameplate Look (crypt_plate)
+    ns.looksSlash("torch_arc")
+    check(sets.UnitFrames["playerCastbar.height"], 20, "#68 torch_arc height = 20")
+    check(sets.UnitFrames["playerCastbar.media.bar"], "matte", "#68 torch_arc media = matte")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "pixelarc", "#68 torch_arc barFx = pixelarc")
+    check(sets.UnitFrames["playerCastbar.shell.borderColor"], "accent", "#68 torch_arc borderColor = accent")
+    check(sets.UnitFrames["playerCastbar.shell.shadowColor"], "accent", "#68 torch_arc shadowColor = accent")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#68 torch_arc partyCastbar <= 14")
+
+    ns.looksSlash("coin_beam")
+    check(sets.UnitFrames["playerCastbar.height"], 20, "#68 coin_beam height = 20")
+    check(sets.UnitFrames["playerCastbar.slant"], true, "#68 coin_beam slant = true")
+    check(sets.UnitFrames["playerCastbar.slantLeft"], true, "#68 coin_beam slantLeft = true")
+    check(sets.UnitFrames["playerCastbar.slantUnder"], false, "#68 coin_beam slantUnder = false")
+    check(sets.UnitFrames["playerCastbar.slantUnderLeft"], false, "#68 coin_beam slantUnderLeft = false")
+    check(sets.UnitFrames["playerCastbar.ownAngle"], false, "#68 coin_beam ownAngle = false")
+    check(sets.UnitFrames["playerCastbar.lean"], 0.21, "#68 coin_beam lean = 0.21")
+    check(sets.UnitFrames["playerCastbar.media.bar"], "glass", "#68 coin_beam media = glass")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "comet", "#68 coin_beam barFx = comet")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#68 coin_beam partyCastbar <= 14")
+
+    ns.looksSlash("flask_slosh")
+    check(sets.UnitFrames["playerCastbar.height"], 20, "#68 flask_slosh height = 20")
+    check(sets.UnitFrames["playerCastbar.media.bar"], "glass", "#68 flask_slosh media = glass")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "slosh", "#68 flask_slosh barFx = slosh")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#68 flask_slosh partyCastbar <= 14")
+
+    ns.looksSlash("scanline_bar")
+    check(sets.UnitFrames["playerCastbar.height"], 18, "#68 scanline_bar height = 18")
+    check(sets.UnitFrames["playerCastbar.media.bar"], "matte", "#68 scanline_bar media = matte")
+    check(sets.UnitFrames["playerCastbar.barFx.style"], "none", "#68 scanline_bar barFx = none")
+    check(sets.UnitFrames["playerCastbar.shell.borderPx"], 1, "#68 scanline_bar borderPx = 1")
+    check(sets.UnitFrames["partyCastbar.height"] <= 14, true, "#68 scanline_bar partyCastbar <= 14")
+
+    ns.looksSlash("crypt_plate")
+    check(sets.Nameplates["width"], 156, "#68 crypt_plate width = 156")
+    check(sets.Nameplates["height"], 12, "#68 crypt_plate height = 12")
+    check(sets.Nameplates["slant"], false, "#68 crypt_plate slant = false")
+    check(sets.Nameplates["slantLeft"], false, "#68 crypt_plate slantLeft = false")
+    check(sets.Nameplates["tab.slant"], nil, "#68 crypt_plate never writes invalid Nameplates tab.slant")
+    check(sets.Nameplates["shell.borderColor"], nil, "#68 crypt_plate never writes invalid Nameplates shell.borderColor")
+
+    -- 4. 4 New Novelty Presets (dungeon_crawler, arcade_cabinet, alchemical_lab, midnight_terminal)
+    local newNovelty = {
+        { id = "dungeon_crawler", pal = "brazier", frame = "brazier", cb = "pixelarc", npW = 156 },
+        { id = "arcade_cabinet", pal = "marquee", frame = "marquee", cb = "comet", npW = 164 },
+        { id = "alchemical_lab", pal = "alembic", frame = "alembic", cb = "slosh", npW = 172 },
+        { id = "midnight_terminal", pal = "console", frame = "console", cb = "none", npW = 138 },
+    }
+    for _, spec in ipairs(newNovelty) do
+        ns.looksSlash(spec.id)
+        check(palDb.palette, spec.pal, "#68 " .. spec.id .. " sets palette " .. spec.pal)
+        check(palDb.accentBorders, true, "#68 " .. spec.id .. " enables accentBorders")
+        check(palDb.tintedShadows, true, "#68 " .. spec.id .. " enables tintedShadows")
+        check(sets.UnitFrames["playerCastbar.barFx.style"], spec.cb, "#68 " .. spec.id .. " castbar FX = " .. spec.cb)
+        check(sets.Nameplates["width"], spec.npW, "#68 " .. spec.id .. " nameplate width = " .. spec.npW)
+    end
+
+    -- Switching from a new Novelty preset back to a Core preset releases accent border/shadow overrides
+    ns.looksSlash("hearthnight")
+    check(palDb.accentBorders, false, "#68 switching from midnight_terminal to Core clears accentBorders")
+    check(palDb.tintedShadows, false, "#68 switching from midnight_terminal to Core clears tintedShadows")
+
+    -- Looks tab container height accommodates the tallest category (Player/Target 20 -> 7 rows, Cast Bars 19 -> 7 rows)
+    local lPage = ns.looksPage()
+    local lItem = lPage and lPage.groups and lPage.groups[1] and lPage.groups[1].items and lPage.groups[1].items[1]
+    local looksH = type(lItem and lItem.height) == "function" and lItem.height() or 0
+    -- 24 (SUBTAB_H) + 14 + 7 * (62 + 6) + 20 = 534
+    check(looksH >= 534, true, "#68 Looks tab height accommodates 7 rows without overflow")
+
+    -- Final cleanup
+    ns.looksSlash("off")
+    looksEnv.SlashCmdList.PALETTES("off")
+    check(userRestored(), true, "#68 off restores original frame snapshot cleanly")
+    check(palDb.palette, "off", "#68 /palettes off restores daylight cleanly")
 end
 
 if failures > 0 then
