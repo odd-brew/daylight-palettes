@@ -26,3 +26,13 @@ Chronological audit trail of `/knowledge` bundle updates, CSDM blast-radius trac
   - **Foundation Policies & Standards:** [`foundation/boundaries.md`](foundation/boundaries.md), [`foundation/colour-contract.md`](foundation/colour-contract.md), [`foundation/looks-and-presets-contract.md`](foundation/looks-and-presets-contract.md).
   - **Configuration Items ([`catalog/ci-inventory.md`](catalog/ci-inventory.md)):** 53 Colour Palette CIs (28 Dark, 9 Class, 16 Realm), 83 Look Definition CIs across 8 categories, 20 Preset Recipe CIs (12 Core, 8 Novelty) + 4 `My Presets` slots, and Runtime Snapshot CIs.
 - **Validation:** `lua5.1 tools/okf_check.lua` verifies OKF v0.3 frontmatter, CSDM relationship graph resolution, internal links, WCAG/`L*` threshold parity against `tools/palettes_check.lua`, and CI inventory parity against Lua source with zero Lua runtime modifications.
+
+---
+
+## 2026-12-01 — Add Dynamic Runtime CSDM Service Diagram (`knowledge/service-diagram.html`)
+
+- **Change:** Added self-contained interactive viewer [`service-diagram.html`](service-diagram.html) that fetches [`index.md`](index.md) and discovers/parses all `knowledge/**/*.md` OKF v0.3 frontmatter and Markdown tables/sections dynamically on load (with a local folder-picker fallback for `file://` usage).
+- **Impacted CSDM Scope:** Read-only visualization across all 4 CSDM domains (`Design & Planning`, `Sell / Consume`, `Manage Technical Services`, `Foundation` + `Configuration Items`); zero Lua runtime or CI changes.
+- **Modified Files:** [`service-diagram.html`](service-diagram.html), [`index.md`](index.md) (`trust: agent-drafted`), [`log.md`](log.md).
+- **Validation:** Verified with `lua5.1 tools/okf_check.lua`, `lua5.1 tools/palettes_check.lua`, `bash tools/secret_scan.sh`, and runtime HTTP load test against `knowledge/`.
+
