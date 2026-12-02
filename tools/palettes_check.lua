@@ -1323,6 +1323,9 @@ end
 if not toc:find("PalettesLooks.lua", 1, true) then
     fail("toc must load PalettesLooks.lua")
 end
+if not toc:find("PalettesThemes.lua", 1, true) then
+    fail("toc must load PalettesThemes.lua")
+end
 local looksSource = readAll(root .. "/Palettes/PalettesLooks.lua")
 if looksSource:find("LooksDB", 1, true) and looksSource:find("LooksDB%s*=", 1, false) then
     fail("looks must not write LooksDB")
@@ -1562,6 +1565,14 @@ else
     setfenv(looksChunk, looksEnv)
     local loaded, loadErr = pcall(looksChunk, "Palettes", ns)
     if not loaded then fail("PalettesLooks.lua failed: " .. tostring(loadErr)) end
+end
+local themesChunk, themesErr = loadfile(root .. "/Palettes/PalettesThemes.lua")
+if not themesChunk then
+    fail("could not load PalettesThemes.lua: " .. tostring(themesErr))
+else
+    setfenv(themesChunk, looksEnv)
+    local loaded, loadErr = pcall(themesChunk, "Palettes", ns)
+    if not loaded then fail("PalettesThemes.lua failed: " .. tostring(loadErr)) end
 end
 local mainChunk, mainErr = loadfile(mainPath)
 if not mainChunk then
@@ -4371,15 +4382,63 @@ do
     check(palDb.accentBorders, true, "v1.0.1 committing Core preset + user toggle keeps accentBorders = true")
     check(palDb.tintedShadows, false, "v1.0.1 committing Core preset + user toggle keeps tintedShadows = false")
 
-    -- Issue #80: DaylightUI 1.21+ General > Appearance > Themes (my.AddTheme)
+    -- Issue #80+: DaylightUI 1.9 / 1.20 / 1.21+ General > Appearance > Themes (full-stack Theme API)
     do
         -- 1. Graceful no-op when view.AddTheme is nil (older DaylightUI builds)
         check(ns.registerAppearanceThemes({}), 0, "#80 registerAppearanceThemes no-ops when AddTheme is nil")
         check(ns.registerAppearanceThemes(nil), 0, "#80 registerAppearanceThemes no-ops when view is nil")
 
-        -- 2. Register all 8 curated flagship themes (5 Core + 3 Novelty) via mock AddTheme
+        -- 2. Graceful degradation when only AddTheme exists (no 1.20 companion APIs)
+        local fallbackReg = {}
+        local minimalView = {
+            name = "Palettes",
+            AddTheme = function(key, def)
+                fallbackReg[key] = def
+                return true
+            end,
+        }
+        check(ns.registerAppearanceThemes(minimalView), 8, "#80 minimal AddTheme-only registers 8 themes")
+        check(fallbackReg.palettes_ember.settings.accent, "custom", "#80 fallback accent = custom without AddAccent")
+        check(fallbackReg.palettes_ember.settings.shellStyle, nil, "#80 fallback omits shellStyle without AddShellStyle")
+        check(fallbackReg.palettes_ember.settings.windowMotion, nil, "#80 fallback omits windowMotion without AddWindowMotion")
+        check(fallbackReg.palettes_ember.settings.buttonGlow, "breathe", "#80 fallback uses built-in fallbackGlow without AddGlowStyle")
+        check(fallbackReg.palettes_ember.settings.soundKinds.toggles, "soft", "#80 fallback uses soft sounds without AddSoundSet")
+
+        -- 3. Full-stack registration with all 1.9 / 1.20 / 1.21 companion APIs
         local registered, regOrder = {}, {}
+        local accents, accentOrder = {}, {}
+        local motions, motionOrder = {}, {}
+        local shells, shellOrder = {}, {}
+        local glows, glowOrder = {}, {}
+        local sounds, soundOrder = {}, {}
+
         local mockView = {
+            name = "Palettes",
+            AddAccent = function(key, spec)
+                accents[key] = spec
+                accentOrder[#accentOrder + 1] = key
+                return true
+            end,
+            AddWindowMotion = function(key, spec)
+                motions[key] = spec
+                motionOrder[#motionOrder + 1] = key
+                return true
+            end,
+            AddShellStyle = function(key, spec)
+                shells[key] = spec
+                shellOrder[#shellOrder + 1] = key
+                return true
+            end,
+            AddGlowStyle = function(key, spec)
+                glows[key] = spec
+                glowOrder[#glowOrder + 1] = key
+                return true
+            end,
+            AddSoundSet = function(key, spec)
+                sounds[key] = spec
+                soundOrder[#soundOrder + 1] = key
+                return true
+            end,
             AddTheme = function(key, def)
                 registered[key] = def
                 regOrder[#regOrder + 1] = key
@@ -4389,32 +4448,176 @@ do
         local addedCount = ns.registerAppearanceThemes(mockView)
         check(addedCount, 8, "#80 registers exactly 8 flagship themes")
         check(#regOrder, 8, "#80 AddTheme called 8 times")
+        check(#accentOrder, 8, "#80 AddAccent called 8 times")
+        check(#motionOrder, 4, "#80 AddWindowMotion called 4 times")
+        check(#shellOrder, 3, "#80 AddShellStyle called 3 times")
+        check(#glowOrder, 3, "#80 AddGlowStyle called 3 times")
+        check(#soundOrder, 4, "#80 AddSoundSet called 4 times")
+
+        -- 3a. Verify every WindowMotion callback executes cleanly and stays within bounds
+        for i = 1, #motionOrder do
+            local k = motionOrder[i]
+            local mSpec = motions[k]
+            check(type(mSpec.label) == "string" and #mSpec.label > 0, true, "#80 motion " .. k .. " has label")
+            local lastA, lastDx, lastDy
+            local handle = {
+                Alpha = function(_, a) lastA = a end,
+                Offset = function(_, dx, dy) lastDx, lastDy = dx, dy end,
+            }
+            for _, way in ipairs({ "open", "close" }) do
+                check(type(mSpec[way]), "function", "#80 motion " .. k .. " has " .. way)
+                for _, t in ipairs({ 0, 0.5, 1 }) do
+                    local okCall, err = pcall(mSpec[way], handle, t)
+                    check(okCall, true, "#80 motion " .. k .. "." .. way .. "(" .. t .. ") ok: " .. tostring(err))
+                    check(type(lastA) == "number" and lastA >= 0 and lastA <= 1, true, "#80 motion " .. k .. " alpha in [0,1]")
+                    check(type(lastDx) == "number" and math.abs(lastDx) <= 200, true, "#80 motion " .. k .. " dx within +-200")
+                    check(type(lastDy) == "number" and math.abs(lastDy) <= 200, true, "#80 motion " .. k .. " dy within +-200")
+                end
+            end
+        end
+
+        -- 3b. Verify every ShellStyle callback executes cleanly (normal and secret nil w/h)
+        local validHide = { border = true, band = true, shadow = true, background = true, bevel = true }
+        local function makeMockLayer()
+            local layer = {}
+            function layer:CreateTexture()
+                return {
+                    ClearAllPoints = function() end,
+                    SetPoint = function() end,
+                    SetHeight = function() end,
+                    SetWidth = function() end,
+                    SetSize = function() end,
+                    SetColorTexture = function() end,
+                    Show = function() end,
+                }
+            end
+            return layer
+        end
+        for i = 1, #shellOrder do
+            local k = shellOrder[i]
+            local sSpec = shells[k]
+            check(sSpec.lean, false, "#80 shell " .. k .. " keeps lean = false for combat-safe aura icons")
+            for _, hPiece in ipairs(sSpec.hide or {}) do
+                check(validHide[hPiece], true, "#80 shell " .. k .. " hide piece valid: " .. tostring(hPiece))
+            end
+            local layer = makeMockLayer()
+            local okNorm, errNorm = pcall(sSpec.layout, layer, {
+                borderPx = 2, cornerPx = 4, shadowPx = 4,
+                border = { 0.8, 0.5, 0.2, 1 }, band = { 0.3, 0.2, 0.1, 1 },
+                shadow = { 0, 0, 0, 0.4 }, background = { 0.1, 0.1, 0.1, 0.9 },
+                w = 240, h = 120,
+            })
+            check(okNorm, true, "#80 shell " .. k .. " normal layout ok: " .. tostring(errNorm))
+            local okSecret, errSecret = pcall(sSpec.layout, layer, {
+                borderPx = 2, cornerPx = 4, shadowPx = 4,
+                border = { 0.8, 0.5, 0.2, 1 }, band = { 0.3, 0.2, 0.1, 1 },
+                w = nil, h = nil,
+            })
+            check(okSecret, true, "#80 shell " .. k .. " secret nil w/h layout ok: " .. tostring(errSecret))
+        end
+
+        -- 3c. Verify every GlowStyle callback executes cleanly
+        for i = 1, #glowOrder do
+            local k = glowOrder[i]
+            local gSpec = glows[k]
+            check(type(gSpec.lap) == "number" and gSpec.lap > 0, true, "#80 glow " .. k .. " lap > 0")
+            local draws = 0
+            local gHandle = {
+                Light = function() draws = draws + 1 end,
+                Trail = function() draws = draws + 1 end,
+                Edge = function() draws = draws + 1 end,
+            }
+            for _, at in ipairs({ 0, 0.5, 1 }) do
+                local okDraw, errDraw = pcall(gSpec.draw, gHandle, at, { 0.8, 0.4, 0.2 }, { 1, 0.8, 0.4 }, 14)
+                check(okDraw, true, "#80 glow " .. k .. " draw(" .. at .. ") ok: " .. tostring(errDraw))
+            end
+            check(draws > 0, true, "#80 glow " .. k .. " emits glow primitives")
+        end
+
+        -- 3d. Verify every SoundSet uses valid DaylightUI sound names and numeric FileDataIDs
+        local validSoundNames = {
+            open = true, close = true, click = true, toggle = true, dismiss = true,
+            snap = true, spend = true, refund = true, apply = true, done = true, gone = true,
+        }
+        for i = 1, #soundOrder do
+            local k = soundOrder[i]
+            local ss = sounds[k]
+            local nSounds = 0
+            for sName, fileId in pairs(ss.sounds) do
+                check(validSoundNames[sName], true, "#80 soundSet " .. k .. " valid sound name " .. tostring(sName))
+                check(type(fileId) == "number" and fileId > 0, true, "#80 soundSet " .. k .. "." .. sName .. " numeric FileDataID")
+                nSounds = nSounds + 1
+            end
+            check(nSounds > 0, true, "#80 soundSet " .. k .. " has at least one sound")
+        end
+
+        -- 3e. Verify dynamic plugin name prefixing (PalettesTest side-by-side isolation)
+        local testPrefixReg = {}
+        local testNameView = {
+            name = "PalettesTest",
+            AddAccent = function() return true end,
+            AddWindowMotion = function() return true end,
+            AddShellStyle = function() return true end,
+            AddGlowStyle = function() return true end,
+            AddSoundSet = function() return true end,
+            AddTheme = function(key, def) testPrefixReg[key] = def; return true end,
+        }
+        check(ns.registerAppearanceThemes(testNameView), 8, "#80 PalettesTest registers 8 themes")
+        check(testPrefixReg.palettes_ember.settings.accent, "PalettesTest:ember", "#80 PalettesTest prefixes accent")
+        check(testPrefixReg.palettes_ember.settings.shellStyle, "PalettesTest:forged", "#80 PalettesTest prefixes shellStyle")
+        check(testPrefixReg.palettes_ember.settings.windowMotion, "PalettesTest:weighted", "#80 PalettesTest prefixes windowMotion")
+        check(testPrefixReg.palettes_ember.settings.buttonGlow, "PalettesTest:hearth", "#80 PalettesTest prefixes buttonGlow")
+        check(testPrefixReg.palettes_ember.settings.soundKinds.toggles, "PalettesTest:hearth", "#80 PalettesTest prefixes soundKinds")
 
         local expectedThemes = {
-            { key = "palettes_ember", label = "Ember", palette = "ember", category = "core", borderPx = 2, cornerPx = 5, shadowPx = 6 },
-            { key = "palettes_alliance", label = "Alliance", palette = "sapphire-crown", category = "core", borderPx = 2, cornerPx = 4, shadowPx = 5 },
-            { key = "palettes_horde", label = "Horde", palette = "ironbanner", category = "core", borderPx = 3, cornerPx = 2, shadowPx = 6 },
-            { key = "palettes_tidemark", label = "Tide", palette = "tide", category = "core", borderPx = 1, cornerPx = 2, shadowPx = 0 },
-            { key = "palettes_kirintor", label = "Dalaran", palette = "kirintor", category = "core", borderPx = 2, cornerPx = 6, shadowPx = 4 },
-            { key = "palettes_spitfire", label = "Spitfire", palette = "spitfire", category = "novelty", borderPx = 3, cornerPx = 4, shadowPx = 5 },
-            { key = "palettes_outrun", label = "Outrun", palette = "outrun", category = "novelty", borderPx = 2, cornerPx = 6, shadowPx = 4 },
-            { key = "palettes_starlight", label = "Starlight", palette = "starlight", category = "novelty", borderPx = 2, cornerPx = 8, shadowPx = 4 },
+            { key = "palettes_ember", label = "Ember", palette = "ember", category = "core",
+              accent = "Palettes:ember", font = "fira", barTexture = "grain",
+              shellStyle = "Palettes:forged", windowMotion = "Palettes:weighted", buttonGlow = "Palettes:hearth",
+              borderPx = 2, cornerPx = 5, shadowPx = 6 },
+            { key = "palettes_alliance", label = "Alliance", palette = "sapphire-crown", category = "core",
+              accent = "Palettes:alliance", font = "barlow", barTexture = "brushed",
+              shellStyle = "Palettes:etched", windowMotion = "Palettes:crisp", buttonGlow = "shine",
+              borderPx = 2, cornerPx = 4, shadowPx = 5 },
+            { key = "palettes_horde", label = "Horde", palette = "ironbanner", category = "core",
+              accent = "Palettes:horde", font = "russo", barTexture = "grain",
+              shellStyle = "Palettes:forged", windowMotion = "Palettes:weighted", buttonGlow = "Palettes:hearth",
+              borderPx = 3, cornerPx = 2, shadowPx = 6 },
+            { key = "palettes_tidemark", label = "Tide", palette = "tide", category = "core",
+              accent = "Palettes:tidemark", font = "lato", barTexture = "silk",
+              shellStyle = "Palettes:etched", windowMotion = "Palettes:crisp", buttonGlow = "breathe",
+              borderPx = 1, cornerPx = 2, shadowPx = 0 },
+            { key = "palettes_kirintor", label = "Dalaran", palette = "kirintor", category = "core",
+              accent = "Palettes:kirintor", font = "poppins", barTexture = "glass",
+              shellStyle = "Palettes:etched", windowMotion = "Palettes:drift", buttonGlow = "Palettes:stardust",
+              borderPx = 2, cornerPx = 6, shadowPx = 4 },
+            { key = "palettes_spitfire", label = "Spitfire", palette = "spitfire", category = "novelty",
+              accent = "Palettes:spitfire", font = "russo", barTexture = "slant",
+              shellStyle = "Palettes:brackets", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:scanline",
+              borderPx = 3, cornerPx = 4, shadowPx = 5 },
+            { key = "palettes_outrun", label = "Outrun", palette = "outrun", category = "novelty",
+              accent = "Palettes:outrun", font = "chakra", barTexture = "glass",
+              shellStyle = "Palettes:brackets", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:scanline",
+              borderPx = 2, cornerPx = 6, shadowPx = 4 },
+            { key = "palettes_starlight", label = "Starlight", palette = "starlight", category = "novelty",
+              accent = "Palettes:starlight", font = "poppins", barTexture = "tube",
+              shellStyle = "Palettes:brackets", windowMotion = "Palettes:drift", buttonGlow = "Palettes:stardust",
+              borderPx = 2, cornerPx = 8, shadowPx = 4 },
         }
 
         local allowedKeys = {
             accent = true, accentColor = true, accentGradient = true,
-            barTexture = true, barBack = true, windowBar = true, windowBack = true,
-            windowTint = true, windowTintColor = true,
-            borderColor = true, shadowColor = true,
-            borderPx = true, cornerPx = true, shadowPx = true,
-            heavyBorder = true, gradientBorder = true,
-        }
-        local forbiddenKeys = {
             font = true, gameText = true, textOutline = true, textShadow = true,
-            windowAlpha = true, buttonGlow = true, lastNames = true,
-            softness = true, brightness = true, scale = true, fontScale = true,
-            shellStyle = true, windowMotion = true, soundKinds = true,
-            targetLight = true,
+            barTexture = true, barBack = true, windowBar = true, windowBack = true,
+            shellStyle = true, windowMotion = true, buttonGlow = true, soundKinds = true,
+            heavyBorder = true, gradientBorder = true, borderPx = true, cornerPx = true,
+            borderAlpha = true, shadowPx = true, shadowAlpha = true, windowAlpha = true,
+            windowTint = true, windowTintColor = true,
+            borderColor = true, borderCustom = true, shadowColor = true, shadowCustom = true,
+        }
+        -- Real gameplay/layout/API invariants that must still never appear in Themes
+        local forbiddenKeys = {
+            lastNames = true, softness = true, brightness = true,
+            scale = true, fontScale = true, targetLight = true,
         }
 
         local function isRgb3(t)
@@ -4433,7 +4636,7 @@ do
             local p = ns.byId[exp.palette]
             check(def.label, exp.label, "#80 " .. exp.key .. " label")
             check(def.label, p.name, "#80 " .. exp.key .. " label matches PalettesColors.lua name")
-            check(type(def.desc) == "string" and def.desc:find("Applies window tint, accent, and borders. Open Plugins > Palettes for full UI colours, gradients, and frame looks.", 1, true) ~= nil,
+            check(type(def.desc) == "string" and def.desc:find("Open Plugins > Palettes", 1, true) ~= nil,
                 true, "#80 " .. exp.key .. " desc includes discoverability pointer")
             local s = def.settings
             check(type(s) == "table", true, "#80 " .. exp.key .. " has settings table")
@@ -4448,7 +4651,6 @@ do
             for fk in pairs(forbiddenKeys) do
                 check(s[fk], nil, "#80 " .. exp.key .. " omits forbidden key " .. fk)
             end
-            -- Core vs. Novelty Border & Shadow Accent Rule
             if exp.category == "core" then
                 check(s.borderColor, "shell", "#80 core " .. exp.key .. " borderColor = shell")
                 check(s.shadowColor, "black", "#80 core " .. exp.key .. " shadowColor = black")
@@ -4456,11 +4658,16 @@ do
                 check(s.borderColor, "accent", "#80 novelty " .. exp.key .. " borderColor = accent")
                 check(s.shadowColor, "accent", "#80 novelty " .. exp.key .. " shadowColor = accent")
             end
+            check(s.accent, exp.accent, "#80 " .. exp.key .. " multi-stop accent key")
+            check(s.font, exp.font, "#80 " .. exp.key .. " font")
+            check(s.barTexture, exp.barTexture, "#80 " .. exp.key .. " barTexture")
+            check(s.shellStyle, exp.shellStyle, "#80 " .. exp.key .. " shellStyle")
+            check(s.windowMotion, exp.windowMotion, "#80 " .. exp.key .. " windowMotion")
+            check(s.buttonGlow, exp.buttonGlow, "#80 " .. exp.key .. " buttonGlow")
+            check(type(s.soundKinds) == "table" and type(s.soundKinds.windows) == "string", true, "#80 " .. exp.key .. " soundKinds")
             check(s.borderPx, exp.borderPx, "#80 " .. exp.key .. " borderPx")
             check(s.cornerPx, exp.cornerPx, "#80 " .. exp.key .. " cornerPx")
             check(s.shadowPx, exp.shadowPx, "#80 " .. exp.key .. " shadowPx")
-            check(s.accent, "custom", "#80 " .. exp.key .. " accent = custom (single colour)")
-            check(s.accentGradient, nil, "#80 " .. exp.key .. " omits accentGradient")
             check(s.windowTint, "custom", "#80 " .. exp.key .. " windowTint = custom")
             check(isRgb3(s.accentColor), true, "#80 " .. exp.key .. " accentColor is plain 3-element RGB")
             check(isRgb3(s.windowTintColor), true, "#80 " .. exp.key .. " windowTintColor is plain 3-element RGB")
@@ -4468,7 +4675,7 @@ do
             check(math.floor(s.windowTintColor[1] * 255 + 0.5), math.floor(p.window[1] * 255 + 0.5), "#80 " .. exp.key .. " windowTintColor matches palette window")
         end
 
-        -- 3. Simulate API.ApplyTheme (Appearance card click) while a Palettes preset/colour is active
+        -- 4. Simulate API.ApplyTheme (Appearance card click) while a Palettes preset/colour is active
         local function sameValue(a, b)
             if type(a) ~= "table" or type(b) ~= "table" then return a == b end
             for k, x in pairs(a) do if not sameValue(x, b[k]) then return false end end
@@ -4483,9 +4690,14 @@ do
         end
         local function simulateApplyTheme(key, keyOrder)
             local def = registered[key]
-            local order = keyOrder or {}
-            if #order == 0 then
-                for k in pairs(def.settings) do order[#order + 1] = k end
+            local seen = {}
+            local order = {}
+            for i = 1, #(keyOrder or {}) do
+                order[#order + 1] = keyOrder[i]
+                seen[keyOrder[i]] = true
+            end
+            for k in pairs(def.settings) do
+                if not seen[k] then order[#order + 1] = k end
             end
             for i = 1, #order do
                 local k = order[i]
@@ -4517,14 +4729,13 @@ do
         sets.general.windowTintColor = { 0.08, 0.08, 0.09 }
 
         -- Active Novelty preset (Spitfire) -> player clicks Core Appearance card (Tidemark)
-        -- Test adversarial key order: accent before accentColor, borderColor before accentGradient
         ns.looksSlash("spitfire")
         check(palDb.palette, "spitfire", "#80 precondition: spitfire preset active")
         check(palDb.accentBorders, true, "#80 precondition: spitfire accentBorders active")
         simulateApplyTheme("palettes_tidemark", {
             "accent", "accentColor", "borderColor", "shadowColor", "windowTint",
-            "windowTintColor", "accentGradient", "borderPx", "cornerPx", "shadowPx",
-            "heavyBorder", "gradientBorder",
+            "windowTintColor", "font", "barTexture", "shellStyle", "windowMotion",
+            "buttonGlow", "soundKinds",
         })
         check(palDb.palette, "off", "#80 ApplyTheme cleanly lifts active Palettes colour")
         check(palDb.accentBorders, false, "#80 ApplyTheme clears Palettes accentBorders flag")
@@ -4535,9 +4746,9 @@ do
         ns.looksSlash("hearthnight")
         check(palDb.palette, "ember", "#80 precondition: hearthnight preset active")
         simulateApplyTheme("palettes_spitfire", {
-            "windowTintColor", "accent", "accentColor", "accentGradient",
-            "borderColor", "shadowColor", "windowTint", "borderPx", "cornerPx",
-            "shadowPx", "heavyBorder", "gradientBorder",
+            "windowTintColor", "accent", "accentColor", "font", "barTexture",
+            "shellStyle", "windowMotion", "buttonGlow", "soundKinds",
+            "borderColor", "shadowColor", "windowTint",
         })
         check(palDb.palette, "off", "#80 ApplyTheme (Novelty) cleanly lifts active Core Palettes colour")
         check(themeInUse("palettes_spitfire"), true, "#80 Spitfire settings match ThemeInUse after ApplyTheme")
