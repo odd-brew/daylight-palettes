@@ -4433,7 +4433,7 @@ do
             local p = ns.byId[exp.palette]
             check(def.label, exp.label, "#80 " .. exp.key .. " label")
             check(def.label, p.name, "#80 " .. exp.key .. " label matches PalettesColors.lua name")
-            check(type(def.desc) == "string" and def.desc:find("Full matching frames & bars in Plugins > Palettes.", 1, true) ~= nil,
+            check(type(def.desc) == "string" and def.desc:find("Applies window tint, accent, and borders. Open Plugins > Palettes for full UI colours, gradients, and frame looks.", 1, true) ~= nil,
                 true, "#80 " .. exp.key .. " desc includes discoverability pointer")
             local s = def.settings
             check(type(s) == "table", true, "#80 " .. exp.key .. " has settings table")
