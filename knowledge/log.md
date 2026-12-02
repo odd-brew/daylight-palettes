@@ -53,5 +53,10 @@ Chronological audit trail of `/knowledge` bundle updates, CSDM blast-radius trac
 - **Modified Files:** `Palettes/Palettes.lua`, `tools/palettes_check.lua`, [`services/daylightui-tech-service.md`](services/daylightui-tech-service.md), [`services/palettes-app-service.md`](services/palettes-app-service.md), [`log.md`](log.md).
 - **Validation:** Verified with `luac5.1 -p`, `lua5.1 tools/palettes_check.lua`, `lua5.1 tools/okf_check.lua`, and `bash tools/secret_scan.sh`.
 
+---
 
+## 2026-12-01 — Add Root `AGENTS.md` Pointer & Validator Check
 
+- **Change:** Added root `AGENTS.md` routing coding agents and contributors through [`index.md`](index.md), [`foundation/boundaries.md`](foundation/boundaries.md), [`foundation/colour-contract.md`](foundation/colour-contract.md), [`foundation/looks-and-presets-contract.md`](foundation/looks-and-presets-contract.md), [`services/daylightui-tech-service.md`](services/daylightui-tech-service.md), and [`WIKI_WORKFLOW.md`](WIKI_WORKFLOW.md) (with explicit read-only upstream `dayightt/DaylightUI` policy), and added `AGENTS.md` routing verification to `tools/okf_check.lua`.
+- **Modified Files:** `AGENTS.md`, `tools/okf_check.lua`, [`log.md`](log.md).
+- **Validation:** Verified with `luac5.1 -p tools/okf_check.lua`, `lua5.1 tools/okf_check.lua`, and `bash tools/secret_scan.sh`.
