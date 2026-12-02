@@ -44,4 +44,14 @@ Chronological audit trail of `/knowledge` bundle updates, CSDM blast-radius trac
 - **Modified Files:** `.github/workflows/pages.yml`, [`index.md`](index.md), [`log.md`](log.md).
 - **Validation:** Verified with `lua5.1 tools/okf_check.lua`, `lua5.1 tools/palettes_check.lua`, and `bash tools/secret_scan.sh`.
 
+---
+
+## 2026-12-01 — Register 8 Flagship Palettes Themes in DaylightUI 1.21+ General > Appearance (`my.AddTheme`)
+
+- **Tracking Issue:** `odd-brew/daylight-palettes#80`
+- **Change:** Registered 8 curated flagship themes (**5 Core**: Ember, Alliance, Horde, Tidemark, Dalaran/`kirintor` with `borderColor = "shell"` / `shadowColor = "black"`; **3 Novelty**: Spitfire, Synthwave, Starlight Cartridge with `borderColor = "accent"` / `shadowColor = "accent"`) via guarded `view.AddTheme` in `Palettes/Palettes.lua`, hardened `lift()` / `onSettingRun` interop when `API.ApplyTheme` runs while a palette is active, and added automated tests in `tools/palettes_check.lua`.
+- **Modified Files:** `Palettes/Palettes.lua`, `tools/palettes_check.lua`, [`services/daylightui-tech-service.md`](services/daylightui-tech-service.md), [`services/palettes-app-service.md`](services/palettes-app-service.md), [`log.md`](log.md).
+- **Validation:** Verified with `luac5.1 -p`, `lua5.1 tools/palettes_check.lua`, `lua5.1 tools/okf_check.lua`, and `bash tools/secret_scan.sh`.
+
+
 
