@@ -4394,11 +4394,11 @@ do
             { key = "palettes_ember", label = "Ember", palette = "ember", category = "core", borderPx = 2, cornerPx = 5, shadowPx = 6 },
             { key = "palettes_alliance", label = "Alliance", palette = "sapphire-crown", category = "core", borderPx = 2, cornerPx = 4, shadowPx = 5 },
             { key = "palettes_horde", label = "Horde", palette = "ironbanner", category = "core", borderPx = 3, cornerPx = 2, shadowPx = 6 },
-            { key = "palettes_tidemark", label = "Tidemark", palette = "tide", category = "core", borderPx = 1, cornerPx = 2, shadowPx = 0 },
-            { key = "palettes_kirintor", label = ns.byId.kirintor.name, palette = "kirintor", category = "core", borderPx = 2, cornerPx = 6, shadowPx = 4 },
+            { key = "palettes_tidemark", label = "Tide", palette = "tide", category = "core", borderPx = 1, cornerPx = 2, shadowPx = 0 },
+            { key = "palettes_kirintor", label = "Dalaran", palette = "kirintor", category = "core", borderPx = 2, cornerPx = 6, shadowPx = 4 },
             { key = "palettes_spitfire", label = "Spitfire", palette = "spitfire", category = "novelty", borderPx = 3, cornerPx = 4, shadowPx = 5 },
-            { key = "palettes_outrun", label = "Synthwave", palette = "outrun", category = "novelty", borderPx = 2, cornerPx = 6, shadowPx = 4 },
-            { key = "palettes_starlight", label = "Starlight Cartridge", palette = "starlight", category = "novelty", borderPx = 2, cornerPx = 8, shadowPx = 4 },
+            { key = "palettes_outrun", label = "Outrun", palette = "outrun", category = "novelty", borderPx = 2, cornerPx = 6, shadowPx = 4 },
+            { key = "palettes_starlight", label = "Starlight", palette = "starlight", category = "novelty", borderPx = 2, cornerPx = 8, shadowPx = 4 },
         }
 
         local allowedKeys = {
@@ -4430,7 +4430,9 @@ do
             check(regOrder[i], exp.key, "#80 registration order " .. i .. " is " .. exp.key)
             local def = registered[exp.key]
             check(type(def) == "table", true, "#80 " .. exp.key .. " registered table")
+            local p = ns.byId[exp.palette]
             check(def.label, exp.label, "#80 " .. exp.key .. " label")
+            check(def.label, p.name, "#80 " .. exp.key .. " label matches PalettesColors.lua name")
             check(type(def.desc) == "string" and def.desc:find("Full matching frames & bars in Plugins > Palettes.", 1, true) ~= nil,
                 true, "#80 " .. exp.key .. " desc includes discoverability pointer")
             local s = def.settings
@@ -4457,15 +4459,11 @@ do
             check(s.borderPx, exp.borderPx, "#80 " .. exp.key .. " borderPx")
             check(s.cornerPx, exp.cornerPx, "#80 " .. exp.key .. " cornerPx")
             check(s.shadowPx, exp.shadowPx, "#80 " .. exp.key .. " shadowPx")
-            check(s.accent, "customGradient", "#80 " .. exp.key .. " accent = customGradient")
+            check(s.accent, "custom", "#80 " .. exp.key .. " accent = custom (single colour)")
+            check(s.accentGradient, nil, "#80 " .. exp.key .. " omits accentGradient")
             check(s.windowTint, "custom", "#80 " .. exp.key .. " windowTint = custom")
             check(isRgb3(s.accentColor), true, "#80 " .. exp.key .. " accentColor is plain 3-element RGB")
             check(isRgb3(s.windowTintColor), true, "#80 " .. exp.key .. " windowTintColor is plain 3-element RGB")
-            check(type(s.accentGradient) == "table" and s.accentGradient.count == 3, true, "#80 " .. exp.key .. " accentGradient.count = 3")
-            check(isRgb3(s.accentGradient.c1) and isRgb3(s.accentGradient.c2) and isRgb3(s.accentGradient.c3)
-                and isRgb3(s.accentGradient.c4) and isRgb3(s.accentGradient.c5),
-                true, "#80 " .. exp.key .. " accentGradient stops c1..c5 are plain 3-element RGBs")
-            local p = ns.byId[exp.palette]
             check(math.floor(s.accentColor[1] * 255 + 0.5), math.floor(p.c2[1] * 255 + 0.5), "#80 " .. exp.key .. " accentColor matches palette c2")
             check(math.floor(s.windowTintColor[1] * 255 + 0.5), math.floor(p.window[1] * 255 + 0.5), "#80 " .. exp.key .. " windowTintColor matches palette window")
         end

@@ -32,7 +32,7 @@ local view = DaylightUI.API.For("Palettes")
   - Never mutates DaylightUI's saved database; releasing via `DaylightUI.API.Off(handle)`, logging out, or user edits cleanly restores the player's own value.
   - One plugin owns a given setting at a time.
 - **`DaylightUI.NotifyStyleChanged()`:** Triggered after chrome border/shadow or color changes so DaylightUI repaints affected shells.
-- **`view.AddTheme(key, def)` (DaylightUI API 1.21+):** Guarded via `if type(view.AddTheme) == "function" then ns.registerAppearanceThemes(view) end` so Palettes registers 8 curated flagship themes (**5 Core**: Ember, Alliance, Horde, Tidemark, Dalaran/`kirintor`; **3 Novelty**: Spitfire, Synthwave, Starlight Cartridge) in **General > Appearance > Themes** using only whitelisted General Look keys (never typography, opacity, glow, or frame/layout keys), while no-oping cleanly on older DaylightUI builds.
+- **`view.AddTheme(key, def)` (DaylightUI API 1.21+):** Guarded via `if type(view.AddTheme) == "function" then ns.registerAppearanceThemes(view) end` so Palettes registers 8 curated flagship themes (**5 Core**: Ember, Alliance, Horde, Tide, Dalaran; **3 Novelty**: Spitfire, Outrun, Starlight) in **General > Appearance > Themes** using single-colour custom accents (`accent = "custom"`, `accentColor = c2`) and only whitelisted General Look keys (never typography, opacity, glow, or frame/layout keys), while no-oping cleanly on older DaylightUI builds.
 - **No `hooksecurefunc`:** All runtime interaction uses DaylightUI's public API surface.
 
 ---

@@ -3952,25 +3952,25 @@ local APPEARANCE_THEME_ALLOWED_KEYS = {
 local APPEARANCE_THEMES = {
     -- 5 Core themes: borderColor = "shell", shadowColor = "black"
     {
-        key = "palettes_ember", label = "Ember", palette = "ember", category = "core",
+        key = "palettes_ember", palette = "ember", category = "core",
         borderColor = "shell", shadowColor = "black",
         borderPx = 2, cornerPx = 5, shadowPx = 6, heavyBorder = false, gradientBorder = false,
         desc = "Warm ember slate with glowing gold-amber accents and crisp dark borders. Full matching frames & bars in Plugins > Palettes.",
     },
     {
-        key = "palettes_alliance", label = "Alliance", palette = "sapphire-crown", category = "core",
+        key = "palettes_alliance", palette = "sapphire-crown", category = "core",
         borderColor = "shell", shadowColor = "black",
         borderPx = 2, cornerPx = 4, shadowPx = 5, heavyBorder = false, gradientBorder = false,
         desc = "Royal navy surfaces trimmed with crown gold and crisp dark borders. Full matching frames & bars in Plugins > Palettes.",
     },
     {
-        key = "palettes_horde", label = "Horde", palette = "ironbanner", category = "core",
+        key = "palettes_horde", palette = "ironbanner", category = "core",
         borderColor = "shell", shadowColor = "black",
         borderPx = 3, cornerPx = 2, shadowPx = 6, heavyBorder = true, gradientBorder = false,
         desc = "Blackened iron surfaces struck with rust-crimson accents and heavy borders. Full matching frames & bars in Plugins > Palettes.",
     },
     {
-        key = "palettes_tidemark", label = "Tidemark", palette = "tide", category = "core",
+        key = "palettes_tidemark", palette = "tide", category = "core",
         borderColor = "shell", shadowColor = "black",
         borderPx = 1, cornerPx = 2, shadowPx = 0, heavyBorder = false, gradientBorder = false,
         desc = "Deep sea-slate surfaces with cool tidal cyan accents and hairline borders. Full matching frames & bars in Plugins > Palettes.",
@@ -3983,19 +3983,19 @@ local APPEARANCE_THEMES = {
     },
     -- 3 Novelty themes: borderColor = "accent", shadowColor = "accent"
     {
-        key = "palettes_spitfire", label = "Spitfire", palette = "spitfire", category = "novelty",
+        key = "palettes_spitfire", palette = "spitfire", category = "novelty",
         borderColor = "accent", shadowColor = "accent",
         borderPx = 3, cornerPx = 4, shadowPx = 5, heavyBorder = true, gradientBorder = false,
         desc = "Volcanic charcoal with 90s hot-rod orange accent borders and tinted shadows. Full matching frames & bars in Plugins > Palettes.",
     },
     {
-        key = "palettes_outrun", label = "Synthwave", palette = "outrun", category = "novelty",
+        key = "palettes_outrun", palette = "outrun", category = "novelty",
         borderColor = "accent", shadowColor = "accent",
         borderPx = 2, cornerPx = 6, shadowPx = 4, heavyBorder = false, gradientBorder = false,
         desc = "Midnight violet grid with electric cyan accent borders and neon-tinted shadows. Full matching frames & bars in Plugins > Palettes.",
     },
     {
-        key = "palettes_starlight", label = "Starlight Cartridge", palette = "starlight", category = "novelty",
+        key = "palettes_starlight", palette = "starlight", category = "novelty",
         borderColor = "accent", shadowColor = "accent",
         borderPx = 2, cornerPx = 8, shadowPx = 4, heavyBorder = false, gradientBorder = false,
         desc = "Starry midnight indigo with rose-gold stardust borders and tinted shadows. Full matching frames & bars in Plugins > Palettes.",
@@ -4009,17 +4009,12 @@ function ns.buildAppearanceTheme(spec)
     if type(spec) ~= "table" or type(spec.palette) ~= "string" then return nil end
     local p = type(ns.byId) == "table" and ns.byId[spec.palette] or nil
     if type(p) ~= "table" then return nil end
-    local c1, c2, c3 = copy3(p.c1), copy3(p.c2), copy3(p.c3)
+    local c2 = copy3(p.c2)
     local tint = copy3(p.window or p.background)
-    if not c1 or not c2 or not c3 or not tint then return nil end
+    if not c2 or not tint then return nil end
     local raw = {
-        accent = "customGradient",
+        accent = "custom",
         accentColor = copy3(c2),
-        accentGradient = {
-            count = 3,
-            c1 = copy3(c1), c2 = copy3(c2), c3 = copy3(c3),
-            c4 = copy3(c3), c5 = copy3(c3),
-        },
         windowTint = "custom",
         windowTintColor = tint,
         borderColor = spec.borderColor,
