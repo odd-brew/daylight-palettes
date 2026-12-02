@@ -25,7 +25,7 @@ This CSDM Manage Technical Services document maps the runtime architecture of `P
 | 1 | `Palettes/PalettesColors.lua` | Pure Lua 5.1 dark palette registry (`sheet()`, `add()`, 53 palettes across 3 groups), WCAG contrast ratio (`ns.contrastRatio`), selected-row wash (`ns.accentWash`), `xpColors`, and optional `castGradient`. |
 | 2 | `Palettes/PalettesCustom.lua` | Custom palette builder math, `L* <= 28` base lightness clamping (`ns.customBaseL`, `ns.deriveCustom`), and contrast floor recovery. |
 | 3 | `Palettes/PalettesLooks.lua` | All 8 Looks category catalogs (`83` Look definitions), 20 9-layer Presets (`12` Core, `8` Novelty), `DaylightUI.Batch` application, `partyCastbar.height <= 14` clamping, `My Presets` 4-slot storage, `PAL2` share codes, and `/looks` slash handler. |
-| 4 | `Palettes/Palettes.lua` | Core lifecycle, `DaylightUI.API.For("Palettes")` override registry, `syncBarGradients`, `syncBorderShadow`, `ns.activeChromeToggles()`, `Undo` history, SavedVariables adoption, `PLAYER_REGEN_ENABLED` queue, UI panel, and `/palettes` slash handler. |
+| 4 | `Palettes/Palettes.lua` | Core lifecycle, `DaylightUI.API.For("Palettes")` override registry, `ns.registerAppearanceThemes` (8 curated flagship themes for DaylightUI 1.21+ `my.AddTheme`), `syncBarGradients`, `syncBorderShadow`, `ns.activeChromeToggles()`, `Undo` history, SavedVariables adoption, `PLAYER_REGEN_ENABLED` queue, UI panel, and `/palettes` slash handler. |
 
 ---
 

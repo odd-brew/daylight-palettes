@@ -1314,8 +1314,8 @@ do
     end
 end
 
-if not toc:find("## Version: 1.0.1", 1, true) then
-    fail("version stays 1.0.1")
+if not toc:find("## Version: 1.1.0", 1, true) then
+    fail("version stays 1.1.0")
 end
 if not toc:find("frame looks", 1, true) or toc:find("glow styles", 1, true) then
     fail("toc notes must cover frame looks and not glow styles")
@@ -4370,6 +4370,196 @@ do
     ns.staged = nil
     check(palDb.accentBorders, true, "v1.0.1 committing Core preset + user toggle keeps accentBorders = true")
     check(palDb.tintedShadows, false, "v1.0.1 committing Core preset + user toggle keeps tintedShadows = false")
+
+    -- Issue #80: DaylightUI 1.21+ General > Appearance > Themes (my.AddTheme)
+    do
+        -- 1. Graceful no-op when view.AddTheme is nil (older DaylightUI builds)
+        check(ns.registerAppearanceThemes({}), 0, "#80 registerAppearanceThemes no-ops when AddTheme is nil")
+        check(ns.registerAppearanceThemes(nil), 0, "#80 registerAppearanceThemes no-ops when view is nil")
+
+        -- 2. Register all 8 curated flagship themes (5 Core + 3 Novelty) via mock AddTheme
+        local registered, regOrder = {}, {}
+        local mockView = {
+            AddTheme = function(key, def)
+                registered[key] = def
+                regOrder[#regOrder + 1] = key
+                return true
+            end,
+        }
+        local addedCount = ns.registerAppearanceThemes(mockView)
+        check(addedCount, 8, "#80 registers exactly 8 flagship themes")
+        check(#regOrder, 8, "#80 AddTheme called 8 times")
+
+        local expectedThemes = {
+            { key = "palettes_ember", label = "Ember", palette = "ember", category = "core", borderPx = 2, cornerPx = 5, shadowPx = 6 },
+            { key = "palettes_alliance", label = "Alliance", palette = "sapphire-crown", category = "core", borderPx = 2, cornerPx = 4, shadowPx = 5 },
+            { key = "palettes_horde", label = "Horde", palette = "ironbanner", category = "core", borderPx = 3, cornerPx = 2, shadowPx = 6 },
+            { key = "palettes_tidemark", label = "Tide", palette = "tide", category = "core", borderPx = 1, cornerPx = 2, shadowPx = 0 },
+            { key = "palettes_kirintor", label = "Dalaran", palette = "kirintor", category = "core", borderPx = 2, cornerPx = 6, shadowPx = 4 },
+            { key = "palettes_spitfire", label = "Spitfire", palette = "spitfire", category = "novelty", borderPx = 3, cornerPx = 4, shadowPx = 5 },
+            { key = "palettes_outrun", label = "Outrun", palette = "outrun", category = "novelty", borderPx = 2, cornerPx = 6, shadowPx = 4 },
+            { key = "palettes_starlight", label = "Starlight", palette = "starlight", category = "novelty", borderPx = 2, cornerPx = 8, shadowPx = 4 },
+        }
+
+        local allowedKeys = {
+            accent = true, accentColor = true, accentGradient = true,
+            barTexture = true, barBack = true, windowBar = true, windowBack = true,
+            windowTint = true, windowTintColor = true,
+            borderColor = true, shadowColor = true,
+            borderPx = true, cornerPx = true, shadowPx = true,
+            heavyBorder = true, gradientBorder = true,
+        }
+        local forbiddenKeys = {
+            font = true, gameText = true, textOutline = true, textShadow = true,
+            windowAlpha = true, buttonGlow = true, lastNames = true,
+            softness = true, brightness = true, scale = true, fontScale = true,
+            shellStyle = true, windowMotion = true, soundKinds = true,
+            targetLight = true,
+        }
+
+        local function isRgb3(t)
+            if type(t) ~= "table" then return false end
+            if type(t[1]) ~= "number" or type(t[2]) ~= "number" or type(t[3]) ~= "number" then return false end
+            local n = 0
+            for _ in pairs(t) do n = n + 1 end
+            return n == 3
+        end
+
+        for i = 1, #expectedThemes do
+            local exp = expectedThemes[i]
+            check(regOrder[i], exp.key, "#80 registration order " .. i .. " is " .. exp.key)
+            local def = registered[exp.key]
+            check(type(def) == "table", true, "#80 " .. exp.key .. " registered table")
+            local p = ns.byId[exp.palette]
+            check(def.label, exp.label, "#80 " .. exp.key .. " label")
+            check(def.label, p.name, "#80 " .. exp.key .. " label matches PalettesColors.lua name")
+            check(type(def.desc) == "string" and def.desc:find("Applies window tint, accent, and borders. Open Plugins > Palettes for full UI colours, gradients, and frame looks.", 1, true) ~= nil,
+                true, "#80 " .. exp.key .. " desc includes discoverability pointer")
+            local s = def.settings
+            check(type(s) == "table", true, "#80 " .. exp.key .. " has settings table")
+            for k in pairs(s) do
+                if not allowedKeys[k] then
+                    fail("#80 " .. exp.key .. " contains non-whitelisted setting key: " .. tostring(k))
+                end
+                if forbiddenKeys[k] then
+                    fail("#80 " .. exp.key .. " contains forbidden setting key: " .. tostring(k))
+                end
+            end
+            for fk in pairs(forbiddenKeys) do
+                check(s[fk], nil, "#80 " .. exp.key .. " omits forbidden key " .. fk)
+            end
+            -- Core vs. Novelty Border & Shadow Accent Rule
+            if exp.category == "core" then
+                check(s.borderColor, "shell", "#80 core " .. exp.key .. " borderColor = shell")
+                check(s.shadowColor, "black", "#80 core " .. exp.key .. " shadowColor = black")
+            else
+                check(s.borderColor, "accent", "#80 novelty " .. exp.key .. " borderColor = accent")
+                check(s.shadowColor, "accent", "#80 novelty " .. exp.key .. " shadowColor = accent")
+            end
+            check(s.borderPx, exp.borderPx, "#80 " .. exp.key .. " borderPx")
+            check(s.cornerPx, exp.cornerPx, "#80 " .. exp.key .. " cornerPx")
+            check(s.shadowPx, exp.shadowPx, "#80 " .. exp.key .. " shadowPx")
+            check(s.accent, "custom", "#80 " .. exp.key .. " accent = custom (single colour)")
+            check(s.accentGradient, nil, "#80 " .. exp.key .. " omits accentGradient")
+            check(s.windowTint, "custom", "#80 " .. exp.key .. " windowTint = custom")
+            check(isRgb3(s.accentColor), true, "#80 " .. exp.key .. " accentColor is plain 3-element RGB")
+            check(isRgb3(s.windowTintColor), true, "#80 " .. exp.key .. " windowTintColor is plain 3-element RGB")
+            check(math.floor(s.accentColor[1] * 255 + 0.5), math.floor(p.c2[1] * 255 + 0.5), "#80 " .. exp.key .. " accentColor matches palette c2")
+            check(math.floor(s.windowTintColor[1] * 255 + 0.5), math.floor(p.window[1] * 255 + 0.5), "#80 " .. exp.key .. " windowTintColor matches palette window")
+        end
+
+        -- 3. Simulate API.ApplyTheme (Appearance card click) while a Palettes preset/colour is active
+        local function sameValue(a, b)
+            if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+            for k, x in pairs(a) do if not sameValue(x, b[k]) then return false end end
+            for k in pairs(b) do if a[k] == nil then return false end end
+            return true
+        end
+        local function copyValue(v)
+            if type(v) ~= "table" then return v end
+            local out = {}
+            for k, x in pairs(v) do out[k] = copyValue(x) end
+            return out
+        end
+        local function simulateApplyTheme(key, keyOrder)
+            local def = registered[key]
+            local order = keyOrder or {}
+            if #order == 0 then
+                for k in pairs(def.settings) do order[#order + 1] = k end
+            end
+            for i = 1, #order do
+                local k = order[i]
+                if def.settings[k] ~= nil then
+                    ui:Set("general", k, copyValue(def.settings[k]))
+                end
+            end
+        end
+        local function themeInUse(key)
+            local s = registered[key].settings
+            for k, v in pairs(s) do
+                if not sameValue(ui:Get("general", k), v) then return false end
+            end
+            return true
+        end
+
+        local prevStyle80 = ui.Style
+        local prevGrad80 = sets.general.accentGradient
+        local prevTint80 = sets.general.windowTintColor
+        local prevAccent80 = sets.general.accent
+        local prevWindowTint80 = sets.general.windowTint
+        ui.Style = {
+            BORDER = { 0, 0, 0 }, BAND = { 0.1, 0.1, 0.1 }, BAND_LIT = { 0.2, 0.2, 0.2 }, BACKGROUND = { 0.05, 0.05, 0.05 },
+            INK = { TITLE = { 1, 1, 1 }, VALUE = { 1, 1, 1 }, TEXT = { 0.9, 0.9, 0.9 }, LABEL = { 0.7, 0.7, 0.7 }, OFF = { 0.5, 0.5, 0.5 } },
+        }
+        sets.general.accent = "customGradient"
+        sets.general.windowTint = "custom"
+        sets.general.accentGradient = { count = 3, c1 = { 0.2, 0.8, 0.7 }, c2 = { 0.5, 0.4, 0.9 }, c3 = { 1, 0.4, 0.6 }, c4 = { 1, 0.7, 0.3 }, c5 = { 0.9, 0.9, 0.8 } }
+        sets.general.windowTintColor = { 0.08, 0.08, 0.09 }
+
+        -- Active Novelty preset (Spitfire) -> player clicks Core Appearance card (Tidemark)
+        -- Test adversarial key order: accent before accentColor, borderColor before accentGradient
+        ns.looksSlash("spitfire")
+        check(palDb.palette, "spitfire", "#80 precondition: spitfire preset active")
+        check(palDb.accentBorders, true, "#80 precondition: spitfire accentBorders active")
+        simulateApplyTheme("palettes_tidemark", {
+            "accent", "accentColor", "borderColor", "shadowColor", "windowTint",
+            "windowTintColor", "accentGradient", "borderPx", "cornerPx", "shadowPx",
+            "heavyBorder", "gradientBorder",
+        })
+        check(palDb.palette, "off", "#80 ApplyTheme cleanly lifts active Palettes colour")
+        check(palDb.accentBorders, false, "#80 ApplyTheme clears Palettes accentBorders flag")
+        check(palDb.tintedShadows, false, "#80 ApplyTheme clears Palettes tintedShadows flag")
+        check(themeInUse("palettes_tidemark"), true, "#80 Tidemark settings match ThemeInUse after ApplyTheme")
+
+        -- Active Core preset (Hearthnight) -> player clicks Novelty Appearance card (Spitfire)
+        ns.looksSlash("hearthnight")
+        check(palDb.palette, "ember", "#80 precondition: hearthnight preset active")
+        simulateApplyTheme("palettes_spitfire", {
+            "windowTintColor", "accent", "accentColor", "accentGradient",
+            "borderColor", "shadowColor", "windowTint", "borderPx", "cornerPx",
+            "shadowPx", "heavyBorder", "gradientBorder",
+        })
+        check(palDb.palette, "off", "#80 ApplyTheme (Novelty) cleanly lifts active Core Palettes colour")
+        check(themeInUse("palettes_spitfire"), true, "#80 Spitfire settings match ThemeInUse after ApplyTheme")
+
+        -- Reset Colours, Restore Daylight, and Undo continue to work safely after ApplyTheme
+        ns.restoreColoursOnly()
+        check(palDb.palette, "off", "#80 Reset Colours succeeds safely after ApplyTheme")
+        ns.restoreDaylightFull()
+        check(userRestored(), true, "#80 Restore Daylight restores Looks snapshot safely after ApplyTheme")
+        local uState, uAcc, uChar = { current = "off" }, {}, {}
+        ns.choosePalette(uState, uAcc, uChar, "ember", false)
+        ns.choosePalette(uState, uAcc, uChar, "tide", false)
+        check(ns.undoPalette(uState, uAcc, uChar), "ember", "#80 Undo continues to work safely after ApplyTheme")
+
+        -- Restore general test fixtures
+        looksEnv.SlashCmdList.PALETTES("off")
+        ui.Style = prevStyle80
+        sets.general.accentGradient = prevGrad80
+        sets.general.windowTintColor = prevTint80
+        sets.general.accent = prevAccent80
+        sets.general.windowTint = prevWindowTint80
+    end
 
     -- Final cleanup
     ns.looksSlash("off")

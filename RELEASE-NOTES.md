@@ -1,15 +1,19 @@
-## Palettes v1.0.1
+## Palettes v1.1.0
 
-A quick revision patch formalizing spec-driven **Accent borders** and **Tinted shadows** defaults across Presets and Colours while preserving full user control for custom setups.
+Brings 8 curated flagship Palettes themes directly into DaylightUI 1.21+'s **General > Appearance > Themes** row (`my.AddTheme`) while keeping full UI recolouring, 3-stop gradients, XP/cast bar splits, and 9-layer frame presets in **Plugins > Palettes**.
 
-### Changed
-- **Core vs. Novelty Chrome Defaults:** All 12 **Core** presets explicitly set **Accent borders** and **Tinted shadows** to **off**, while all 8 **Novelty** presets set both to **on**.
-- **Spec-Driven Future Colours & Presets:** Added `paletteChromeSpec` and `themeChromeSpec` support so any future colour palette or preset can independently specify **Accent borders** and **Tinted shadows** on or off in its spec, with live staging preview.
-- **Full User Custom Override:** Users can still freely toggle **Accent borders** and **Tinted shadows** on or off at any time (staged or live) for custom setups.
+### Added
+- **8 Flagship Themes in General > Appearance > Themes (DaylightUI API 1.21+):**
+  - **Core (dark shell borders & black shadows):** **Ember**, **Alliance**, **Horde**, **Tide**, and **Dalaran**.
+  - **Novelty (accent borders & tinted shadows):** **Spitfire**, **Outrun**, and **Starlight**.
+  - Uses single-colour accents and strictly whitelisted General Look keys only (never touching fonts, text outline/shadow, window opacity, button glow, or frame layouts), and loads cleanly as a no-op on older DaylightUI builds.
+
+### Fixed
+- **Clean Theme Card Interop:** Clicking a theme card in **General > Appearance > Themes** while a Palettes colour or preset is active cleanly lifts Palettes without conflicting with overrides or breaking `Reset Colours`, `Restore Daylight`, or `Undo`.
 
 ### Install or update
-1. You need DaylightUI installed first (v2.4.5+ recommended for all new features).
-2. Download **Palettes-v1.0.1.zip** below.
+1. You need DaylightUI installed first (v2.5.6+ / API 1.21+ recommended for General > Appearance > Themes).
+2. Download **Palettes-v1.1.0.zip** below.
 3. Unzip it into `Interface/AddOns`, replacing your old `Palettes` folder.
 4. In game, type `/reload`.
 
