@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.0] - 2026-12-01
+
+### Added
+- **DaylightUI 1.21+ General > Appearance > Themes (`my.AddTheme`):** Registered 8 curated flagship Palettes themes directly in DaylightUI's **General > Appearance > Themes** showcase row (guarded behind `if type(view.AddTheme) == "function"` for backward compatibility with older DaylightUI builds):
+  - **5 Core themes** (`borderColor = "shell"`, `shadowColor = "black"`): **Ember**, **Alliance**, **Horde**, **Tide**, and **Dalaran**.
+  - **3 Novelty themes** (`borderColor = "accent"`, `shadowColor = "accent"`): **Spitfire**, **Outrun**, and **Starlight**.
+  - Uses single-colour custom accents (`accent = "custom"`, `accentColor = c2`) and strictly whitelisted General Look keys only (never modifying typography, opacity, glow, or frame/layout keys), with a clear tooltip note pointing players to **Plugins > Palettes** for full UI recolouring, gradients, XP/cast bar colours, and frame looks.
+
+### Fixed
+- **Appearance Theme Interop (`Palettes.lua`):** Hardened `lift()` and `onSettingRun()` so clicking any card in **General > Appearance > Themes** while a Palettes colour or preset is active cleanly lifts Palettes, forgets stale override handles, clears `accentBorders` / `tintedShadows` flags, and preserves `Reset Colours`, `Restore Daylight`, and `Undo` safety.
+
 ## [1.0.1] - 2026-11-30
 
 ### Changed
