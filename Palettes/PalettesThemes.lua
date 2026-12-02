@@ -58,52 +58,61 @@ end
 
 local WINDOW_MOTIONS = {
     {
+        -- Heavy anvil drop from above with a subtle bottom-out settle; drops down on close.
         key = "weighted",
         label = "Weighted",
         open = function(m, t)
-            local smooth = t * t * (3 - 2 * t)
-            m:Alpha(smooth)
-            m:Offset(0, 14 * (1 - t))
+            local inv = 1 - t
+            local settle = -5 * math.sin(t * math.pi) * inv
+            m:Alpha(clamp01(t * 1.45))
+            m:Offset(0, 64 * inv * inv + settle)
         end,
         close = function(m, t)
-            m:Alpha(1 - t)
-            m:Offset(0, -10 * t)
+            m:Alpha(clamp01((1 - t) ^ 1.35))
+            m:Offset(0, -52 * t * t)
         end,
     },
     {
+        -- Razor-sharp horizontal lock-in from the right; crisp retreat right on close.
         key = "crisp",
         label = "Crisp",
         open = function(m, t)
-            m:Alpha(clamp01(t * 1.35))
-            m:Offset(0, -6 * (1 - t))
+            local inv = 1 - t
+            m:Alpha(clamp01(t * 2.5))
+            m:Offset(48 * inv * inv, 0)
         end,
         close = function(m, t)
-            m:Alpha(clamp01(1 - t * 1.25))
-            m:Offset(0, -4 * t)
+            m:Alpha(clamp01(1 - t * 1.6))
+            m:Offset(36 * t * t, 0)
         end,
     },
     {
+        -- Wide arcade/HUD sweep from the left with slight overshoot; exits right on close.
         key = "swoop",
         label = "Swoop",
         open = function(m, t)
-            m:Alpha(t)
-            m:Offset(-28 * (1 - t), 0)
+            local inv = 1 - t
+            local overshoot = 6 * math.sin(t * math.pi) * inv
+            m:Alpha(clamp01(t * 1.25))
+            m:Offset(-90 * inv + overshoot, -16 * inv)
         end,
         close = function(m, t)
-            m:Alpha(1 - t)
-            m:Offset(18 * t, -6 * t)
+            m:Alpha(clamp01(1 - t))
+            m:Offset(72 * t, -14 * t)
         end,
     },
     {
+        -- Ethereal rising float with gentle sway; dissolves upward on close.
         key = "drift",
         label = "Drift",
         open = function(m, t)
-            m:Alpha(math.sin(t * math.pi * 0.5))
-            m:Offset(0, -18 * (1 - t))
+            local inv = 1 - t
+            m:Alpha(clamp01(math.sin(t * math.pi * 0.5)))
+            m:Offset(14 * math.sin(inv * math.pi), -54 * inv)
         end,
         close = function(m, t)
-            m:Alpha(math.cos(t * math.pi * 0.5))
-            m:Offset(0, 12 * t)
+            m:Alpha(clamp01(math.cos(t * math.pi * 0.5)))
+            m:Offset(-10 * math.sin(t * math.pi), 44 * t)
         end,
     },
 }
