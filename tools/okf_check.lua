@@ -10,6 +10,8 @@
 --      and active assertions in tools/palettes_check.lua.
 --   5. CI inventory parity between knowledge/foundation/ and PalettesColors.lua /
 --      PalettesLooks.lua (palette counts, 8 Looks categories, Core/Novelty presets).
+--   6. Root AGENTS.md presence and routing links to knowledge/index.md and
+--      knowledge/foundation/boundaries.md.
 
 local failures = {}
 
@@ -401,6 +403,19 @@ else
     end
 end
 
+-- 5. Verify root AGENTS.md presence and routing links
+local agentsText = readAll("AGENTS.md")
+if not agentsText then
+    fail("missing root AGENTS.md pointer")
+else
+    if not agentsText:find("knowledge/index.md", 1, true) then
+        fail("AGENTS.md missing routing link to knowledge/index.md")
+    end
+    if not agentsText:find("knowledge/foundation/boundaries.md", 1, true) then
+        fail("AGENTS.md missing routing link to knowledge/foundation/boundaries.md")
+    end
+end
+
 if #failures > 0 then
     for i = 1, #failures do
         io.stderr:write("FAIL: " .. failures[i] .. "\n")
@@ -409,6 +424,6 @@ if #failures > 0 then
 end
 
 print(string.format(
-    "CSDM + OKF check passed: %d knowledge files, %d CSDM refs, %d internal links, 4/4 colour thresholds, %d palettes, 8 Looks categories, %d presets verified.",
+    "CSDM + OKF check passed: %d knowledge files, %d CSDM refs, %d internal links, 4/4 colour thresholds, %d palettes, 8 Looks categories, %d presets, and AGENTS.md verified.",
     #files, csdmLinkCount, linkCount, paletteCount, presetCount
 ))
