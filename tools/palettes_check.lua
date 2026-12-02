@@ -4399,10 +4399,10 @@ do
         }
         check(ns.registerAppearanceThemes(minimalView), 8, "#80 minimal AddTheme-only registers 8 themes")
         check(fallbackReg.palettes_ember.settings.accent, "custom", "#80 fallback accent = custom without AddAccent")
-        check(fallbackReg.palettes_ember.settings.shellStyle, nil, "#80 fallback omits shellStyle without AddShellStyle")
+        check(fallbackReg.palettes_ember.settings.shellStyle, "daylight", "#80 fallback keeps native shellStyle = daylight")
         check(fallbackReg.palettes_ember.settings.windowMotion, nil, "#80 fallback omits windowMotion without AddWindowMotion")
         check(fallbackReg.palettes_ember.settings.buttonGlow, "breathe", "#80 fallback uses built-in fallbackGlow without AddGlowStyle")
-        check(fallbackReg.palettes_ember.settings.soundKinds.toggles, "soft", "#80 fallback uses soft sounds without AddSoundSet")
+        check(fallbackReg.palettes_ember.settings.soundKinds.toggles, "soft", "#80 fallback uses soft sounds")
 
         -- 3. Full-stack registration with all 1.9 / 1.20 / 1.21 companion APIs
         local registered, regOrder = {}, {}
@@ -4450,9 +4450,9 @@ do
         check(#regOrder, 8, "#80 AddTheme called 8 times")
         check(#accentOrder, 8, "#80 AddAccent called 8 times")
         check(#motionOrder, 4, "#80 AddWindowMotion called 4 times")
-        check(#shellOrder, 3, "#80 AddShellStyle called 3 times")
+        check(#shellOrder, 0, "#80 AddShellStyle not called (native daylight shell preserves slanted frames & rounded borders)")
         check(#glowOrder, 3, "#80 AddGlowStyle called 3 times")
-        check(#soundOrder, 4, "#80 AddSoundSet called 4 times")
+        check(#soundOrder, 0, "#80 AddSoundSet not called (DaylightUI default soft sounds kept)")
 
         -- 3a. Verify every WindowMotion callback executes cleanly and stays within bounds
         for i = 1, #motionOrder do
@@ -4476,47 +4476,7 @@ do
             end
         end
 
-        -- 3b. Verify every ShellStyle callback executes cleanly (normal and secret nil w/h)
-        local validHide = { border = true, band = true, shadow = true, background = true, bevel = true }
-        local function makeMockLayer()
-            local layer = {}
-            function layer:CreateTexture()
-                return {
-                    ClearAllPoints = function() end,
-                    SetPoint = function() end,
-                    SetHeight = function() end,
-                    SetWidth = function() end,
-                    SetSize = function() end,
-                    SetColorTexture = function() end,
-                    Show = function() end,
-                }
-            end
-            return layer
-        end
-        for i = 1, #shellOrder do
-            local k = shellOrder[i]
-            local sSpec = shells[k]
-            check(sSpec.lean, false, "#80 shell " .. k .. " keeps lean = false for combat-safe aura icons")
-            for _, hPiece in ipairs(sSpec.hide or {}) do
-                check(validHide[hPiece], true, "#80 shell " .. k .. " hide piece valid: " .. tostring(hPiece))
-            end
-            local layer = makeMockLayer()
-            local okNorm, errNorm = pcall(sSpec.layout, layer, {
-                borderPx = 2, cornerPx = 4, shadowPx = 4,
-                border = { 0.8, 0.5, 0.2, 1 }, band = { 0.3, 0.2, 0.1, 1 },
-                shadow = { 0, 0, 0, 0.4 }, background = { 0.1, 0.1, 0.1, 0.9 },
-                w = 240, h = 120,
-            })
-            check(okNorm, true, "#80 shell " .. k .. " normal layout ok: " .. tostring(errNorm))
-            local okSecret, errSecret = pcall(sSpec.layout, layer, {
-                borderPx = 2, cornerPx = 4, shadowPx = 4,
-                border = { 0.8, 0.5, 0.2, 1 }, band = { 0.3, 0.2, 0.1, 1 },
-                w = nil, h = nil,
-            })
-            check(okSecret, true, "#80 shell " .. k .. " secret nil w/h layout ok: " .. tostring(errSecret))
-        end
-
-        -- 3c. Verify every GlowStyle callback executes cleanly
+        -- 3b. Verify every GlowStyle callback executes cleanly
         for i = 1, #glowOrder do
             local k = glowOrder[i]
             local gSpec = glows[k]
@@ -4534,73 +4494,54 @@ do
             check(draws > 0, true, "#80 glow " .. k .. " emits glow primitives")
         end
 
-        -- 3d. Verify every SoundSet uses valid DaylightUI sound names and numeric FileDataIDs
-        local validSoundNames = {
-            open = true, close = true, click = true, toggle = true, dismiss = true,
-            snap = true, spend = true, refund = true, apply = true, done = true, gone = true,
-        }
-        for i = 1, #soundOrder do
-            local k = soundOrder[i]
-            local ss = sounds[k]
-            local nSounds = 0
-            for sName, fileId in pairs(ss.sounds) do
-                check(validSoundNames[sName], true, "#80 soundSet " .. k .. " valid sound name " .. tostring(sName))
-                check(type(fileId) == "number" and fileId > 0, true, "#80 soundSet " .. k .. "." .. sName .. " numeric FileDataID")
-                nSounds = nSounds + 1
-            end
-            check(nSounds > 0, true, "#80 soundSet " .. k .. " has at least one sound")
-        end
-
-        -- 3e. Verify dynamic plugin name prefixing (PalettesTest side-by-side isolation)
+        -- 3c. Verify dynamic plugin name prefixing (PalettesTest side-by-side isolation)
         local testPrefixReg = {}
         local testNameView = {
             name = "PalettesTest",
             AddAccent = function() return true end,
             AddWindowMotion = function() return true end,
-            AddShellStyle = function() return true end,
             AddGlowStyle = function() return true end,
-            AddSoundSet = function() return true end,
             AddTheme = function(key, def) testPrefixReg[key] = def; return true end,
         }
         check(ns.registerAppearanceThemes(testNameView), 8, "#80 PalettesTest registers 8 themes")
         check(testPrefixReg.palettes_ember.settings.accent, "PalettesTest:ember", "#80 PalettesTest prefixes accent")
-        check(testPrefixReg.palettes_ember.settings.shellStyle, "PalettesTest:forged", "#80 PalettesTest prefixes shellStyle")
+        check(testPrefixReg.palettes_ember.settings.shellStyle, "daylight", "#80 PalettesTest keeps native shellStyle")
         check(testPrefixReg.palettes_ember.settings.windowMotion, "PalettesTest:weighted", "#80 PalettesTest prefixes windowMotion")
         check(testPrefixReg.palettes_ember.settings.buttonGlow, "PalettesTest:hearth", "#80 PalettesTest prefixes buttonGlow")
-        check(testPrefixReg.palettes_ember.settings.soundKinds.toggles, "PalettesTest:hearth", "#80 PalettesTest prefixes soundKinds")
+        check(testPrefixReg.palettes_ember.settings.soundKinds.toggles, "soft", "#80 PalettesTest keeps soft sounds")
 
         local expectedThemes = {
             { key = "palettes_ember", label = "Ember", palette = "ember", category = "core",
               accent = "Palettes:ember", font = "fira", barTexture = "grain",
-              shellStyle = "Palettes:forged", windowMotion = "Palettes:weighted", buttonGlow = "Palettes:hearth",
+              shellStyle = "daylight", windowMotion = "Palettes:weighted", buttonGlow = "Palettes:hearth",
               borderPx = 2, cornerPx = 5, shadowPx = 6 },
             { key = "palettes_alliance", label = "Alliance", palette = "sapphire-crown", category = "core",
               accent = "Palettes:alliance", font = "barlow", barTexture = "brushed",
-              shellStyle = "Palettes:etched", windowMotion = "Palettes:crisp", buttonGlow = "shine",
+              shellStyle = "daylight", windowMotion = "Palettes:crisp", buttonGlow = "shine",
               borderPx = 2, cornerPx = 4, shadowPx = 5 },
             { key = "palettes_horde", label = "Horde", palette = "ironbanner", category = "core",
               accent = "Palettes:horde", font = "russo", barTexture = "grain",
-              shellStyle = "Palettes:forged", windowMotion = "Palettes:weighted", buttonGlow = "Palettes:hearth",
+              shellStyle = "daylight", windowMotion = "Palettes:weighted", buttonGlow = "Palettes:hearth",
               borderPx = 3, cornerPx = 2, shadowPx = 6 },
             { key = "palettes_tidemark", label = "Tide", palette = "tide", category = "core",
               accent = "Palettes:tidemark", font = "lato", barTexture = "silk",
-              shellStyle = "Palettes:etched", windowMotion = "Palettes:crisp", buttonGlow = "breathe",
+              shellStyle = "daylight", windowMotion = "Palettes:crisp", buttonGlow = "breathe",
               borderPx = 1, cornerPx = 2, shadowPx = 0 },
             { key = "palettes_kirintor", label = "Dalaran", palette = "kirintor", category = "core",
               accent = "Palettes:kirintor", font = "poppins", barTexture = "glass",
-              shellStyle = "Palettes:etched", windowMotion = "Palettes:drift", buttonGlow = "Palettes:stardust",
+              shellStyle = "daylight", windowMotion = "Palettes:drift", buttonGlow = "Palettes:stardust",
               borderPx = 2, cornerPx = 6, shadowPx = 4 },
             { key = "palettes_spitfire", label = "Spitfire", palette = "spitfire", category = "novelty",
               accent = "Palettes:spitfire", font = "russo", barTexture = "slant",
-              shellStyle = "Palettes:brackets", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:scanline",
+              shellStyle = "daylight", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:scanline",
               borderPx = 3, cornerPx = 4, shadowPx = 5 },
             { key = "palettes_outrun", label = "Outrun", palette = "outrun", category = "novelty",
               accent = "Palettes:outrun", font = "chakra", barTexture = "glass",
-              shellStyle = "Palettes:brackets", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:scanline",
+              shellStyle = "daylight", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:scanline",
               borderPx = 2, cornerPx = 6, shadowPx = 4 },
             { key = "palettes_starlight", label = "Starlight", palette = "starlight", category = "novelty",
               accent = "Palettes:starlight", font = "poppins", barTexture = "tube",
-              shellStyle = "Palettes:brackets", windowMotion = "Palettes:drift", buttonGlow = "Palettes:stardust",
+              shellStyle = "daylight", windowMotion = "Palettes:drift", buttonGlow = "Palettes:stardust",
               borderPx = 2, cornerPx = 8, shadowPx = 4 },
         }
 
