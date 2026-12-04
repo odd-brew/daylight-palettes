@@ -115,6 +115,20 @@ local WINDOW_MOTIONS = {
             m:Offset(-10 * math.sin(t * math.pi), 44 * t)
         end,
     },
+    {
+        -- Instant CRT/terminal lock-in with minimal vertical micro-step.
+        key = "snap",
+        label = "Snap",
+        open = function(m, t)
+            local inv = 1 - t
+            m:Alpha(clamp01(t * 3.5))
+            m:Offset(0, -10 * inv * inv)
+        end,
+        close = function(m, t)
+            m:Alpha(clamp01(1 - t * 2.8))
+            m:Offset(0, 8 * t * t)
+        end,
+    },
 }
 
 -- ---------------------------------------------------------------------
@@ -157,17 +171,76 @@ local GLOW_STYLES = {
             g:Light(opp, size * (0.70 + 0.25 * (1 - pulse)), lo, 0.70)
         end,
     },
+    {
+        key = "caustic",
+        label = "Caustic",
+        lap = 2.4,
+        draw = function(g, at, lo, hi, size)
+            local wave = 0.40 + 0.50 * (0.5 + 0.5 * math.sin(at * math.pi * 2))
+            local opp = (at + 0.33) % 1
+            g:Edge(2, 0, 1, wave * 0.70, wave, lo, hi)
+            g:Edge(4, 0, 1, wave, wave * 0.70, hi, lo)
+            g:Trail(at, 0.18, 0.80, lo, hi)
+            g:Light(opp, size * 0.95, hi, 0.85)
+        end,
+    },
+    {
+        key = "marquee",
+        label = "Marquee Bulbs",
+        lap = 2.0,
+        draw = function(g, at, lo, hi, size)
+            for i = 0, 3 do
+                local pos = (at + i * 0.25) % 1
+                local bright = (i % 2 == 0) and 0.95 or 0.65
+                local col = (i % 2 == 0) and hi or lo
+                g:Light(pos, size * 0.75, col, bright)
+            end
+        end,
+    },
 }
 
 -- ---------------------------------------------------------------------
--- 3. Complete Appearance Theme Definitions (5 Core + 3 Novelty)
+-- 3. Companion Unit-Frame Styles (DaylightUI API 1.8: view.AddFrameStyle)
+-- Native DaylightUI frame pieces (no StandIn, no hooks, combat-safe).
+-- ---------------------------------------------------------------------
+
+local FRAME_STYLES = {
+    {
+        key = "slimline",
+        label = "Slimline",
+        desc = "Slimline: a compact bar with the name row above it and a hairline power line underneath.",
+        row = true,
+        line = true,
+        ring = 0.50,
+        sizes = {
+            player = { height = 22, powerHeight = 4, tabHeight = 14 },
+            target = { height = 22, powerHeight = 4, tabHeight = 14 },
+            party = { height = 18, powerHeight = 3, tabHeight = 12, spacing = 38 },
+        },
+    },
+    {
+        key = "crest",
+        label = "Crest",
+        desc = "Crest: a balanced framed bar with a crisp top name row and centered portrait ring.",
+        row = true,
+        line = false,
+        ring = 0.56,
+        sizes = {
+            player = { height = 30, powerHeight = 8, tabHeight = 15 },
+            target = { height = 30, powerHeight = 8, tabHeight = 15 },
+        },
+    },
+}
+
+-- ---------------------------------------------------------------------
+-- 4. Complete Appearance Theme Definitions (8 Core + 8 Novelty)
 -- Uses DaylightUI's native shellStyle = "daylight" so rounded corners,
 -- accent/gradient borders, tinted shadows, and slanted unit frames/nameplates
 -- all align natively.
 -- ---------------------------------------------------------------------
 
 local APPEARANCE_THEMES = {
-    -- 5 Core themes
+    -- 8 Core themes (first 5 preserved in original order for stability)
     {
         key = "palettes_ember", palette = "ember", category = "core",
         accentKey = "ember",
@@ -233,7 +306,7 @@ local APPEARANCE_THEMES = {
         heavyBorder = false, gradientBorder = true,
         desc = "Arcane violet stone, glass bars, drifting windows, gradient borders, and stardust glow.",
     },
-    -- 3 Novelty themes
+    -- 3 Original Novelty themes (preserved in original order for stability)
     {
         key = "palettes_spitfire", palette = "spitfire", category = "novelty",
         accentKey = "spitfire",
@@ -273,16 +346,141 @@ local APPEARANCE_THEMES = {
         heavyBorder = false, gradientBorder = true,
         desc = "Starry midnight indigo, tube bars, rose-gold gradient borders, tinted shadows, drifting windows, and stardust glow.",
     },
+    -- 3 Expanded Core themes
+    {
+        key = "palettes_gilded", palette = "gilded", category = "core",
+        accentKey = "gilded",
+        font = "archivo", gameText = false, textOutline = "OUTLINE", textShadow = true,
+        barTexture = "brushed", barBack = "daylight", windowBar = "general", windowBack = "general",
+        windowMotion = "weighted",
+        buttonGlow = "shine", customGlow = false,
+        borderColor = "shell", shadowColor = "black",
+        borderPx = 2, cornerPx = 3, shadowPx = 5,
+        borderAlpha = 1.0, shadowAlpha = 0.40, windowAlpha = 0.90,
+        heavyBorder = false, gradientBorder = true,
+        desc = "Obsidian and burnished gold, brushed bars, Archivo Narrow type, weighted motion, and warm shine glow.",
+    },
+    {
+        key = "palettes_pine", palette = "pine", category = "core",
+        accentKey = "pine",
+        font = "inter", gameText = false, textOutline = "OUTLINE", textShadow = true,
+        barTexture = "silk", barBack = "daylight", windowBar = "general", windowBack = "general",
+        windowMotion = "drift",
+        buttonGlow = "breathe", customGlow = false,
+        borderColor = "shell", shadowColor = "black",
+        borderPx = 1, cornerPx = 6, shadowPx = 4,
+        borderAlpha = 0.95, shadowAlpha = 0.34, windowAlpha = 0.88,
+        heavyBorder = false, gradientBorder = false,
+        desc = "Deep evergreen slate, silk bars, Inter type, soft rounded corners, drifting motion, and breathing glow.",
+    },
+    {
+        key = "palettes_dusk", palette = "dusk", category = "core",
+        accentKey = "dusk",
+        font = "atkinson", gameText = false, textOutline = "OUTLINE", textShadow = true,
+        barTexture = "tube", barBack = "daylight", windowBar = "general", windowBack = "general",
+        windowMotion = "crisp",
+        buttonGlow = "stardust", customGlow = true, fallbackGlow = "twinkle",
+        borderColor = "shell", shadowColor = "black",
+        borderPx = 1, cornerPx = 5, shadowPx = 3,
+        borderAlpha = 0.95, shadowAlpha = 0.32, windowAlpha = 0.88,
+        heavyBorder = false, gradientBorder = false,
+        desc = "Soft twilight charcoal, tube bars, Atkinson Hyperlegible type, crisp motion, and subtle stardust glow.",
+    },
+    -- 5 Expanded Novelty themes (completing all 8 castGradient palettes)
+    {
+        key = "palettes_mutagen", palette = "mutagen", category = "novelty",
+        accentKey = "mutagen",
+        font = "chakra", gameText = false, textOutline = "OUTLINE", textShadow = true,
+        barTexture = "slant", barBack = "daylight", windowBar = "general", windowBack = "general",
+        windowMotion = "swoop",
+        buttonGlow = "caustic", customGlow = true, fallbackGlow = "comet",
+        borderColor = "accent", shadowColor = "accent",
+        borderPx = 2, cornerPx = 3, shadowPx = 5,
+        borderAlpha = 1.0, shadowAlpha = 0.44, windowAlpha = 0.90,
+        heavyBorder = true, gradientBorder = true,
+        desc = "Alchemical fel darks, slant bars, Chakra tech type, heavy acid-gradient borders, swoop motion, and caustic glow.",
+    },
+    {
+        key = "palettes_brazier", palette = "brazier", category = "novelty",
+        accentKey = "brazier",
+        font = "russo", gameText = false, textOutline = "THICKOUTLINE", textShadow = true,
+        barTexture = "grain", barBack = "daylight", windowBar = "general", windowBack = "general",
+        windowMotion = "weighted",
+        buttonGlow = "hearth", customGlow = true, fallbackGlow = "breathe",
+        borderColor = "accent", shadowColor = "accent",
+        borderPx = 3, cornerPx = 2, shadowPx = 6,
+        borderAlpha = 1.0, shadowAlpha = 0.46, windowAlpha = 0.92,
+        heavyBorder = true, gradientBorder = true,
+        desc = "Forge-coal charcoal, grain bars, Russo bold type, heavy molten-copper borders, weighted motion, and hearth pulse glow.",
+    },
+    {
+        key = "palettes_marquee", palette = "marquee", category = "novelty",
+        accentKey = "marquee",
+        font = "barlow", gameText = false, textOutline = "OUTLINE", textShadow = true,
+        barTexture = "tube", barBack = "daylight", windowBar = "general", windowBack = "general",
+        windowMotion = "swoop",
+        buttonGlow = "marquee", customGlow = true, fallbackGlow = "shine",
+        borderColor = "accent", shadowColor = "accent",
+        borderPx = 2, cornerPx = 6, shadowPx = 5,
+        borderAlpha = 1.0, shadowAlpha = 0.42, windowAlpha = 0.88,
+        heavyBorder = false, gradientBorder = true,
+        desc = "Cinema velvet darks, tube bars, Barlow Condensed type, warm gold-gradient borders, swoop motion, and marquee bulb glow.",
+    },
+    {
+        key = "palettes_alembic", palette = "alembic", category = "novelty",
+        accentKey = "alembic",
+        font = "poppins", gameText = false, textOutline = "OUTLINE", textShadow = true,
+        barTexture = "glass", barBack = "daylight", windowBar = "general", windowBack = "general",
+        windowMotion = "drift",
+        buttonGlow = "caustic", customGlow = true, fallbackGlow = "twinkle",
+        borderColor = "accent", shadowColor = "accent",
+        borderPx = 2, cornerPx = 7, shadowPx = 4,
+        borderAlpha = 1.0, shadowAlpha = 0.40, windowAlpha = 0.86,
+        heavyBorder = false, gradientBorder = true,
+        desc = "Apothecary indigo glass, Poppins type, emerald-gradient borders, tinted shadows, drifting motion, and caustic glow.",
+    },
+    {
+        key = "palettes_console", palette = "console", category = "novelty",
+        accentKey = "console",
+        font = "expressway", gameText = false, textOutline = "OUTLINE", textShadow = true,
+        barTexture = "silk", barBack = "daylight", windowBar = "general", windowBack = "general",
+        windowMotion = "snap",
+        buttonGlow = "scanline", customGlow = true, fallbackGlow = "comet",
+        borderColor = "accent", shadowColor = "accent",
+        borderPx = 1, cornerPx = 0, shadowPx = 3,
+        borderAlpha = 1.0, shadowAlpha = 0.36, windowAlpha = 0.90,
+        heavyBorder = false, gradientBorder = true,
+        desc = "Phosphor CRT terminal, silk bars, crisp square corners, Expressway type, instant snap motion, and scanline glow.",
+    },
 }
 
 ns.appearanceThemes = APPEARANCE_THEMES
 ns.appearanceThemeAllowedKeys = APPEARANCE_THEME_ALLOWED_KEYS
 ns.appearanceWindowMotions = WINDOW_MOTIONS
 ns.appearanceGlowStyles = GLOW_STYLES
+ns.appearanceFrameStyles = FRAME_STYLES
+ns.appearanceThemePluginName = "Palettes"
 
 local function pluginPrefix(view)
     local name = type(view) == "table" and type(view.name) == "string" and view.name ~= "" and view.name or "Palettes"
     return name .. ":"
+end
+
+function ns.appearanceThemePaletteForAccent(accentVal, pluginName)
+    if type(accentVal) ~= "string" or accentVal == "" then return nil, nil end
+    local name = (type(pluginName) == "string" and pluginName ~= "") and pluginName or ns.appearanceThemePluginName or "Palettes"
+    local prefix = name .. ":"
+    if accentVal:sub(1, #prefix) ~= prefix then return nil, nil end
+    local accentKey = accentVal:sub(#prefix + 1)
+    if accentKey == "" then return nil, nil end
+    for i = 1, #APPEARANCE_THEMES do
+        local spec = APPEARANCE_THEMES[i]
+        if spec.accentKey == accentKey then
+            local p = type(ns.byId) == "table" and ns.byId[spec.palette] or nil
+            return p, spec
+        end
+    end
+    return nil, nil
 end
 
 function ns.buildAppearanceAccentStops(spec)
@@ -422,6 +620,20 @@ function ns.registerAppearanceThemes(view)
             if ok and added ~= false then glowCount = glowCount + 1 end
         end
         caps.glows = glowCount > 0
+    end
+
+    if type(view.AddFrameStyle) == "function" then
+        for i = 1, #FRAME_STYLES do
+            local fs = FRAME_STYLES[i]
+            pcall(view.AddFrameStyle, fs.key, {
+                label = fs.label,
+                desc = fs.desc,
+                row = fs.row == true,
+                line = fs.line == true,
+                ring = fs.ring,
+                sizes = fs.sizes,
+            })
+        end
     end
 
     if type(view.AddTheme) ~= "function" then return 0 end

@@ -4397,14 +4397,14 @@ do
                 return true
             end,
         }
-        check(ns.registerAppearanceThemes(minimalView), 8, "#80 minimal AddTheme-only registers 8 themes")
+        check(ns.registerAppearanceThemes(minimalView), 16, "#80 minimal AddTheme-only registers 16 themes")
         check(fallbackReg.palettes_ember.settings.accent, "custom", "#80 fallback accent = custom without AddAccent")
         check(fallbackReg.palettes_ember.settings.shellStyle, "daylight", "#80 fallback keeps native shellStyle = daylight")
         check(fallbackReg.palettes_ember.settings.windowMotion, nil, "#80 fallback omits windowMotion without AddWindowMotion")
         check(fallbackReg.palettes_ember.settings.buttonGlow, "breathe", "#80 fallback uses built-in fallbackGlow without AddGlowStyle")
         check(fallbackReg.palettes_ember.settings.soundKinds.toggles, "soft", "#80 fallback uses soft sounds")
 
-        -- 3. Full-stack registration with all 1.9 / 1.20 / 1.21 companion APIs
+        -- 3. Full-stack registration with all 1.8 / 1.9 / 1.20 / 1.21 companion APIs
         local registered, regOrder = {}, {}
         local accents, accentOrder = {}, {}
         local motions, motionOrder = {}, {}
@@ -4414,6 +4414,8 @@ do
 
         local mockView = {
             name = "Palettes",
+            _frameStyles = {},
+            _frameStyleOrder = {},
             AddAccent = function(key, spec)
                 accents[key] = spec
                 accentOrder[#accentOrder + 1] = key
@@ -4445,14 +4447,22 @@ do
                 return true
             end,
         }
+        mockView.AddFrameStyle = function(key, spec)
+            mockView._frameStyles[key] = spec
+            mockView._frameStyleOrder[#mockView._frameStyleOrder + 1] = key
+            return true
+        end
         local addedCount = ns.registerAppearanceThemes(mockView)
-        check(addedCount, 8, "#80 registers exactly 8 flagship themes")
-        check(#regOrder, 8, "#80 AddTheme called 8 times")
-        check(#accentOrder, 8, "#80 AddAccent called 8 times")
-        check(#motionOrder, 4, "#80 AddWindowMotion called 4 times")
+        check(addedCount, 16, "#80 registers exactly 16 flagship themes")
+        check(#regOrder, 16, "#80 AddTheme called 16 times")
+        check(#accentOrder, 16, "#80 AddAccent called 16 times")
+        check(#motionOrder, 5, "#80 AddWindowMotion called 5 times")
         check(#shellOrder, 0, "#80 AddShellStyle not called (native daylight shell preserves slanted frames & rounded borders)")
-        check(#glowOrder, 3, "#80 AddGlowStyle called 3 times")
+        check(#glowOrder, 5, "#80 AddGlowStyle called 5 times")
         check(#soundOrder, 0, "#80 AddSoundSet not called (DaylightUI default soft sounds kept)")
+        check(#mockView._frameStyleOrder, 2, "#80 AddFrameStyle called 2 times (slimline, crest)")
+        check(mockView._frameStyles.slimline and mockView._frameStyles.slimline.row and mockView._frameStyles.slimline.line, true, "#80 slimline frame style has row + line")
+        check(mockView._frameStyles.crest and mockView._frameStyles.crest.row and mockView._frameStyles.crest.line == false, true, "#80 crest frame style has row without line")
 
         -- 3a. Verify every WindowMotion callback executes cleanly and stays within bounds
         for i = 1, #motionOrder do
@@ -4503,7 +4513,7 @@ do
             AddGlowStyle = function() return true end,
             AddTheme = function(key, def) testPrefixReg[key] = def; return true end,
         }
-        check(ns.registerAppearanceThemes(testNameView), 8, "#80 PalettesTest registers 8 themes")
+        check(ns.registerAppearanceThemes(testNameView), 16, "#80 PalettesTest registers 16 themes")
         check(testPrefixReg.palettes_ember.settings.accent, "PalettesTest:ember", "#80 PalettesTest prefixes accent")
         check(testPrefixReg.palettes_ember.settings.shellStyle, "daylight", "#80 PalettesTest keeps native shellStyle")
         check(testPrefixReg.palettes_ember.settings.windowMotion, "PalettesTest:weighted", "#80 PalettesTest prefixes windowMotion")
@@ -4543,6 +4553,38 @@ do
               accent = "Palettes:starlight", font = "poppins", barTexture = "tube",
               shellStyle = "daylight", windowMotion = "Palettes:drift", buttonGlow = "Palettes:stardust",
               borderPx = 2, cornerPx = 8, shadowPx = 4 },
+            { key = "palettes_gilded", label = "Gilded", palette = "gilded", category = "core",
+              accent = "Palettes:gilded", font = "archivo", barTexture = "brushed",
+              shellStyle = "daylight", windowMotion = "Palettes:weighted", buttonGlow = "shine",
+              borderPx = 2, cornerPx = 3, shadowPx = 5 },
+            { key = "palettes_pine", label = "Pine", palette = "pine", category = "core",
+              accent = "Palettes:pine", font = "inter", barTexture = "silk",
+              shellStyle = "daylight", windowMotion = "Palettes:drift", buttonGlow = "breathe",
+              borderPx = 1, cornerPx = 6, shadowPx = 4 },
+            { key = "palettes_dusk", label = "Dusk", palette = "dusk", category = "core",
+              accent = "Palettes:dusk", font = "atkinson", barTexture = "tube",
+              shellStyle = "daylight", windowMotion = "Palettes:crisp", buttonGlow = "Palettes:stardust",
+              borderPx = 1, cornerPx = 5, shadowPx = 3 },
+            { key = "palettes_mutagen", label = "Mutagen", palette = "mutagen", category = "novelty",
+              accent = "Palettes:mutagen", font = "chakra", barTexture = "slant",
+              shellStyle = "daylight", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:caustic",
+              borderPx = 2, cornerPx = 3, shadowPx = 5 },
+            { key = "palettes_brazier", label = "Brazier", palette = "brazier", category = "novelty",
+              accent = "Palettes:brazier", font = "russo", barTexture = "grain",
+              shellStyle = "daylight", windowMotion = "Palettes:weighted", buttonGlow = "Palettes:hearth",
+              borderPx = 3, cornerPx = 2, shadowPx = 6 },
+            { key = "palettes_marquee", label = "Marquee", palette = "marquee", category = "novelty",
+              accent = "Palettes:marquee", font = "barlow", barTexture = "tube",
+              shellStyle = "daylight", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:marquee",
+              borderPx = 2, cornerPx = 6, shadowPx = 5 },
+            { key = "palettes_alembic", label = "Alembic", palette = "alembic", category = "novelty",
+              accent = "Palettes:alembic", font = "poppins", barTexture = "glass",
+              shellStyle = "daylight", windowMotion = "Palettes:drift", buttonGlow = "Palettes:caustic",
+              borderPx = 2, cornerPx = 7, shadowPx = 4 },
+            { key = "palettes_console", label = "Console", palette = "console", category = "novelty",
+              accent = "Palettes:console", font = "expressway", barTexture = "silk",
+              shellStyle = "daylight", windowMotion = "Palettes:snap", buttonGlow = "Palettes:scanline",
+              borderPx = 1, cornerPx = 0, shadowPx = 3 },
         }
 
         local allowedKeys = {
@@ -4703,6 +4745,128 @@ do
         ns.choosePalette(uState, uAcc, uChar, "ember", false)
         ns.choosePalette(uState, uAcc, uChar, "tide", false)
         check(ns.undoPalette(uState, uAcc, uChar), "ember", "#80 Undo continues to work safely after ApplyTheme")
+
+        -- 5. DaylightUI 2.6.2 (API 1.23+): Appearance Theme XP/cast bar sync + batch/table Overrides
+        ;(function()
+            -- 5a. Accent lookup helper (Core, Novelty, custom plugin name, non-Palettes accents)
+            local pEmber, sEmber = ns.appearanceThemePaletteForAccent("Palettes:ember")
+            check(pEmber and pEmber.id, "ember", "#2.6.2 appearanceThemePaletteForAccent resolves Core ember")
+            check(sEmber and sEmber.key, "palettes_ember", "#2.6.2 appearanceThemePaletteForAccent returns spec")
+            local pSpit, sSpit = ns.appearanceThemePaletteForAccent("Palettes:spitfire")
+            check(pSpit and pSpit.id, "spitfire", "#2.6.2 appearanceThemePaletteForAccent resolves Novelty spitfire")
+            check(sSpit and sSpit.key, "palettes_spitfire", "#2.6.2 appearanceThemePaletteForAccent returns spitfire spec")
+            local pTest = ns.appearanceThemePaletteForAccent("PalettesTest:outrun", "PalettesTest")
+            check(pTest and pTest.id, "outrun", "#2.6.2 appearanceThemePaletteForAccent honors custom pluginName")
+            check(ns.appearanceThemePaletteForAccent("daylight"), nil, "#2.6.2 ignores daylight accent")
+            check(ns.appearanceThemePaletteForAccent("custom"), nil, "#2.6.2 ignores custom accent")
+            check(ns.appearanceThemePaletteForAccent("OtherPlugin:ember"), nil, "#2.6.2 ignores other plugin prefix")
+
+            -- 5b. Mock API 1.23+ batch + table Override and Off
+            local prevMinor23 = ui.API.minor
+            local prevFor23 = ui.API.For
+            local prevOff23 = ui.API.Off
+            local cachedView23 = ui.API.For("Palettes")
+            local cachedLooksView23 = ui.API.For("Looks")
+            local prevViewOverride23 = type(cachedView23) == "table" and cachedView23.Override or nil
+            local prevLooksOverride23 = type(cachedLooksView23) == "table" and cachedLooksView23.Override or nil
+            local batchCalls, batchHeld = {}, {}
+            local function batchOverrideFn(scope, pathOrMap, val)
+                if type(pathOrMap) == "table" then
+                    local prev = {}
+                    for k, v in pairs(pathOrMap) do
+                        prev[k] = ui:Get(scope, k)
+                        ui:Set(scope, k, copyValue(v))
+                    end
+                    local h = { batch = true, scope = scope, prev = prev, map = copyValue(pathOrMap) }
+                    batchCalls[#batchCalls + 1] = h
+                    batchHeld[#batchHeld + 1] = h
+                    return h
+                end
+                local prevVal = ui:Get(scope, pathOrMap)
+                ui:Set(scope, pathOrMap, copyValue(val))
+                local h = { batch = false, scope = scope, path = pathOrMap, prev = prevVal }
+                batchCalls[#batchCalls + 1] = h
+                batchHeld[#batchHeld + 1] = h
+                return h
+            end
+            local batchView = { name = "Palettes", Override = batchOverrideFn }
+            ui.API.minor = 23
+            ui.API.For = function() return batchView end
+            if type(cachedView23) == "table" then cachedView23.Override = batchOverrideFn end
+            if type(cachedLooksView23) == "table" then cachedLooksView23.Override = batchOverrideFn end
+            ui.API.Off = function(h)
+                for i = #batchHeld, 1, -1 do
+                    if batchHeld[i] == h then
+                        table.remove(batchHeld, i)
+                        if h.batch then
+                            for k, oldV in pairs(h.prev) do ui:Set(h.scope, k, copyValue(oldV)) end
+                        else
+                            ui:Set(h.scope, h.path, copyValue(h.prev))
+                        end
+                        return
+                    end
+                end
+            end
+
+            sets.InfoPanel = sets.InfoPanel or {}
+            sets.InfoPanel["xp.color"] = "default"
+            sets.InfoPanel["xp.gradient"] = true
+            sets.InfoPanel["xp.customGradient.count"] = 2
+            sets.InfoPanel["xp.customGradient.c1"] = { 0.1, 0.2, 0.3 }
+            sets.InfoPanel["xp.customGradient.c2"] = { 0.2, 0.3, 0.4 }
+            sets.InfoPanel["xp.bankedColor"] = { 0.4, 0.5, 0.6 }
+            sets.InfoPanel["xp.restedColor"] = { 0.7, 0.8, 0.9 }
+            sets.UnitFrames["casts.fill"] = "solid"
+            sets.UnitFrames["casts.customGradient.count"] = 2
+            sets.UnitFrames["casts.customGradient.c1"] = { 0.3, 0.3, 0.3 }
+            sets.UnitFrames["casts.customGradient.c2"] = { 0.4, 0.4, 0.4 }
+            sets.UnitFrames["casts.customGradient.c3"] = { 0.5, 0.5, 0.5 }
+
+            -- Picking Spitfire Appearance Theme applies XP + cast bar gradients via 1.23 batch table Overrides
+            looksEnv.SlashCmdList.PALETTES("off")
+            batchCalls = {}
+            simulateApplyTheme("palettes_spitfire", { "accent", "accentColor", "windowTint", "windowTintColor" })
+            check(#batchCalls, 2, "#2.6.2 Spitfire Appearance Theme issues 2 batch Overrides (InfoPanel + UnitFrames)")
+            check(batchCalls[1].batch, true, "#2.6.2 XP bar uses 1.23 batch Override")
+            check(batchCalls[1].scope, "InfoPanel", "#2.6.2 XP bar targets InfoPanel")
+            check(type(batchCalls[1].map["xp.bankedColor"]), "table", "#2.6.2 XP batch passes bankedColor table")
+            check(type(batchCalls[1].map["xp.restedColor"]), "table", "#2.6.2 XP batch passes restedColor table")
+            check(type(batchCalls[1].map["xp.customGradient.c1"]), "table", "#2.6.2 XP batch passes c1 color table")
+            check(batchCalls[2].batch, true, "#2.6.2 cast bar uses 1.23 batch Override")
+            check(batchCalls[2].scope, "UnitFrames", "#2.6.2 cast bar targets UnitFrames")
+            check(batchCalls[2].map["casts.fill"], "customGradient", "#2.6.2 cast bar batch sets customGradient")
+            check(type(batchCalls[2].map["casts.customGradient.c1"]), "table", "#2.6.2 cast batch passes c1 color table")
+            check(ui:Get("InfoPanel", "xp.color"), "custom", "#2.6.2 Spitfire Theme activates custom XP colors")
+            check(ui:Get("UnitFrames", "casts.fill"), "customGradient", "#2.6.2 Spitfire Theme activates custom cast gradient")
+
+            -- Switching to Core Theme (Tidemark: XP colors only, no castGradient) updates XP and releases cast bar
+            batchCalls = {}
+            simulateApplyTheme("palettes_tidemark", { "accent", "accentColor", "windowTint", "windowTintColor" })
+            check(#batchCalls, 1, "#2.6.2 Tidemark Appearance Theme issues 1 batch Override (InfoPanel only)")
+            check(ui:Get("InfoPanel", "xp.color"), "custom", "#2.6.2 Tidemark Theme keeps custom XP colors")
+            check(ui:Get("UnitFrames", "casts.fill"), "solid", "#2.6.2 Tidemark Theme restores cast bar to solid")
+
+            -- Switching back to Daylight releases all Appearance Theme bar Overrides cleanly
+            ui:Set("general", "accent", "daylight")
+            check(#batchHeld, 0, "#2.6.2 switching to Daylight releases all held batch Overrides")
+            check(ui:Get("InfoPanel", "xp.color"), "default", "#2.6.2 switching to Daylight restores xp.color")
+            check(ui:Get("InfoPanel", "xp.bankedColor")[1], 0.4, "#2.6.2 switching to Daylight restores xp.bankedColor table")
+
+            -- 5c. PalettesLooks live preview uses 1.23 batch Override (1 UnitFrames handle instead of N)
+            batchCalls = {}
+            check(ns.BeginPreview("flagon"), true, "#2.6.2 BeginPreview(flagon) succeeds")
+            check(#batchCalls, 1, "#2.6.2 BeginPreview uses single 1.23 batch Override call")
+            check(batchCalls[1] and batchCalls[1].batch, true, "#2.6.2 BeginPreview passes table map to Override")
+            check(batchCalls[1] and batchCalls[1].scope, "UnitFrames", "#2.6.2 BeginPreview targets UnitFrames scope")
+            ns.RevertPreview()
+            check(#batchHeld, 0, "#2.6.2 RevertPreview releases batch Override handle cleanly")
+
+            if type(cachedView23) == "table" then cachedView23.Override = prevViewOverride23 end
+            if type(cachedLooksView23) == "table" then cachedLooksView23.Override = prevLooksOverride23 end
+            ui.API.minor = prevMinor23
+            ui.API.For = prevFor23
+            ui.API.Off = prevOff23
+        end)()
 
         -- Restore general test fixtures
         looksEnv.SlashCmdList.PALETTES("off")

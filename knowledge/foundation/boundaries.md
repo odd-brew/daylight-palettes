@@ -3,7 +3,7 @@ type: standard
 title: Architectural Boundaries & Retired Identifiers Policy
 okf_version: "0.3"
 status: active
-trust: human-attested
+trust: agent-drafted
 x-csdm-domain: foundation
 x-csdm-entity: policy
 x-owner: odd-brew
@@ -40,7 +40,7 @@ Unit-frame Looks and 9-layer Presets (`PalettesLooks.lua`) keep Neon/glow separa
 - **Excluded legacy Looks glow IDs:** `wick`, `draught`, `latch` remain retired in `PalettesLooks.lua` and `/looks`.
 - **Excluded nameplate key:** Never write `Nameplates.targetLight` (and never save a `targetLight` snapshot on new Presets or `PAL2` share imports).
 - **Legacy migration safety:** Legacy saved snapshots containing old `Looks:wick` / `Looks:draught` / `Looks:latch` values may only be restored during legacy cleanup, and `/looks wick` (or `draught` / `latch`) must never modify `general.buttonGlow` or `Nameplates.targetLight`.
-- **Appearance Theme glows:** `PalettesThemes.lua` may register procedural button glows via `view.AddGlowStyle` (`hearth`, `scanline`, `stardust`) and assign `buttonGlow` inside `view.AddTheme` specs.
+- **Appearance Theme glows:** `PalettesThemes.lua` may register procedural button glows via `view.AddGlowStyle` (`hearth`, `scanline`, `stardust`, `caustic`, `marquee`) and assign `buttonGlow` inside `view.AddTheme` specs.
 
 ---
 

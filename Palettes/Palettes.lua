@@ -435,10 +435,20 @@ local function refreshLook(target)
 end
 
 -- Overrides. Daylight puts the player's old value back when we release one,
--- when they edit that setting, and at logout. Color tables cannot be overridden.
+-- when they edit that setting, and at logout. API 1.23+ also supports table
+-- values (colors) and batch maps ({ [path] = value }) under one handle.
 local handles = {}
 
 local holdingIcon
+
+local function supportsBatchTableOverride()
+    local d = dui()
+    local api = type(d) == "table" and d.API
+    return type(api) == "table"
+        and api.major == 1
+        and type(api.minor) == "number"
+        and api.minor >= 23
+end
 
 local function override(path, value, scope, optional)
     local d = dui()
@@ -467,6 +477,37 @@ local function override(path, value, scope, optional)
     elseif not optional then
         skip("setting overrides")
     end
+end
+
+local function overrideBatch(scope, batchKey, map, optional)
+    if type(map) ~= "table" or next(map) == nil then return false end
+    local d = dui()
+    local api = type(d) == "table" and d.API
+    local off = type(api) == "table" and api.Off
+    for i = #handles, 1, -1 do
+        if handles[i].path == batchKey and (handles[i].scope or "general") == (scope or "general") then
+            local ref = handles[i].ref
+            table.remove(handles, i)
+            if type(off) == "function" then pcall(off, ref) end
+        end
+    end
+    if type(api) ~= "table" or type(api.For) ~= "function" then
+        if not optional then skip("setting overrides") end
+        return false
+    end
+    local view = api.For("Palettes")
+    if type(view) ~= "table" or type(view.Override) ~= "function" then
+        if not optional then skip("setting overrides") end
+        return false
+    end
+    local ok, handle = pcall(view.Override, scope or "general", map)
+    if ok and type(handle) == "table" then
+        handles[#handles + 1] = { ref = handle, path = batchKey, scope = scope or "general", batch = true }
+        return true
+    elseif not optional then
+        skip("setting overrides")
+    end
+    return false
 end
 
 local function release(path)
@@ -655,6 +696,10 @@ local function copyRgb(src)
     end
 end
 
+local XP_BATCH_KEY = "batch:xp"
+local CAST_BATCH_KEY = "batch:cast"
+local themeBarsActive = false
+
 local function restoreBarGradients()
     local d = dui()
     if type(barSnap) == "table" and type(d) == "table" and type(d.Get) == "function" then
@@ -676,7 +721,10 @@ local function restoreBarGradients()
         end
     end
     barSnap = nil
+    themeBarsActive = false
     holdingBarGradients = true
+    release(XP_BATCH_KEY)
+    release(CAST_BATCH_KEY)
     release("xp.gradient")
     release("xp.customGradient.count")
     release("xp.color")
@@ -698,33 +746,50 @@ local function syncBarGradients(p, map)
         end
     end
     local wantCast = type(p) == "table" and type(p.castGradient) == "table" and p.castGradient or nil
+    local useBatch = supportsBatchTableOverride()
 
     holdingBarGradients = true
     if wantXp then
-        local okG, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
-        local okB, xpBanked = pcall(d.Get, d, "InfoPanel", "xp.bankedColor")
-        local okR, xpRested = pcall(d.Get, d, "InfoPanel", "xp.restedColor")
-        if okG and type(xpGrad) == "table" then
-            barSnap = barSnap or {}
-            if not barSnap.xp then barSnap.xp = snapshotStops(xpGrad) end
-            writeStops(xpGrad, { wantXp.xp, wantXp.xp })
-        end
-        if okB and type(xpBanked) == "table" and wantXp.banked then
-            barSnap = barSnap or {}
-            if not barSnap.xpBanked then barSnap.xpBanked = copyRgb(xpBanked) end
-            writeRgb(xpBanked, wantXp.banked)
-        end
-        if okR and type(xpRested) == "table" and wantXp.rested then
-            barSnap = barSnap or {}
-            if not barSnap.xpRested then barSnap.xpRested = copyRgb(xpRested) end
-            writeRgb(xpRested, wantXp.rested)
-        end
-        if (okG and type(xpGrad) == "table") or (okB and type(xpBanked) == "table") or (okR and type(xpRested) == "table") then
-            override("xp.gradient", false, "InfoPanel", true)
-            override("xp.customGradient.count", 2, "InfoPanel", true)
-            override("xp.color", "custom", "InfoPanel", true)
+        if useBatch then
+            local xpMap = {
+                ["xp.gradient"] = false,
+                ["xp.customGradient.count"] = 2,
+                ["xp.color"] = "custom",
+            }
+            if wantXp.xp then
+                xpMap["xp.customGradient.c1"] = copyRgb(wantXp.xp)
+                xpMap["xp.customGradient.c2"] = copyRgb(wantXp.xp)
+            end
+            if wantXp.banked then xpMap["xp.bankedColor"] = copyRgb(wantXp.banked) end
+            if wantXp.rested then xpMap["xp.restedColor"] = copyRgb(wantXp.rested) end
+            overrideBatch("InfoPanel", XP_BATCH_KEY, xpMap, true)
+        else
+            local okG, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
+            local okB, xpBanked = pcall(d.Get, d, "InfoPanel", "xp.bankedColor")
+            local okR, xpRested = pcall(d.Get, d, "InfoPanel", "xp.restedColor")
+            if okG and type(xpGrad) == "table" then
+                barSnap = barSnap or {}
+                if not barSnap.xp then barSnap.xp = snapshotStops(xpGrad) end
+                writeStops(xpGrad, { wantXp.xp, wantXp.xp })
+            end
+            if okB and type(xpBanked) == "table" and wantXp.banked then
+                barSnap = barSnap or {}
+                if not barSnap.xpBanked then barSnap.xpBanked = copyRgb(xpBanked) end
+                writeRgb(xpBanked, wantXp.banked)
+            end
+            if okR and type(xpRested) == "table" and wantXp.rested then
+                barSnap = barSnap or {}
+                if not barSnap.xpRested then barSnap.xpRested = copyRgb(xpRested) end
+                writeRgb(xpRested, wantXp.rested)
+            end
+            if (okG and type(xpGrad) == "table") or (okB and type(xpBanked) == "table") or (okR and type(xpRested) == "table") then
+                override("xp.gradient", false, "InfoPanel", true)
+                override("xp.customGradient.count", 2, "InfoPanel", true)
+                override("xp.color", "custom", "InfoPanel", true)
+            end
         end
     else
+        release(XP_BATCH_KEY)
         if type(barSnap) == "table" then
             if barSnap.xp then
                 local ok, xpGrad = pcall(d.Get, d, "InfoPanel", "xp.customGradient")
@@ -748,15 +813,28 @@ local function syncBarGradients(p, map)
     end
 
     if wantCast then
-        local ok, castGrad = pcall(d.Get, d, "UnitFrames", "casts.customGradient")
-        if ok and type(castGrad) == "table" then
-            barSnap = barSnap or {}
-            if not barSnap.cast then barSnap.cast = snapshotStops(castGrad) end
-            writeStops(castGrad, wantCast)
-            override("casts.customGradient.count", #wantCast, "UnitFrames", true)
-            override("casts.fill", "customGradient", "UnitFrames", true)
+        if useBatch then
+            local castMap = {
+                ["casts.customGradient.count"] = #wantCast,
+                ["casts.fill"] = "customGradient",
+            }
+            for i = 1, math.min(3, #wantCast) do
+                local stop = copyRgb(wantCast[i])
+                if stop then castMap["casts.customGradient.c" .. i] = stop end
+            end
+            overrideBatch("UnitFrames", CAST_BATCH_KEY, castMap, true)
+        else
+            local ok, castGrad = pcall(d.Get, d, "UnitFrames", "casts.customGradient")
+            if ok and type(castGrad) == "table" then
+                barSnap = barSnap or {}
+                if not barSnap.cast then barSnap.cast = snapshotStops(castGrad) end
+                writeStops(castGrad, wantCast)
+                override("casts.customGradient.count", #wantCast, "UnitFrames", true)
+                override("casts.fill", "customGradient", "UnitFrames", true)
+            end
         end
     else
+        release(CAST_BATCH_KEY)
         if type(barSnap) == "table" and barSnap.cast then
             local ok, castGrad = pcall(d.Get, d, "UnitFrames", "casts.customGradient")
             if ok and type(castGrad) == "table" then writeStops(castGrad, barSnap.cast) end
@@ -767,6 +845,34 @@ local function syncBarGradients(p, map)
     end
     holdingBarGradients = false
 end
+
+local function syncAppearanceThemeBars()
+    if paintedId then return false end
+    if type(ns.appearanceThemePaletteForAccent) ~= "function" then return false end
+    local d = dui()
+    if type(d) ~= "table" or type(d.Get) ~= "function" then return false end
+    local okAcc, acc = pcall(d.Get, d, "general", "accent")
+    if not okAcc then return false end
+    local pluginName = ns.appearanceThemePluginName or "Palettes"
+    local api = type(d.API) == "table" and d.API or nil
+    if type(api) == "table" and type(api.For) == "function" then
+        local okV, v = pcall(api.For, "Palettes")
+        if okV and type(v) == "table" and type(v.name) == "string" and v.name ~= "" then
+            pluginName = v.name
+        end
+    end
+    local themePal = ns.appearanceThemePaletteForAccent(acc, pluginName)
+    if type(themePal) == "table" then
+        syncBarGradients(themePal, nil)
+        themeBarsActive = true
+        return true
+    elseif themeBarsActive then
+        restoreBarGradients()
+    end
+    return false
+end
+
+ns.syncAppearanceThemeBars = syncAppearanceThemeBars
 
 local function savedColors()
     if not snap then return end
@@ -1939,7 +2045,11 @@ function onSettingRun(scope, path)
         end
         return
     end
-    if scope ~= "general" or not paintedId then return end
+    if scope ~= "general" then return end
+    if not paintedId then
+        if path == "accent" then syncAppearanceThemeBars() end
+        return
+    end
     if path == "accent" and snap and d:Get("general", "accent") == snap.accent then
         forget("accent")
         return
@@ -1951,6 +2061,7 @@ function onSettingRun(scope, path)
     if path == "accent" or path == "accentColor" or path == "accentGradient"
         or path == "windowTint" or path == "windowTintColor" then
         lift(path)
+        syncAppearanceThemeBars()
     end
 end
 
@@ -3926,6 +4037,7 @@ local function onEnable(_, db)
     elseif hadLook and changed then
         apply("off")
     end
+    if not paintedId then syncAppearanceThemeBars() end
     if capped then say("Palettes: Custom base was darkened so text stays readable.") end
 end
 

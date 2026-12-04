@@ -2472,6 +2472,14 @@ local function overrideHost()
     end
 end
 
+local function supportsBatchOverride()
+    local api = apiOf()
+    return type(api) == "table"
+        and api.major == 1
+        and type(api.minor) == "number"
+        and api.minor >= 23
+end
+
 -- Only the player and target frames, and only their look keys. look.style and
 -- every other frame stay as they are.
 local function previewPairs(id, targets)
@@ -2500,13 +2508,21 @@ local previewBackendDefault = {
         local host = overrideHost()
         if not host then return nil end
         local list = previewPairs(id, targets)
+        if #list == 0 then return nil end
         local handles = {}
-        batch(function()
-            for i = 1, #list do
-                local ok, handle = pcall(host.Override, "UnitFrames", list[i][1], list[i][2])
-                if ok and type(handle) == "table" then handles[#handles + 1] = handle end
-            end
-        end)
+        if supportsBatchOverride() then
+            local map = {}
+            for i = 1, #list do map[list[i][1]] = list[i][2] end
+            local ok, handle = pcall(host.Override, "UnitFrames", map)
+            if ok and type(handle) == "table" then handles[1] = handle end
+        else
+            batch(function()
+                for i = 1, #list do
+                    local ok, handle = pcall(host.Override, "UnitFrames", list[i][1], list[i][2])
+                    if ok and type(handle) == "table" then handles[#handles + 1] = handle end
+                end
+            end)
+        end
         if #handles > 0 then return handles end
     end,
     revert = function(handles)
@@ -2570,16 +2586,38 @@ local function beginExtraPairs(key, pairsList)
     local host = overrideHost()
     if not host then return end
     local handles = {}
-    batch(function()
+    if supportsBatchOverride() then
+        local byScope, scopeOrder = {}, {}
         for i = 1, #pairsList do
             local scope, path, val = pairsList[i][1], pairsList[i][2], pairsList[i][3]
             local cur, okCur = readSetting(scope, path)
             if not okCur or cur ~= val then
-                local ok, handle = pcall(host.Override, scope, path, val)
-                if ok and type(handle) == "table" then handles[#handles + 1] = handle end
+                if not byScope[scope] then
+                    byScope[scope] = {}
+                    scopeOrder[#scopeOrder + 1] = scope
+                end
+                byScope[scope][path] = val
             end
         end
-    end)
+        batch(function()
+            for i = 1, #scopeOrder do
+                local scope = scopeOrder[i]
+                local ok, handle = pcall(host.Override, scope, byScope[scope])
+                if ok and type(handle) == "table" then handles[#handles + 1] = handle end
+            end
+        end)
+    else
+        batch(function()
+            for i = 1, #pairsList do
+                local scope, path, val = pairsList[i][1], pairsList[i][2], pairsList[i][3]
+                local cur, okCur = readSetting(scope, path)
+                if not okCur or cur ~= val then
+                    local ok, handle = pcall(host.Override, scope, path, val)
+                    if ok and type(handle) == "table" then handles[#handles + 1] = handle end
+                end
+            end
+        end)
+    end
     extraPreviewKey = key
     if #handles > 0 then extraPreviewHandles = handles end
 end

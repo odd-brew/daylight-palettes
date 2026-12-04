@@ -3,7 +3,7 @@ type: reference
 title: DaylightUI Upstream Technical Service
 okf_version: "0.3"
 status: active
-trust: human-attested
+trust: agent-drafted
 x-csdm-domain: manage-technical-services
 x-csdm-entity: technical-service
 x-owner: odd-brew
@@ -28,11 +28,12 @@ Palettes acquires its scoped API view via:
 local view = DaylightUI.API.For("Palettes")
 ```
 
-- **`view.Override(scope, path, value)`:** Applies a non-persistent session override to a DaylightUI setting (`scope = "general"` by default; `"InfoPanel"` for XP and cast bar gradient flags).
-  - Never mutates DaylightUI's saved database; releasing via `DaylightUI.API.Off(handle)`, logging out, or user edits cleanly restores the player's own value.
+- **`view.Override(scope, path, value)` / `view.Override(scope, map)` (API 1.23+ / DaylightUI 2.6.2+):** Applies a non-persistent session override to a DaylightUI setting (`scope = "general"` by default; `"InfoPanel"` and `"UnitFrames"` for XP/cast bar gradients and live Look previews).
+  - Never mutates DaylightUI's saved database; releasing via `DaylightUI.API.Off(handle)`, logging out, or user edits cleanly restores the player's own value (with crash-safe restoration and pre-login queueing on API 1.23+).
+  - On API `1.23+`, Palettes passes batch maps (`{ [path] = value, ... }`) including color tables (`xp.customGradient.c1/c2`, `xp.bankedColor`, `xp.restedColor`, `casts.customGradient.c1..c3`) under one handle per scope for both XP/cast bar gradients (`Palettes/Palettes.lua`) and live Look previews (`Palettes/PalettesLooks.lua`), falling back cleanly to `barSnap` and individual `Override` calls on older DaylightUI builds.
   - One plugin owns a given setting at a time.
 - **`DaylightUI.NotifyStyleChanged()`:** Triggered after chrome border/shadow or color changes so DaylightUI repaints affected shells.
-- **Full-Stack Appearance Themes (`Palettes/PalettesThemes.lua`, DaylightUI API 1.9 / 1.20 / 1.21+):** Guarded via `if type(view.AddTheme) == "function" and type(ns.registerAppearanceThemes) == "function"` so Palettes registers companion building blocks (`view.AddAccent` 3-stop gradients, `view.AddWindowMotion` 4 animations, `view.AddGlowStyle` 3 procedural button glows) and 8 complete flagship themes (**5 Core**: Ember, Alliance, Horde, Tide, Dalaran; **3 Novelty**: Spitfire, Outrun, Starlight) in **General > Appearance > Themes** across valid `THEME_KEYS` (colours, typography, bar textures, window motion, button glow, borders/shadows/opacity), while keeping `shellStyle = "daylight"` (for native rounded corners, gradient/accent borders, and slanted unit-frame/nameplate alignment) and DaylightUI's default `"soft"` sounds, and degrading cleanly on older DaylightUI builds.
+- **Full-Stack Appearance Themes (`Palettes/PalettesThemes.lua`, DaylightUI API 1.8 / 1.9 / 1.20 / 1.21 / 1.23+):** Guarded via `if type(view.AddTheme) == "function" and type(ns.registerAppearanceThemes) == "function"` so Palettes registers companion building blocks (`view.AddAccent` 16 3-stop gradients, `view.AddWindowMotion` 5 animations, `view.AddGlowStyle` 5 procedural button glows, `view.AddFrameStyle` 2 native unit-frame styles: `slimline`, `crest`) and 16 complete Appearance Themes (**8 Core**: Ember, Alliance, Horde, Tide, Dalaran, Gilded, Pine, Dusk; **8 Novelty**: Spitfire, Outrun, Starlight, Mutagen, Brazier, Marquee, Alembic, Console) in **General > Appearance > Themes** across valid `THEME_KEYS` (colours, typography, bar textures, window motion, button glow, borders/shadows/opacity), while keeping `shellStyle = "daylight"` (for native rounded corners, gradient/accent borders, and slanted unit-frame/nameplate alignment) and DaylightUI's default `"soft"` sounds, and degrading cleanly on older DaylightUI builds. When a Palettes Appearance Theme accent (`<plugin>:<accentKey>`) is active without a Palettes tab colour, `syncAppearanceThemeBars()` automatically pairs it with the palette's XP bar and optional cast bar gradient overrides and releases them cleanly when switching back to Daylight or another accent.
 - **No `hooksecurefunc`:** All runtime interaction uses DaylightUI's public API surface.
 
 ---
