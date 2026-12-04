@@ -730,6 +730,9 @@ local function restoreBarGradients()
     release("xp.color")
     release("casts.customGradient.count")
     release("casts.fill")
+    if type(ns.releaseAppearanceThemeFrameStyle) == "function" then
+        ns.releaseAppearanceThemeFrameStyle(d)
+    end
     holdingBarGradients = false
 end
 
@@ -861,9 +864,14 @@ local function syncAppearanceThemeBars()
             pluginName = v.name
         end
     end
-    local themePal = ns.appearanceThemePaletteForAccent(acc, pluginName)
+    local themePal, themeSpec = ns.appearanceThemePaletteForAccent(acc, pluginName)
     if type(themePal) == "table" then
         syncBarGradients(themePal, nil)
+        if type(ns.applyAppearanceThemeFrameStyle) == "function" then
+            holdingBarGradients = true
+            ns.applyAppearanceThemeFrameStyle(themeSpec, d, pluginName)
+            holdingBarGradients = false
+        end
         themeBarsActive = true
         return true
     elseif themeBarsActive then
@@ -2026,6 +2034,9 @@ function onSettingRun(scope, path)
     end
     if holdingBarGradients and (scope == "InfoPanel" or scope == "UnitFrames") then
         return
+    end
+    if scope == "UnitFrames" and type(ns.onAppearanceThemeUnitFrameSetting) == "function" then
+        ns.onAppearanceThemeUnitFrameSetting(path)
     end
     if (scope == "UnitFrames" or scope == "ActionBars" or scope == "Nameplates")
         and type(ns.onExternalSettingChanged) == "function" then

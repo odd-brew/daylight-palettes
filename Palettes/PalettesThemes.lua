@@ -206,44 +206,90 @@ local GLOW_STYLES = {
 
 local FRAME_STYLES = {
     {
+        key = "monolith",
+        label = "Monolith",
+        desc = "Monolith: a tall, heavy classic slab with framed name tab and deep inner power bar.",
+        row = false,
+        line = false,
+        sizes = {
+            player = { height = 54, powerHeight = 14, tabHeight = 19 },
+            target = { height = 54, powerHeight = 14, tabHeight = 19 },
+            focus = { height = 40, powerHeight = 10, tabHeight = 16 },
+            party = { height = 38, powerHeight = 10, tabHeight = 15, spacing = 46 },
+        },
+    },
+    {
+        key = "hairline",
+        label = "Hairline",
+        desc = "Hairline: ultra-minimal low-profile bar with bare name row above and 2px power thread underneath.",
+        row = true,
+        line = true,
+        ring = 0.36,
+        sizes = {
+            player = { height = 14, powerHeight = 2, tabHeight = 12 },
+            target = { height = 14, powerHeight = 2, tabHeight = 12 },
+            focus = { height = 12, powerHeight = 2, tabHeight = 11 },
+            party = { height = 12, powerHeight = 2, tabHeight = 11, spacing = 32 },
+        },
+    },
+    {
         key = "slimline",
         label = "Slimline",
-        desc = "Slimline: a compact bar with the name row above it and a hairline power line underneath.",
+        desc = "Slimline: a clean compact bar with bare name row above and crisp 4px power line underneath.",
         row = true,
         line = true,
         ring = 0.50,
         sizes = {
-            player = { height = 22, powerHeight = 4, tabHeight = 14 },
-            target = { height = 22, powerHeight = 4, tabHeight = 14 },
+            player = { height = 24, powerHeight = 4, tabHeight = 14 },
+            target = { height = 24, powerHeight = 4, tabHeight = 14 },
+            focus = { height = 20, powerHeight = 3, tabHeight = 13 },
             party = { height = 18, powerHeight = 3, tabHeight = 12, spacing = 38 },
         },
     },
     {
         key = "crest",
         label = "Crest",
-        desc = "Crest: a balanced framed bar with a crisp top name row and centered portrait ring.",
+        desc = "Crest: a portrait-forward RPG bar with bare top name row, inner power bar, and bold medallion ring.",
         row = true,
         line = false,
-        ring = 0.56,
+        ring = 0.72,
         sizes = {
-            player = { height = 30, powerHeight = 8, tabHeight = 15 },
-            target = { height = 30, powerHeight = 8, tabHeight = 15 },
+            player = { height = 36, powerHeight = 9, tabHeight = 15 },
+            target = { height = 36, powerHeight = 9, tabHeight = 15 },
+            focus = { height = 28, powerHeight = 7, tabHeight = 14 },
+            party = { height = 26, powerHeight = 6, tabHeight = 13, spacing = 42 },
+        },
+    },
+    {
+        key = "undercut",
+        label = "Undercut",
+        desc = "Undercut: classic sculpted name tab paired with a sleek suspended power line underneath.",
+        row = false,
+        line = true,
+        ring = 0.54,
+        sizes = {
+            player = { height = 34, powerHeight = 5, tabHeight = 16 },
+            target = { height = 34, powerHeight = 5, tabHeight = 16 },
+            focus = { height = 26, powerHeight = 4, tabHeight = 14 },
+            party = { height = 24, powerHeight = 4, tabHeight = 13, spacing = 40 },
         },
     },
 }
 
 -- ---------------------------------------------------------------------
--- 4. Complete Appearance Theme Definitions (8 Core + 8 Novelty)
+-- 4. Curated Appearance Theme Definitions (6 Core + 6 Novelty)
+-- Zero-overlap gallery: each theme owns a distinct color world, typography,
+-- bar texture, motion, glow, and paired UnitFrames frame style.
 -- Uses DaylightUI's native shellStyle = "daylight" so rounded corners,
--- accent/gradient borders, tinted shadows, and slanted unit frames/nameplates
--- all align natively.
+-- accent/gradient borders, tinted shadows, and slanted unit frames align.
 -- ---------------------------------------------------------------------
 
 local APPEARANCE_THEMES = {
-    -- 8 Core themes (first 5 preserved in original order for stability)
+    -- 5 Original Core themes (preserved in original order for stability)
     {
         key = "palettes_ember", palette = "ember", category = "core",
         accentKey = "ember",
+        frameStyle = "daylight", customFrameStyle = false,
         font = "fira", gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "grain", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "weighted",
@@ -252,11 +298,12 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 5, shadowPx = 6,
         borderAlpha = 1.0, shadowAlpha = 0.42, windowAlpha = 0.90,
         heavyBorder = false, gradientBorder = false,
-        desc = "Warm ember slate, grain bars, Fira Sans type, weighted motion, and hearth pulse glow.",
+        desc = "Warm ember slate, grain bars, Fira Sans type, Daylight frames, weighted motion, and hearth pulse glow.",
     },
     {
         key = "palettes_alliance", palette = "sapphire-crown", category = "core",
         accentKey = "alliance",
+        frameStyle = "crest", customFrameStyle = true,
         font = "barlow", gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "brushed", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "crisp",
@@ -265,11 +312,12 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 4, shadowPx = 5,
         borderAlpha = 1.0, shadowAlpha = 0.38, windowAlpha = 0.88,
         heavyBorder = false, gradientBorder = false,
-        desc = "Royal navy surfaces, brushed bars, Barlow Condensed type, crisp motion, and shine glow.",
+        desc = "Royal navy surfaces, brushed bars, Barlow Condensed type, Crest frames, crisp motion, and shine glow.",
     },
     {
         key = "palettes_horde", palette = "ironbanner", category = "core",
         accentKey = "horde",
+        frameStyle = "monolith", customFrameStyle = true,
         font = "russo", gameText = false, textOutline = "THICKOUTLINE", textShadow = true,
         barTexture = "grain", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "weighted",
@@ -278,11 +326,12 @@ local APPEARANCE_THEMES = {
         borderPx = 3, cornerPx = 2, shadowPx = 6,
         borderAlpha = 1.0, shadowAlpha = 0.45, windowAlpha = 0.92,
         heavyBorder = true, gradientBorder = false,
-        desc = "Blackened iron surfaces, bold Russo type, heavy dark borders, weighted motion, and hearth pulse glow.",
+        desc = "Blackened iron surfaces, bold Russo type, heavy dark borders, Monolith frames, weighted motion, and hearth pulse glow.",
     },
     {
         key = "palettes_tidemark", palette = "tide", category = "core",
         accentKey = "tidemark",
+        frameStyle = "hairline", customFrameStyle = true,
         font = "lato", gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "silk", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "crisp",
@@ -291,11 +340,12 @@ local APPEARANCE_THEMES = {
         borderPx = 1, cornerPx = 2, shadowPx = 0,
         borderAlpha = 0.95, shadowAlpha = 0.25, windowAlpha = 0.86,
         heavyBorder = false, gradientBorder = false,
-        desc = "Deep sea-slate surfaces, silk bars, hairline borders, crisp motion, and calm breathing glow.",
+        desc = "Deep sea-slate surfaces, silk bars, hairline borders, Hairline frames, crisp motion, and calm breathing glow.",
     },
     {
         key = "palettes_kirintor", palette = "kirintor", category = "core",
         accentKey = "kirintor",
+        frameStyle = "crest", customFrameStyle = true,
         font = "poppins", gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "glass", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "drift",
@@ -304,12 +354,13 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 6, shadowPx = 4,
         borderAlpha = 1.0, shadowAlpha = 0.36, windowAlpha = 0.88,
         heavyBorder = false, gradientBorder = true,
-        desc = "Arcane violet stone, glass bars, drifting windows, gradient borders, and stardust glow.",
+        desc = "Arcane violet stone, glass bars, Crest frames, drifting windows, gradient borders, and stardust glow.",
     },
     -- 3 Original Novelty themes (preserved in original order for stability)
     {
         key = "palettes_spitfire", palette = "spitfire", category = "novelty",
         accentKey = "spitfire",
+        frameStyle = "undercut", customFrameStyle = true,
         font = "russo", gameText = false, textOutline = "THICKOUTLINE", textShadow = true,
         barTexture = "slant", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "swoop",
@@ -318,11 +369,12 @@ local APPEARANCE_THEMES = {
         borderPx = 3, cornerPx = 4, shadowPx = 5,
         borderAlpha = 1.0, shadowAlpha = 0.45, windowAlpha = 0.90,
         heavyBorder = true, gradientBorder = true,
-        desc = "Volcanic charcoal, slant bars, heavy flame-gradient borders, tinted shadows, swoop motion, and scanline glow.",
+        desc = "Volcanic charcoal, slant bars, Undercut frames, heavy flame-gradient borders, swoop motion, and scanline glow.",
     },
     {
         key = "palettes_outrun", palette = "outrun", category = "novelty",
         accentKey = "outrun",
+        frameStyle = "ribbon", customFrameStyle = false,
         font = "chakra", gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "glass", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "swoop",
@@ -331,11 +383,12 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 6, shadowPx = 4,
         borderAlpha = 1.0, shadowAlpha = 0.42, windowAlpha = 0.86,
         heavyBorder = false, gradientBorder = true,
-        desc = "Midnight violet grid, Chakra tech type, sunset-gradient borders, neon-tinted shadows, swoop motion, and scanline glow.",
+        desc = "Midnight violet grid, Chakra tech type, Ribbon frames, sunset-gradient borders, swoop motion, and scanline glow.",
     },
     {
         key = "palettes_starlight", palette = "starlight", category = "novelty",
         accentKey = "starlight",
+        frameStyle = "crest", customFrameStyle = true,
         font = "poppins", gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "tube", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "drift",
@@ -344,25 +397,13 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 8, shadowPx = 4,
         borderAlpha = 1.0, shadowAlpha = 0.38, windowAlpha = 0.86,
         heavyBorder = false, gradientBorder = true,
-        desc = "Starry midnight indigo, tube bars, rose-gold gradient borders, tinted shadows, drifting windows, and stardust glow.",
+        desc = "Starry midnight indigo, tube bars, Crest frames, rose-gold gradient borders, drifting windows, and stardust glow.",
     },
-    -- 3 Expanded Core themes
-    {
-        key = "palettes_gilded", palette = "gilded", category = "core",
-        accentKey = "gilded",
-        font = "archivo", gameText = false, textOutline = "OUTLINE", textShadow = true,
-        barTexture = "brushed", barBack = "daylight", windowBar = "general", windowBack = "general",
-        windowMotion = "weighted",
-        buttonGlow = "shine", customGlow = false,
-        borderColor = "shell", shadowColor = "black",
-        borderPx = 2, cornerPx = 3, shadowPx = 5,
-        borderAlpha = 1.0, shadowAlpha = 0.40, windowAlpha = 0.90,
-        heavyBorder = false, gradientBorder = true,
-        desc = "Obsidian and burnished gold, brushed bars, Archivo Narrow type, weighted motion, and warm shine glow.",
-    },
+    -- 4 Curated Additions (1 Core + 3 Novelty)
     {
         key = "palettes_pine", palette = "pine", category = "core",
         accentKey = "pine",
+        frameStyle = "slimline", customFrameStyle = true,
         font = "inter", gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "silk", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "drift",
@@ -371,25 +412,12 @@ local APPEARANCE_THEMES = {
         borderPx = 1, cornerPx = 6, shadowPx = 4,
         borderAlpha = 0.95, shadowAlpha = 0.34, windowAlpha = 0.88,
         heavyBorder = false, gradientBorder = false,
-        desc = "Deep evergreen slate, silk bars, Inter type, soft rounded corners, drifting motion, and breathing glow.",
+        desc = "Deep evergreen slate, silk bars, Inter type, Slimline frames, soft rounded corners, drifting motion, and breathing glow.",
     },
-    {
-        key = "palettes_dusk", palette = "dusk", category = "core",
-        accentKey = "dusk",
-        font = "atkinson", gameText = false, textOutline = "OUTLINE", textShadow = true,
-        barTexture = "tube", barBack = "daylight", windowBar = "general", windowBack = "general",
-        windowMotion = "crisp",
-        buttonGlow = "stardust", customGlow = true, fallbackGlow = "twinkle",
-        borderColor = "shell", shadowColor = "black",
-        borderPx = 1, cornerPx = 5, shadowPx = 3,
-        borderAlpha = 0.95, shadowAlpha = 0.32, windowAlpha = 0.88,
-        heavyBorder = false, gradientBorder = false,
-        desc = "Soft twilight charcoal, tube bars, Atkinson Hyperlegible type, crisp motion, and subtle stardust glow.",
-    },
-    -- 5 Expanded Novelty themes (completing all 8 castGradient palettes)
     {
         key = "palettes_mutagen", palette = "mutagen", category = "novelty",
         accentKey = "mutagen",
+        frameStyle = "undercut", customFrameStyle = true,
         font = "chakra", gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "slant", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "swoop",
@@ -398,24 +426,12 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 3, shadowPx = 5,
         borderAlpha = 1.0, shadowAlpha = 0.44, windowAlpha = 0.90,
         heavyBorder = true, gradientBorder = true,
-        desc = "Alchemical fel darks, slant bars, Chakra tech type, heavy acid-gradient borders, swoop motion, and caustic glow.",
-    },
-    {
-        key = "palettes_brazier", palette = "brazier", category = "novelty",
-        accentKey = "brazier",
-        font = "russo", gameText = false, textOutline = "THICKOUTLINE", textShadow = true,
-        barTexture = "grain", barBack = "daylight", windowBar = "general", windowBack = "general",
-        windowMotion = "weighted",
-        buttonGlow = "hearth", customGlow = true, fallbackGlow = "breathe",
-        borderColor = "accent", shadowColor = "accent",
-        borderPx = 3, cornerPx = 2, shadowPx = 6,
-        borderAlpha = 1.0, shadowAlpha = 0.46, windowAlpha = 0.92,
-        heavyBorder = true, gradientBorder = true,
-        desc = "Forge-coal charcoal, grain bars, Russo bold type, heavy molten-copper borders, weighted motion, and hearth pulse glow.",
+        desc = "Alchemical fel darks, slant bars, Chakra tech type, Undercut frames, heavy acid-gradient borders, swoop motion, and caustic glow.",
     },
     {
         key = "palettes_marquee", palette = "marquee", category = "novelty",
         accentKey = "marquee",
+        frameStyle = "monolith", customFrameStyle = true,
         font = "barlow", gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "tube", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "swoop",
@@ -424,24 +440,12 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 6, shadowPx = 5,
         borderAlpha = 1.0, shadowAlpha = 0.42, windowAlpha = 0.88,
         heavyBorder = false, gradientBorder = true,
-        desc = "Cinema velvet darks, tube bars, Barlow Condensed type, warm gold-gradient borders, swoop motion, and marquee bulb glow.",
-    },
-    {
-        key = "palettes_alembic", palette = "alembic", category = "novelty",
-        accentKey = "alembic",
-        font = "poppins", gameText = false, textOutline = "OUTLINE", textShadow = true,
-        barTexture = "glass", barBack = "daylight", windowBar = "general", windowBack = "general",
-        windowMotion = "drift",
-        buttonGlow = "caustic", customGlow = true, fallbackGlow = "twinkle",
-        borderColor = "accent", shadowColor = "accent",
-        borderPx = 2, cornerPx = 7, shadowPx = 4,
-        borderAlpha = 1.0, shadowAlpha = 0.40, windowAlpha = 0.86,
-        heavyBorder = false, gradientBorder = true,
-        desc = "Apothecary indigo glass, Poppins type, emerald-gradient borders, tinted shadows, drifting motion, and caustic glow.",
+        desc = "Cinema velvet darks, tube bars, Barlow Condensed type, Monolith frames, warm gold-gradient borders, swoop motion, and marquee bulb glow.",
     },
     {
         key = "palettes_console", palette = "console", category = "novelty",
         accentKey = "console",
+        frameStyle = "hairline", customFrameStyle = true,
         font = "expressway", gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "silk", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "snap",
@@ -450,7 +454,7 @@ local APPEARANCE_THEMES = {
         borderPx = 1, cornerPx = 0, shadowPx = 3,
         borderAlpha = 1.0, shadowAlpha = 0.36, windowAlpha = 0.90,
         heavyBorder = false, gradientBorder = true,
-        desc = "Phosphor CRT terminal, silk bars, crisp square corners, Expressway type, instant snap motion, and scanline glow.",
+        desc = "Phosphor CRT terminal, silk bars, crisp square corners, Hairline frames, Expressway type, instant snap motion, and scanline glow.",
     },
 }
 
@@ -464,6 +468,59 @@ ns.appearanceThemePluginName = "Palettes"
 local function pluginPrefix(view)
     local name = type(view) == "table" and type(view.name) == "string" and view.name ~= "" and view.name or "Palettes"
     return name .. ":"
+end
+
+function ns.appearanceThemeFrameStyle(spec, pluginName)
+    if type(spec) ~= "table" or type(spec.frameStyle) ~= "string" or spec.frameStyle == "" then return nil end
+    if spec.customFrameStyle then
+        local name = (type(pluginName) == "string" and pluginName ~= "") and pluginName or ns.appearanceThemePluginName or "Palettes"
+        return name .. ":" .. spec.frameStyle
+    end
+    return spec.frameStyle
+end
+
+local themeFrameStyleHandle = nil
+local themeFrameStyleValue = nil
+
+function ns.releaseAppearanceThemeFrameStyle(d)
+    local handle = themeFrameStyleHandle
+    themeFrameStyleHandle = nil
+    themeFrameStyleValue = nil
+    if not handle then return end
+    local api = type(d) == "table" and d.API or nil
+    if type(api) == "table" and type(api.Off) == "function" then
+        pcall(api.Off, handle)
+    end
+end
+
+function ns.applyAppearanceThemeFrameStyle(spec, d, pluginName)
+    local wantStyle = ns.appearanceThemeFrameStyle(spec, pluginName)
+    if type(wantStyle) ~= "string" or wantStyle == "" then
+        ns.releaseAppearanceThemeFrameStyle(d)
+        return false
+    end
+    if themeFrameStyleHandle and themeFrameStyleValue == wantStyle then
+        return true
+    end
+    ns.releaseAppearanceThemeFrameStyle(d)
+    local api = type(d) == "table" and d.API or nil
+    if type(api) ~= "table" or type(api.For) ~= "function" then return false end
+    local okV, view = pcall(api.For, "Palettes")
+    if not okV or type(view) ~= "table" or type(view.Override) ~= "function" then return false end
+    local ok, handle = pcall(view.Override, "UnitFrames", "look.style", wantStyle)
+    if ok and type(handle) == "table" then
+        themeFrameStyleHandle = handle
+        themeFrameStyleValue = wantStyle
+        return true
+    end
+    return false
+end
+
+function ns.onAppearanceThemeUnitFrameSetting(path)
+    if path == "look.style" then
+        themeFrameStyleHandle = nil
+        themeFrameStyleValue = nil
+    end
 end
 
 function ns.appearanceThemePaletteForAccent(accentVal, pluginName)

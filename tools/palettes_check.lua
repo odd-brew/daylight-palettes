@@ -4397,7 +4397,7 @@ do
                 return true
             end,
         }
-        check(ns.registerAppearanceThemes(minimalView), 16, "#80 minimal AddTheme-only registers 16 themes")
+        check(ns.registerAppearanceThemes(minimalView), 12, "#80 minimal AddTheme-only registers 12 themes")
         check(fallbackReg.palettes_ember.settings.accent, "custom", "#80 fallback accent = custom without AddAccent")
         check(fallbackReg.palettes_ember.settings.shellStyle, "daylight", "#80 fallback keeps native shellStyle = daylight")
         check(fallbackReg.palettes_ember.settings.windowMotion, nil, "#80 fallback omits windowMotion without AddWindowMotion")
@@ -4453,16 +4453,19 @@ do
             return true
         end
         local addedCount = ns.registerAppearanceThemes(mockView)
-        check(addedCount, 16, "#80 registers exactly 16 flagship themes")
-        check(#regOrder, 16, "#80 AddTheme called 16 times")
-        check(#accentOrder, 16, "#80 AddAccent called 16 times")
+        check(addedCount, 12, "#80 registers exactly 12 curated themes")
+        check(#regOrder, 12, "#80 AddTheme called 12 times")
+        check(#accentOrder, 12, "#80 AddAccent called 12 times")
         check(#motionOrder, 5, "#80 AddWindowMotion called 5 times")
         check(#shellOrder, 0, "#80 AddShellStyle not called (native daylight shell preserves slanted frames & rounded borders)")
         check(#glowOrder, 5, "#80 AddGlowStyle called 5 times")
         check(#soundOrder, 0, "#80 AddSoundSet not called (DaylightUI default soft sounds kept)")
-        check(#mockView._frameStyleOrder, 2, "#80 AddFrameStyle called 2 times (slimline, crest)")
+        check(#mockView._frameStyleOrder, 5, "#80 AddFrameStyle called 5 times (monolith, hairline, slimline, crest, undercut)")
+        check(mockView._frameStyles.monolith and mockView._frameStyles.monolith.row == false and mockView._frameStyles.monolith.line == false, true, "#80 monolith frame style is heavy classic slab")
+        check(mockView._frameStyles.hairline and mockView._frameStyles.hairline.row and mockView._frameStyles.hairline.line, true, "#80 hairline frame style is ultra-minimal row + line")
         check(mockView._frameStyles.slimline and mockView._frameStyles.slimline.row and mockView._frameStyles.slimline.line, true, "#80 slimline frame style has row + line")
         check(mockView._frameStyles.crest and mockView._frameStyles.crest.row and mockView._frameStyles.crest.line == false, true, "#80 crest frame style has row without line")
+        check(mockView._frameStyles.undercut and mockView._frameStyles.undercut.row == false and mockView._frameStyles.undercut.line, true, "#80 undercut frame style has tab + suspended line")
 
         -- 3a. Verify every WindowMotion callback executes cleanly and stays within bounds
         for i = 1, #motionOrder do
@@ -4513,7 +4516,7 @@ do
             AddGlowStyle = function() return true end,
             AddTheme = function(key, def) testPrefixReg[key] = def; return true end,
         }
-        check(ns.registerAppearanceThemes(testNameView), 16, "#80 PalettesTest registers 16 themes")
+        check(ns.registerAppearanceThemes(testNameView), 12, "#80 PalettesTest registers 12 themes")
         check(testPrefixReg.palettes_ember.settings.accent, "PalettesTest:ember", "#80 PalettesTest prefixes accent")
         check(testPrefixReg.palettes_ember.settings.shellStyle, "daylight", "#80 PalettesTest keeps native shellStyle")
         check(testPrefixReg.palettes_ember.settings.windowMotion, "PalettesTest:weighted", "#80 PalettesTest prefixes windowMotion")
@@ -4553,34 +4556,18 @@ do
               accent = "Palettes:starlight", font = "poppins", barTexture = "tube",
               shellStyle = "daylight", windowMotion = "Palettes:drift", buttonGlow = "Palettes:stardust",
               borderPx = 2, cornerPx = 8, shadowPx = 4 },
-            { key = "palettes_gilded", label = "Gilded", palette = "gilded", category = "core",
-              accent = "Palettes:gilded", font = "archivo", barTexture = "brushed",
-              shellStyle = "daylight", windowMotion = "Palettes:weighted", buttonGlow = "shine",
-              borderPx = 2, cornerPx = 3, shadowPx = 5 },
             { key = "palettes_pine", label = "Pine", palette = "pine", category = "core",
               accent = "Palettes:pine", font = "inter", barTexture = "silk",
               shellStyle = "daylight", windowMotion = "Palettes:drift", buttonGlow = "breathe",
               borderPx = 1, cornerPx = 6, shadowPx = 4 },
-            { key = "palettes_dusk", label = "Dusk", palette = "dusk", category = "core",
-              accent = "Palettes:dusk", font = "atkinson", barTexture = "tube",
-              shellStyle = "daylight", windowMotion = "Palettes:crisp", buttonGlow = "Palettes:stardust",
-              borderPx = 1, cornerPx = 5, shadowPx = 3 },
             { key = "palettes_mutagen", label = "Mutagen", palette = "mutagen", category = "novelty",
               accent = "Palettes:mutagen", font = "chakra", barTexture = "slant",
               shellStyle = "daylight", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:caustic",
               borderPx = 2, cornerPx = 3, shadowPx = 5 },
-            { key = "palettes_brazier", label = "Brazier", palette = "brazier", category = "novelty",
-              accent = "Palettes:brazier", font = "russo", barTexture = "grain",
-              shellStyle = "daylight", windowMotion = "Palettes:weighted", buttonGlow = "Palettes:hearth",
-              borderPx = 3, cornerPx = 2, shadowPx = 6 },
             { key = "palettes_marquee", label = "Marquee", palette = "marquee", category = "novelty",
               accent = "Palettes:marquee", font = "barlow", barTexture = "tube",
               shellStyle = "daylight", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:marquee",
               borderPx = 2, cornerPx = 6, shadowPx = 5 },
-            { key = "palettes_alembic", label = "Alembic", palette = "alembic", category = "novelty",
-              accent = "Palettes:alembic", font = "poppins", barTexture = "glass",
-              shellStyle = "daylight", windowMotion = "Palettes:drift", buttonGlow = "Palettes:caustic",
-              borderPx = 2, cornerPx = 7, shadowPx = 4 },
             { key = "palettes_console", label = "Console", palette = "console", category = "novelty",
               accent = "Palettes:console", font = "expressway", barTexture = "silk",
               shellStyle = "daylight", windowMotion = "Palettes:snap", buttonGlow = "Palettes:scanline",
@@ -4821,12 +4808,13 @@ do
             sets.UnitFrames["casts.customGradient.c1"] = { 0.3, 0.3, 0.3 }
             sets.UnitFrames["casts.customGradient.c2"] = { 0.4, 0.4, 0.4 }
             sets.UnitFrames["casts.customGradient.c3"] = { 0.5, 0.5, 0.5 }
+            sets.UnitFrames["look.style"] = "daylight"
 
-            -- Picking Spitfire Appearance Theme applies XP + cast bar gradients via 1.23 batch table Overrides
+            -- Picking Spitfire Appearance Theme applies XP + cast bar gradients + Undercut frame style
             looksEnv.SlashCmdList.PALETTES("off")
             batchCalls = {}
             simulateApplyTheme("palettes_spitfire", { "accent", "accentColor", "windowTint", "windowTintColor" })
-            check(#batchCalls, 2, "#2.6.2 Spitfire Appearance Theme issues 2 batch Overrides (InfoPanel + UnitFrames)")
+            check(#batchCalls, 3, "#2.6.2 Spitfire Appearance Theme issues 2 batch bar Overrides + 1 look.style Override")
             check(batchCalls[1].batch, true, "#2.6.2 XP bar uses 1.23 batch Override")
             check(batchCalls[1].scope, "InfoPanel", "#2.6.2 XP bar targets InfoPanel")
             check(type(batchCalls[1].map["xp.bankedColor"]), "table", "#2.6.2 XP batch passes bankedColor table")
@@ -4838,19 +4826,26 @@ do
             check(type(batchCalls[2].map["casts.customGradient.c1"]), "table", "#2.6.2 cast batch passes c1 color table")
             check(ui:Get("InfoPanel", "xp.color"), "custom", "#2.6.2 Spitfire Theme activates custom XP colors")
             check(ui:Get("UnitFrames", "casts.fill"), "customGradient", "#2.6.2 Spitfire Theme activates custom cast gradient")
+            check(ui:Get("UnitFrames", "look.style"), "Palettes:undercut", "#2.6.2 Spitfire Theme pairs Undercut frame style")
 
-            -- Switching to Core Theme (Tidemark: XP colors only, no castGradient) updates XP and releases cast bar
+            -- Switching to Core Theme (Tidemark: XP colors + Hairline frame style, no castGradient)
             batchCalls = {}
             simulateApplyTheme("palettes_tidemark", { "accent", "accentColor", "windowTint", "windowTintColor" })
-            check(#batchCalls, 1, "#2.6.2 Tidemark Appearance Theme issues 1 batch Override (InfoPanel only)")
+            check(#batchCalls, 2, "#2.6.2 Tidemark Appearance Theme issues InfoPanel batch + look.style Override")
             check(ui:Get("InfoPanel", "xp.color"), "custom", "#2.6.2 Tidemark Theme keeps custom XP colors")
             check(ui:Get("UnitFrames", "casts.fill"), "solid", "#2.6.2 Tidemark Theme restores cast bar to solid")
+            check(ui:Get("UnitFrames", "look.style"), "Palettes:hairline", "#2.6.2 Tidemark Theme pairs Hairline frame style")
 
-            -- Switching back to Daylight releases all Appearance Theme bar Overrides cleanly
+            -- Switching to Outrun pairs built-in Ribbon frame style (unprefixed)
+            simulateApplyTheme("palettes_outrun", { "accent", "accentColor", "windowTint", "windowTintColor" })
+            check(ui:Get("UnitFrames", "look.style"), "ribbon", "#2.6.2 Outrun Theme pairs built-in ribbon frame style")
+
+            -- Switching back to Daylight releases all Appearance Theme bar & frameStyle Overrides cleanly
             ui:Set("general", "accent", "daylight")
-            check(#batchHeld, 0, "#2.6.2 switching to Daylight releases all held batch Overrides")
+            check(#batchHeld, 0, "#2.6.2 switching to Daylight releases all held Overrides")
             check(ui:Get("InfoPanel", "xp.color"), "default", "#2.6.2 switching to Daylight restores xp.color")
             check(ui:Get("InfoPanel", "xp.bankedColor")[1], 0.4, "#2.6.2 switching to Daylight restores xp.bankedColor table")
+            check(ui:Get("UnitFrames", "look.style"), "daylight", "#2.6.2 switching to Daylight restores UnitFrames look.style")
 
             -- 5c. PalettesLooks live preview uses 1.23 batch Override (1 UnitFrames handle instead of N)
             batchCalls = {}
