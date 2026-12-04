@@ -3938,122 +3938,8 @@ local function buttonWords(button, text)
     end
 end
 
--- DaylightUI 1.21+ General > Appearance > Themes registration (my.AddTheme).
--- Whitelisted General Look keys only; typography, opacity, glow, and frame/layout keys stay untouched.
-local APPEARANCE_THEME_ALLOWED_KEYS = {
-    accent = true, accentColor = true, accentGradient = true,
-    barTexture = true, barBack = true, windowBar = true, windowBack = true,
-    windowTint = true, windowTintColor = true,
-    borderColor = true, shadowColor = true,
-    borderPx = true, cornerPx = true, shadowPx = true,
-    heavyBorder = true, gradientBorder = true,
-}
-
-local APPEARANCE_THEME_HINT = "Applies window tint, accent, and borders. Open Plugins > Palettes for full UI colours, gradients, and frame looks."
-
-local APPEARANCE_THEMES = {
-    -- 5 Core themes: borderColor = "shell", shadowColor = "black"
-    {
-        key = "palettes_ember", palette = "ember", category = "core",
-        borderColor = "shell", shadowColor = "black",
-        borderPx = 2, cornerPx = 5, shadowPx = 6, heavyBorder = false, gradientBorder = false,
-        desc = "Warm ember slate with glowing gold-amber accents and crisp dark borders.",
-    },
-    {
-        key = "palettes_alliance", palette = "sapphire-crown", category = "core",
-        borderColor = "shell", shadowColor = "black",
-        borderPx = 2, cornerPx = 4, shadowPx = 5, heavyBorder = false, gradientBorder = false,
-        desc = "Royal navy surfaces trimmed with crown gold and crisp dark borders.",
-    },
-    {
-        key = "palettes_horde", palette = "ironbanner", category = "core",
-        borderColor = "shell", shadowColor = "black",
-        borderPx = 3, cornerPx = 2, shadowPx = 6, heavyBorder = true, gradientBorder = false,
-        desc = "Blackened iron surfaces struck with rust-crimson accents and heavy borders.",
-    },
-    {
-        key = "palettes_tidemark", palette = "tide", category = "core",
-        borderColor = "shell", shadowColor = "black",
-        borderPx = 1, cornerPx = 2, shadowPx = 0, heavyBorder = false, gradientBorder = false,
-        desc = "Deep sea-slate surfaces with cool tidal cyan accents and hairline borders.",
-    },
-    {
-        key = "palettes_kirintor", palette = "kirintor", category = "core",
-        borderColor = "shell", shadowColor = "black",
-        borderPx = 2, cornerPx = 6, shadowPx = 4, heavyBorder = false, gradientBorder = false,
-        desc = "Arcane violet stone paired with runic amethyst accents and rounded corners.",
-    },
-    -- 3 Novelty themes: borderColor = "accent", shadowColor = "accent"
-    {
-        key = "palettes_spitfire", palette = "spitfire", category = "novelty",
-        borderColor = "accent", shadowColor = "accent",
-        borderPx = 3, cornerPx = 4, shadowPx = 5, heavyBorder = true, gradientBorder = false,
-        desc = "Volcanic charcoal with 90s hot-rod orange accent borders and tinted shadows.",
-    },
-    {
-        key = "palettes_outrun", palette = "outrun", category = "novelty",
-        borderColor = "accent", shadowColor = "accent",
-        borderPx = 2, cornerPx = 6, shadowPx = 4, heavyBorder = false, gradientBorder = false,
-        desc = "Midnight violet grid with electric cyan accent borders and neon-tinted shadows.",
-    },
-    {
-        key = "palettes_starlight", palette = "starlight", category = "novelty",
-        borderColor = "accent", shadowColor = "accent",
-        borderPx = 2, cornerPx = 8, shadowPx = 4, heavyBorder = false, gradientBorder = false,
-        desc = "Starry midnight indigo with rose-gold stardust borders and tinted shadows.",
-    },
-}
-
-ns.appearanceThemes = APPEARANCE_THEMES
-ns.appearanceThemeAllowedKeys = APPEARANCE_THEME_ALLOWED_KEYS
-
-function ns.buildAppearanceTheme(spec)
-    if type(spec) ~= "table" or type(spec.palette) ~= "string" then return nil end
-    local p = type(ns.byId) == "table" and ns.byId[spec.palette] or nil
-    if type(p) ~= "table" then return nil end
-    local c2 = copy3(p.c2)
-    local tint = copy3(p.window or p.background)
-    if not c2 or not tint then return nil end
-    local raw = {
-        accent = "custom",
-        accentColor = copy3(c2),
-        windowTint = "custom",
-        windowTintColor = tint,
-        borderColor = spec.borderColor,
-        shadowColor = spec.shadowColor,
-        borderPx = spec.borderPx,
-        cornerPx = spec.cornerPx,
-        shadowPx = spec.shadowPx,
-        heavyBorder = spec.heavyBorder == true,
-        gradientBorder = spec.gradientBorder == true,
-    }
-    local settings = {}
-    for k, v in pairs(raw) do
-        if APPEARANCE_THEME_ALLOWED_KEYS[k] and v ~= nil then
-            settings[k] = v
-        end
-    end
-    local desc = type(spec.desc) == "string" and (spec.desc .. " " .. APPEARANCE_THEME_HINT) or APPEARANCE_THEME_HINT
-    return {
-        label = spec.label or p.name or spec.key,
-        desc = desc,
-        settings = settings,
-    }
-end
-
-function ns.registerAppearanceThemes(view)
-    if type(view) ~= "table" or type(view.AddTheme) ~= "function" then return 0 end
-    local count = 0
-    for i = 1, #APPEARANCE_THEMES do
-        local spec = APPEARANCE_THEMES[i]
-        local def = ns.buildAppearanceTheme(spec)
-        if def then
-            local ok, added = pcall(view.AddTheme, spec.key, def)
-            if ok and added ~= false then count = count + 1 end
-        end
-    end
-    return count
-end
+-- DaylightUI 1.21+ General > Appearance > Themes registration lives in PalettesThemes.lua
+-- (ns.registerAppearanceThemes).
 
 local function boot()
     local d = dui()
@@ -4158,7 +4044,7 @@ local function boot()
                 },
             })
         end
-        if type(view.AddTheme) == "function" then
+        if type(view.AddTheme) == "function" and type(ns.registerAppearanceThemes) == "function" then
             ns.registerAppearanceThemes(view)
         end
     end

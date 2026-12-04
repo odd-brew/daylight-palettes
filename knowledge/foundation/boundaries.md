@@ -27,19 +27,20 @@ Palettes recolors DaylightUI chrome surfaces and configures supported frame look
   - Never write `softness` or `brightness` keys (which would retint DaylightUI class colors).
   - Never define semantic ink keys in any palette table: `good`, `warn`, `bad`, `damage`, `money`.
   - Never overwrite `INK.GOOD`, `INK.MONEY`, or `INK.DAMAGE`.
-- **Tooltip & chat immunity:** Never recolor `GameTooltipText` or `GameTooltipHeaderText`, and never introduce tooltip or chat backing plates (`tip`, `chatPlate`, `palettesPlate`, `palettesChatPlate`, or forced `windowAlpha`).
-- **Typography immunity:** Never write `textOutline`, `textShadow`, or font outline flags (`"OUTLINE"`, `"THICKOUTLINE"`). Outline and shadow remain the player's own settings.
+- **Tooltip & chat immunity:** Never recolor `GameTooltipText` or `GameTooltipHeaderText`, and never introduce tooltip or chat backing plates (`tip`, `chatPlate`, `palettesPlate`, `palettesChatPlate`, or forced `windowAlpha` on session Overrides).
+- **Typography (Overrides vs. Appearance Themes):** Session Overrides and Looks (`PalettesLooks.lua`) never write `textOutline`, `textShadow`, or font outline flags (`"OUTLINE"`, `"THICKOUTLINE"`). Full Appearance Themes registered via DaylightUI's one-time `view.AddTheme` API (`PalettesThemes.lua`) **may** specify `font`, `gameText`, `textOutline`, `textShadow`, and `windowAlpha`, since `ApplyTheme` copies them once into editable player settings.
 - **No secure-hooking:** Do not call `hooksecurefunc` on DaylightUI or Blizzard frames; all integration goes through [`DaylightUI.API.For("Palettes")`](../services/daylightui-tech-service.md).
 
 ---
 
-## 2. No Glow Styles (Neon Plugin Separation)
+## 2. Glow Styles (Looks Separation vs. Appearance Themes)
 
-Glow effects belong exclusively to DaylightUI's **Neon** plugin and are strictly excluded from Palettes:
+Unit-frame Looks and 9-layer Presets (`PalettesLooks.lua`) keep Neon/glow separation intact, while DaylightUI's Appearance Theme API (`PalettesThemes.lua`) is permitted to register `view.AddGlowStyle` styles and set `general.buttonGlow`:
 
-- **Excluded glow IDs:** `wick`, `draught`, `latch`.
+- **Excluded legacy Looks glow IDs:** `wick`, `draught`, `latch` remain retired in `PalettesLooks.lua` and `/looks`.
 - **Excluded nameplate key:** Never write `Nameplates.targetLight` (and never save a `targetLight` snapshot on new Presets or `PAL2` share imports).
 - **Legacy migration safety:** Legacy saved snapshots containing old `Looks:wick` / `Looks:draught` / `Looks:latch` values may only be restored during legacy cleanup, and `/looks wick` (or `draught` / `latch`) must never modify `general.buttonGlow` or `Nameplates.targetLight`.
+- **Appearance Theme glows:** `PalettesThemes.lua` may register procedural button glows via `view.AddGlowStyle` (`hearth`, `scanline`, `stardust`) and assign `buttonGlow` inside `view.AddTheme` specs.
 
 ---
 

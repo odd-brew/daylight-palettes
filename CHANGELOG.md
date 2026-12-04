@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.0] - 2026-12-03
+
+### Added
+- **Full-Stack DaylightUI Appearance Themes (`Palettes/PalettesThemes.lua`, API 1.9 / 1.20 / 1.21+):** Expanded the 8 curated flagship themes in **General > Appearance > Themes** (**Ember**, **Alliance**, **Horde**, **Tide**, **Dalaran**, **Spitfire**, **Outrun**, **Starlight**) beyond colours and borders using strictly public DaylightUI APIs:
+  - **8 Multi-Stop Gradient Accents (`view.AddAccent`):** 3-stop accents derived from each palette's `c1`/`c2`/`c3` stops, enabling rich gradient theme cards and sweeping `gradientBorder` window frames on Dalaran, Spitfire, Outrun, and Starlight.
+  - **4 Distinct Window Motions (`view.AddWindowMotion`):** **Weighted** (heavy drop from above with settle), **Crisp** (snappy horizontal lock-in from the right), **Swoop** (wide banked sweep from the left, exiting right), and **Drift** (rising float with gentle sway, dissolving upward).
+  - **3 Procedural Button Glow Styles (`view.AddGlowStyle`):** **Hearth Pulse**, **Scanline Chase**, and **Stardust** (plus built-in **Shine** and **Breathe**).
+  - **Curated Typography & Bar Textures:** Paired built-in DaylightUI fonts (`fira`, `barlow`, `russo`, `lato`, `poppins`, `chakra`), text outline/shadow, bar textures (`grain`, `brushed`, `silk`, `glass`, `slant`, `tube`), and window/border/shadow opacities.
+- **Native Chrome & Default Audio Compatibility:** Explicitly keeps `shellStyle = "daylight"` (preserving DaylightUI's native rounded corners, accent/gradient borders, tinted shadows, and slanted unit-frame/nameplate alignment) and DaylightUI's default `"soft"` UI sounds, with dynamic `view.name` key prefixing for isolated `Palettes (Test)` installs and feature-detected graceful degradation on older DaylightUI builds.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added
