@@ -4460,12 +4460,12 @@ do
         check(#shellOrder, 0, "#80 AddShellStyle not called (native daylight shell preserves slanted frames & rounded borders)")
         check(#glowOrder, 5, "#80 AddGlowStyle called 5 times")
         check(#soundOrder, 0, "#80 AddSoundSet not called (DaylightUI default soft sounds kept)")
-        check(#mockView._frameStyleOrder, 5, "#80 AddFrameStyle called 5 times (monolith, hairline, slimline, crest, undercut)")
-        check(mockView._frameStyles.monolith and mockView._frameStyles.monolith.row == false and mockView._frameStyles.monolith.line == false, true, "#80 monolith frame style is heavy classic slab")
-        check(mockView._frameStyles.hairline and mockView._frameStyles.hairline.row and mockView._frameStyles.hairline.line, true, "#80 hairline frame style is ultra-minimal row + line")
-        check(mockView._frameStyles.slimline and mockView._frameStyles.slimline.row and mockView._frameStyles.slimline.line, true, "#80 slimline frame style has row + line")
-        check(mockView._frameStyles.crest and mockView._frameStyles.crest.row and mockView._frameStyles.crest.line == false, true, "#80 crest frame style has row without line")
-        check(mockView._frameStyles.undercut and mockView._frameStyles.undercut.row == false and mockView._frameStyles.undercut.line, true, "#80 undercut frame style has tab + suspended line")
+        check(#mockView._frameStyleOrder, 5, "#80 AddFrameStyle called 5 times (crest, beam, flagon, channel, slate)")
+        check(mockView._frameStyles.crest and mockView._frameStyles.crest.sizes.player.height, 46, "#80 crest frame style matches PalettesLooks 46px height")
+        check(mockView._frameStyles.beam and mockView._frameStyles.beam.sizes.player.height, 42, "#80 beam frame style matches PalettesLooks 42px height")
+        check(mockView._frameStyles.flagon and mockView._frameStyles.flagon.sizes.player.height, 32, "#80 flagon frame style matches PalettesLooks 32px height")
+        check(mockView._frameStyles.channel and mockView._frameStyles.channel.sizes.player.height, 28, "#80 channel frame style matches PalettesLooks 28px height")
+        check(mockView._frameStyles.slate and mockView._frameStyles.slate.sizes.player.height, 22, "#80 slate frame style matches PalettesLooks 22px height")
 
         -- 3a. Verify every WindowMotion callback executes cleanly and stays within bounds
         for i = 1, #motionOrder do
@@ -4826,19 +4826,19 @@ do
             check(type(batchCalls[2].map["casts.customGradient.c1"]), "table", "#2.6.2 cast batch passes c1 color table")
             check(ui:Get("InfoPanel", "xp.color"), "custom", "#2.6.2 Spitfire Theme activates custom XP colors")
             check(ui:Get("UnitFrames", "casts.fill"), "customGradient", "#2.6.2 Spitfire Theme activates custom cast gradient")
-            check(ui:Get("UnitFrames", "look.style"), "Palettes:undercut", "#2.6.2 Spitfire Theme pairs Undercut frame style")
+            check(ui:Get("UnitFrames", "look.style"), "Palettes:flagon", "#2.6.2 Spitfire Theme pairs Flagon frame style")
 
-            -- Switching to Core Theme (Tidemark: XP colors + Hairline frame style, no castGradient)
+            -- Switching to Core Theme (Tidemark: XP colors + Slate frame style, no castGradient)
             batchCalls = {}
             simulateApplyTheme("palettes_tidemark", { "accent", "accentColor", "windowTint", "windowTintColor" })
             check(#batchCalls, 2, "#2.6.2 Tidemark Appearance Theme issues InfoPanel batch + look.style Override")
             check(ui:Get("InfoPanel", "xp.color"), "custom", "#2.6.2 Tidemark Theme keeps custom XP colors")
             check(ui:Get("UnitFrames", "casts.fill"), "solid", "#2.6.2 Tidemark Theme restores cast bar to solid")
-            check(ui:Get("UnitFrames", "look.style"), "Palettes:hairline", "#2.6.2 Tidemark Theme pairs Hairline frame style")
+            check(ui:Get("UnitFrames", "look.style"), "Palettes:slate", "#2.6.2 Tidemark Theme pairs Slate frame style")
 
-            -- Switching to Outrun pairs built-in Ribbon frame style (unprefixed)
+            -- Switching to Outrun pairs Channel frame style
             simulateApplyTheme("palettes_outrun", { "accent", "accentColor", "windowTint", "windowTintColor" })
-            check(ui:Get("UnitFrames", "look.style"), "ribbon", "#2.6.2 Outrun Theme pairs built-in ribbon frame style")
+            check(ui:Get("UnitFrames", "look.style"), "Palettes:channel", "#2.6.2 Outrun Theme pairs Channel frame style")
 
             -- Switching back to Daylight releases all Appearance Theme bar & frameStyle Overrides cleanly
             ui:Set("general", "accent", "daylight")
