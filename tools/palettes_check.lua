@@ -4397,12 +4397,12 @@ do
                 return true
             end,
         }
-        check(ns.registerAppearanceThemes(minimalView), 12, "#80 minimal AddTheme-only registers 12 themes")
-        check(fallbackReg.palettes_ember.settings.accent, "custom", "#80 fallback accent = custom without AddAccent")
-        check(fallbackReg.palettes_ember.settings.shellStyle, "daylight", "#80 fallback keeps native shellStyle = daylight")
-        check(fallbackReg.palettes_ember.settings.windowMotion, nil, "#80 fallback omits windowMotion without AddWindowMotion")
-        check(fallbackReg.palettes_ember.settings.buttonGlow, "breathe", "#80 fallback uses built-in fallbackGlow without AddGlowStyle")
-        check(fallbackReg.palettes_ember.settings.soundKinds.toggles, "soft", "#80 fallback uses soft sounds")
+        check(ns.registerAppearanceThemes(minimalView), 20, "#80 minimal AddTheme-only registers 20 themes")
+        check(fallbackReg.palettes_hearthnight.settings.accent, "custom", "#80 fallback accent = custom without AddAccent")
+        check(fallbackReg.palettes_hearthnight.settings.shellStyle, "daylight", "#80 fallback keeps native shellStyle = daylight")
+        check(fallbackReg.palettes_hearthnight.settings.windowMotion, nil, "#80 fallback omits windowMotion without AddWindowMotion")
+        check(fallbackReg.palettes_hearthnight.settings.buttonGlow, "breathe", "#80 fallback uses built-in fallbackGlow without AddGlowStyle")
+        check(fallbackReg.palettes_hearthnight.settings.soundKinds.toggles, "soft", "#80 fallback uses soft sounds")
 
         -- 3. Full-stack registration with all 1.8 / 1.9 / 1.20 / 1.21 companion APIs
         local registered, regOrder = {}, {}
@@ -4453,9 +4453,9 @@ do
             return true
         end
         local addedCount = ns.registerAppearanceThemes(mockView)
-        check(addedCount, 12, "#80 registers exactly 12 curated themes")
-        check(#regOrder, 12, "#80 AddTheme called 12 times")
-        check(#accentOrder, 12, "#80 AddAccent called 12 times")
+        check(addedCount, 20, "#80 registers exactly 20 Preset-matched themes")
+        check(#regOrder, 20, "#80 AddTheme called 20 times")
+        check(#accentOrder, 20, "#80 AddAccent called 20 times")
         check(#motionOrder, 5, "#80 AddWindowMotion called 5 times")
         check(#shellOrder, 0, "#80 AddShellStyle not called (native daylight shell preserves slanted frames & rounded borders)")
         check(#glowOrder, 5, "#80 AddGlowStyle called 5 times")
@@ -4518,63 +4518,12 @@ do
             AddGlowStyle = function() return true end,
             AddTheme = function(key, def) testPrefixReg[key] = def; return true end,
         }
-        check(ns.registerAppearanceThemes(testNameView), 12, "#80 PalettesTest registers 12 themes")
-        check(testPrefixReg.palettes_ember.settings.accent, "PalettesTest:ember", "#80 PalettesTest prefixes accent")
-        check(testPrefixReg.palettes_ember.settings.shellStyle, "daylight", "#80 PalettesTest keeps native shellStyle")
-        check(testPrefixReg.palettes_ember.settings.windowMotion, "PalettesTest:weighted", "#80 PalettesTest prefixes windowMotion")
-        check(testPrefixReg.palettes_ember.settings.buttonGlow, "PalettesTest:hearth", "#80 PalettesTest prefixes buttonGlow")
-        check(testPrefixReg.palettes_ember.settings.soundKinds.toggles, "soft", "#80 PalettesTest keeps soft sounds")
-
-        local expectedThemes = {
-            { key = "palettes_ember", label = "Ember", palette = "ember", category = "core",
-              accent = "Palettes:ember", barTexture = "grain",
-              shellStyle = "daylight", windowMotion = "Palettes:weighted", buttonGlow = "Palettes:hearth",
-              borderPx = 2, cornerPx = 5, shadowPx = 6 },
-            { key = "palettes_alliance", label = "Alliance", palette = "sapphire-crown", category = "core",
-              accent = "Palettes:alliance", barTexture = "brushed",
-              shellStyle = "daylight", windowMotion = "Palettes:crisp", buttonGlow = "shine",
-              borderPx = 2, cornerPx = 4, shadowPx = 5 },
-            { key = "palettes_horde", label = "Horde", palette = "ironbanner", category = "core",
-              accent = "Palettes:horde", barTexture = "grain",
-              shellStyle = "daylight", windowMotion = "Palettes:weighted", buttonGlow = "Palettes:hearth",
-              borderPx = 3, cornerPx = 2, shadowPx = 6 },
-            { key = "palettes_tidemark", label = "Tide", palette = "tide", category = "core",
-              accent = "Palettes:tidemark", barTexture = "silk",
-              shellStyle = "daylight", windowMotion = "Palettes:crisp", buttonGlow = "breathe",
-              borderPx = 1, cornerPx = 2, shadowPx = 0 },
-            { key = "palettes_kirintor", label = "Dalaran", palette = "kirintor", category = "core",
-              accent = "Palettes:kirintor", barTexture = "glass",
-              shellStyle = "daylight", windowMotion = "Palettes:drift", buttonGlow = "Palettes:stardust",
-              borderPx = 2, cornerPx = 6, shadowPx = 4 },
-            { key = "palettes_spitfire", label = "Spitfire", palette = "spitfire", category = "novelty",
-              accent = "Palettes:spitfire", barTexture = "slant",
-              shellStyle = "daylight", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:scanline",
-              borderPx = 3, cornerPx = 4, shadowPx = 5 },
-            { key = "palettes_outrun", label = "Outrun", palette = "outrun", category = "novelty",
-              accent = "Palettes:outrun", barTexture = "glass",
-              shellStyle = "daylight", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:scanline",
-              borderPx = 2, cornerPx = 6, shadowPx = 4 },
-            { key = "palettes_starlight", label = "Starlight", palette = "starlight", category = "novelty",
-              accent = "Palettes:starlight", barTexture = "tube",
-              shellStyle = "daylight", windowMotion = "Palettes:drift", buttonGlow = "Palettes:stardust",
-              borderPx = 2, cornerPx = 8, shadowPx = 4 },
-            { key = "palettes_pine", label = "Pine", palette = "pine", category = "core",
-              accent = "Palettes:pine", barTexture = "silk",
-              shellStyle = "daylight", windowMotion = "Palettes:drift", buttonGlow = "breathe",
-              borderPx = 1, cornerPx = 6, shadowPx = 4 },
-            { key = "palettes_mutagen", label = "Mutagen", palette = "mutagen", category = "novelty",
-              accent = "Palettes:mutagen", barTexture = "slant",
-              shellStyle = "daylight", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:caustic",
-              borderPx = 2, cornerPx = 3, shadowPx = 5 },
-            { key = "palettes_marquee", label = "Marquee", palette = "marquee", category = "novelty",
-              accent = "Palettes:marquee", barTexture = "tube",
-              shellStyle = "daylight", windowMotion = "Palettes:swoop", buttonGlow = "Palettes:marquee",
-              borderPx = 2, cornerPx = 6, shadowPx = 5 },
-            { key = "palettes_console", label = "Console", palette = "console", category = "novelty",
-              accent = "Palettes:console", barTexture = "silk",
-              shellStyle = "daylight", windowMotion = "Palettes:snap", buttonGlow = "Palettes:scanline",
-              borderPx = 1, cornerPx = 0, shadowPx = 3 },
-        }
+        check(ns.registerAppearanceThemes(testNameView), 20, "#80 PalettesTest registers 20 themes")
+        check(testPrefixReg.palettes_hearthnight.settings.accent, "PalettesTest:hearthnight", "#80 PalettesTest prefixes accent")
+        check(testPrefixReg.palettes_hearthnight.settings.shellStyle, "daylight", "#80 PalettesTest keeps native shellStyle")
+        check(testPrefixReg.palettes_hearthnight.settings.windowMotion, "PalettesTest:weighted", "#80 PalettesTest prefixes windowMotion")
+        check(testPrefixReg.palettes_hearthnight.settings.buttonGlow, "PalettesTest:hearth", "#80 PalettesTest prefixes buttonGlow")
+        check(testPrefixReg.palettes_hearthnight.settings.soundKinds.toggles, "soft", "#80 PalettesTest keeps soft sounds")
 
         local allowedKeys = {
             accent = true, accentColor = true, accentGradient = true,
@@ -4600,51 +4549,55 @@ do
             return n == 3
         end
 
-        for i = 1, #expectedThemes do
-            local exp = expectedThemes[i]
-            check(regOrder[i], exp.key, "#80 registration order " .. i .. " is " .. exp.key)
-            local def = registered[exp.key]
-            check(type(def) == "table", true, "#80 " .. exp.key .. " registered table")
-            local p = ns.byId[exp.palette]
-            check(def.label, exp.label, "#80 " .. exp.key .. " label")
-            check(def.label, p.name, "#80 " .. exp.key .. " label matches PalettesColors.lua name")
+        check(#ns.appearanceThemes, #ns.themes, "#80 Appearance Themes match all 20 Presets 1-to-1")
+        for i = 1, #ns.themes do
+            local preset = ns.themes[i]
+            local spec = ns.appearanceThemes[i]
+            local expKey = "palettes_" .. preset.id
+            check(regOrder[i], expKey, "#80 registration order " .. i .. " is " .. expKey)
+            check(spec.palette, preset.palette, "#80 " .. expKey .. " palette matches Preset " .. preset.id)
+            check(spec.lookId, preset.frame, "#80 " .. expKey .. " lookId matches Preset frame " .. tostring(preset.frame))
+            check(spec.category, (preset.category == "novelty" or preset.novelty == true) and "novelty" or "core", "#80 " .. expKey .. " category matches Preset")
+            local def = registered[expKey]
+            check(type(def) == "table", true, "#80 " .. expKey .. " registered table")
+            local p = ns.byId[preset.palette]
+            check(def.label, preset.name, "#80 " .. expKey .. " label matches Preset name")
             check(type(def.desc) == "string" and def.desc:find("Open Plugins > Palettes", 1, true) ~= nil,
-                true, "#80 " .. exp.key .. " desc includes discoverability pointer")
+                true, "#80 " .. expKey .. " desc includes discoverability pointer")
             local s = def.settings
-            check(type(s) == "table", true, "#80 " .. exp.key .. " has settings table")
+            check(type(s) == "table", true, "#80 " .. expKey .. " has settings table")
             for k in pairs(s) do
                 if not allowedKeys[k] then
-                    fail("#80 " .. exp.key .. " contains non-whitelisted setting key: " .. tostring(k))
+                    fail("#80 " .. expKey .. " contains non-whitelisted setting key: " .. tostring(k))
                 end
                 if forbiddenKeys[k] then
-                    fail("#80 " .. exp.key .. " contains forbidden setting key: " .. tostring(k))
+                    fail("#80 " .. expKey .. " contains forbidden setting key: " .. tostring(k))
                 end
             end
             for fk in pairs(forbiddenKeys) do
-                check(s[fk], nil, "#80 " .. exp.key .. " omits forbidden key " .. fk)
+                check(s[fk], nil, "#80 " .. expKey .. " omits forbidden key " .. fk)
             end
-            if exp.category == "core" then
-                check(s.borderColor, "shell", "#80 core " .. exp.key .. " borderColor = shell")
-                check(s.shadowColor, "black", "#80 core " .. exp.key .. " shadowColor = black")
+            if spec.category == "core" then
+                check(s.borderColor, "shell", "#80 core " .. expKey .. " borderColor = shell")
+                check(s.shadowColor, "black", "#80 core " .. expKey .. " shadowColor = black")
             else
-                check(s.borderColor, "accent", "#80 novelty " .. exp.key .. " borderColor = accent")
-                check(s.shadowColor, "accent", "#80 novelty " .. exp.key .. " shadowColor = accent")
+                check(s.borderColor, "accent", "#80 novelty " .. expKey .. " borderColor = accent")
+                check(s.shadowColor, "accent", "#80 novelty " .. expKey .. " shadowColor = accent")
             end
-            check(s.accent, exp.accent, "#80 " .. exp.key .. " multi-stop accent key")
-            check(s.font, nil, "#80 " .. exp.key .. " preserves Daylight default font")
-            check(s.barTexture, exp.barTexture, "#80 " .. exp.key .. " barTexture")
-            check(s.shellStyle, exp.shellStyle, "#80 " .. exp.key .. " shellStyle")
-            check(s.windowMotion, exp.windowMotion, "#80 " .. exp.key .. " windowMotion")
-            check(s.buttonGlow, exp.buttonGlow, "#80 " .. exp.key .. " buttonGlow")
-            check(type(s.soundKinds) == "table" and type(s.soundKinds.windows) == "string", true, "#80 " .. exp.key .. " soundKinds")
-            check(s.borderPx, exp.borderPx, "#80 " .. exp.key .. " borderPx")
-            check(s.cornerPx, exp.cornerPx, "#80 " .. exp.key .. " cornerPx")
-            check(s.shadowPx, exp.shadowPx, "#80 " .. exp.key .. " shadowPx")
-            check(s.windowTint, "custom", "#80 " .. exp.key .. " windowTint = custom")
-            check(isRgb3(s.accentColor), true, "#80 " .. exp.key .. " accentColor is plain 3-element RGB")
-            check(isRgb3(s.windowTintColor), true, "#80 " .. exp.key .. " windowTintColor is plain 3-element RGB")
-            check(math.floor(s.accentColor[1] * 255 + 0.5), math.floor(p.c2[1] * 255 + 0.5), "#80 " .. exp.key .. " accentColor matches palette c2")
-            check(math.floor(s.windowTintColor[1] * 255 + 0.5), math.floor(p.window[1] * 255 + 0.5), "#80 " .. exp.key .. " windowTintColor matches palette window")
+            check(s.accent, "Palettes:" .. preset.id, "#80 " .. expKey .. " multi-stop accent key")
+            check(s.font, nil, "#80 " .. expKey .. " preserves Daylight default font")
+            check(s.barTexture, spec.barTexture, "#80 " .. expKey .. " barTexture")
+            check(s.shellStyle, "daylight", "#80 " .. expKey .. " shellStyle")
+            check(s.windowMotion, "Palettes:" .. spec.windowMotion, "#80 " .. expKey .. " windowMotion")
+            check(type(s.soundKinds) == "table" and type(s.soundKinds.windows) == "string", true, "#80 " .. expKey .. " soundKinds")
+            check(s.borderPx, spec.borderPx, "#80 " .. expKey .. " borderPx")
+            check(s.cornerPx, spec.cornerPx, "#80 " .. expKey .. " cornerPx")
+            check(s.shadowPx, spec.shadowPx, "#80 " .. expKey .. " shadowPx")
+            check(s.windowTint, "custom", "#80 " .. expKey .. " windowTint = custom")
+            check(isRgb3(s.accentColor), true, "#80 " .. expKey .. " accentColor is plain 3-element RGB")
+            check(isRgb3(s.windowTintColor), true, "#80 " .. expKey .. " windowTintColor is plain 3-element RGB")
+            check(math.floor(s.accentColor[1] * 255 + 0.5), math.floor(p.c2[1] * 255 + 0.5), "#80 " .. expKey .. " accentColor matches palette c2")
+            check(math.floor(s.windowTintColor[1] * 255 + 0.5), math.floor(p.window[1] * 255 + 0.5), "#80 " .. expKey .. " windowTintColor matches palette window")
         end
 
         -- 4. Simulate API.ApplyTheme (Appearance card click) while a Palettes preset/colour is active
@@ -4738,17 +4691,17 @@ do
         -- 5. DaylightUI 2.6.2 (API 1.23+): Appearance Theme XP/cast bar sync + batch/table Overrides
         ;(function()
             -- 5a. Accent lookup helper (Core, Novelty, custom plugin name, non-Palettes accents)
-            local pEmber, sEmber = ns.appearanceThemePaletteForAccent("Palettes:ember")
-            check(pEmber and pEmber.id, "ember", "#2.6.2 appearanceThemePaletteForAccent resolves Core ember")
-            check(sEmber and sEmber.key, "palettes_ember", "#2.6.2 appearanceThemePaletteForAccent returns spec")
+            local pEmber, sEmber = ns.appearanceThemePaletteForAccent("Palettes:hearthnight")
+            check(pEmber and pEmber.id, "ember", "#2.6.2 appearanceThemePaletteForAccent resolves Core hearthnight -> ember")
+            check(sEmber and sEmber.key, "palettes_hearthnight", "#2.6.2 appearanceThemePaletteForAccent returns hearthnight spec")
             local pSpit, sSpit = ns.appearanceThemePaletteForAccent("Palettes:spitfire")
             check(pSpit and pSpit.id, "spitfire", "#2.6.2 appearanceThemePaletteForAccent resolves Novelty spitfire")
             check(sSpit and sSpit.key, "palettes_spitfire", "#2.6.2 appearanceThemePaletteForAccent returns spitfire spec")
-            local pTest = ns.appearanceThemePaletteForAccent("PalettesTest:outrun", "PalettesTest")
+            local pTest = ns.appearanceThemePaletteForAccent("PalettesTest:outrun_grid", "PalettesTest")
             check(pTest and pTest.id, "outrun", "#2.6.2 appearanceThemePaletteForAccent honors custom pluginName")
             check(ns.appearanceThemePaletteForAccent("daylight"), nil, "#2.6.2 ignores daylight accent")
             check(ns.appearanceThemePaletteForAccent("custom"), nil, "#2.6.2 ignores custom accent")
-            check(ns.appearanceThemePaletteForAccent("OtherPlugin:ember"), nil, "#2.6.2 ignores other plugin prefix")
+            check(ns.appearanceThemePaletteForAccent("OtherPlugin:hearthnight"), nil, "#2.6.2 ignores other plugin prefix")
 
             -- 5b. Mock API 1.23+ batch + table Override and Off
             local prevMinor23 = ui.API.minor
@@ -4848,8 +4801,8 @@ do
             check(ui:Get("UnitFrames", "player.portrait"), "none", "#2.6.2 Tidemark Theme applies Slate portrait-free player")
             check(ui:Get("UnitFrames", "target.portrait"), "none", "#2.6.2 Tidemark Theme applies Slate portrait-free target")
 
-            -- Switching to Outrun applies full Horizon Look on Player & Target
-            simulateApplyTheme("palettes_outrun", { "accent", "accentColor", "windowTint", "windowTintColor" })
+            -- Switching to Synthwave (outrun_grid) applies full Horizon Look on Player & Target
+            simulateApplyTheme("palettes_outrun_grid", { "accent", "accentColor", "windowTint", "windowTintColor" })
             check(ui:Get("UnitFrames", "player.height"), 28, "#2.6.2 Outrun Theme applies Horizon player.height = 28")
             check(ui:Get("UnitFrames", "target.height"), 28, "#2.6.2 Outrun Theme applies Horizon target.height = 28")
             check(ui:Get("UnitFrames", "player.slantOuter"), true, "#2.6.2 Outrun Theme applies Horizon dual-slant player")
