@@ -4460,9 +4460,11 @@ do
         check(#shellOrder, 0, "#80 AddShellStyle not called (native daylight shell preserves slanted frames & rounded borders)")
         check(#glowOrder, 5, "#80 AddGlowStyle called 5 times")
         check(#soundOrder, 0, "#80 AddSoundSet not called (DaylightUI default soft sounds kept)")
-        check(#mockView._frameStyleOrder, 5, "#80 AddFrameStyle called 5 times (crest, beam, flagon, channel, slate)")
+        check(#mockView._frameStyleOrder, 7, "#80 AddFrameStyle called 7 times (crest, beam, ledger, monolith, flagon, channel, slate)")
         check(mockView._frameStyles.crest and mockView._frameStyles.crest.sizes.player.height, 46, "#80 crest frame style matches PalettesLooks 46px height")
         check(mockView._frameStyles.beam and mockView._frameStyles.beam.sizes.player.height, 42, "#80 beam frame style matches PalettesLooks 42px height")
+        check(mockView._frameStyles.ledger and mockView._frameStyles.ledger.sizes.player.height, 36, "#80 ledger frame style matches PalettesLooks 36px height")
+        check(mockView._frameStyles.monolith and mockView._frameStyles.monolith.sizes.player.height, 34, "#80 monolith frame style matches PalettesLooks 34px height")
         check(mockView._frameStyles.flagon and mockView._frameStyles.flagon.sizes.player.height, 32, "#80 flagon frame style matches PalettesLooks 32px height")
         check(mockView._frameStyles.channel and mockView._frameStyles.channel.sizes.player.height, 28, "#80 channel frame style matches PalettesLooks 28px height")
         check(mockView._frameStyles.slate and mockView._frameStyles.slate.sizes.player.height, 22, "#80 slate frame style matches PalettesLooks 22px height")
@@ -4810,11 +4812,11 @@ do
             sets.UnitFrames["casts.customGradient.c3"] = { 0.5, 0.5, 0.5 }
             sets.UnitFrames["look.style"] = "daylight"
 
-            -- Picking Spitfire Appearance Theme applies XP + cast bar gradients + Undercut frame style
+            -- Picking Spitfire Appearance Theme applies XP + cast bar gradients + full Hot-Rod Look (Player & Target)
             looksEnv.SlashCmdList.PALETTES("off")
             batchCalls = {}
             simulateApplyTheme("palettes_spitfire", { "accent", "accentColor", "windowTint", "windowTintColor" })
-            check(#batchCalls, 3, "#2.6.2 Spitfire Appearance Theme issues 2 batch bar Overrides + 1 look.style Override")
+            check(#batchCalls, 3, "#2.6.2 Spitfire Appearance Theme issues 3 batch Overrides (InfoPanel XP + UnitFrames cast + UnitFrames Look)")
             check(batchCalls[1].batch, true, "#2.6.2 XP bar uses 1.23 batch Override")
             check(batchCalls[1].scope, "InfoPanel", "#2.6.2 XP bar targets InfoPanel")
             check(type(batchCalls[1].map["xp.bankedColor"]), "table", "#2.6.2 XP batch passes bankedColor table")
@@ -4824,28 +4826,40 @@ do
             check(batchCalls[2].scope, "UnitFrames", "#2.6.2 cast bar targets UnitFrames")
             check(batchCalls[2].map["casts.fill"], "customGradient", "#2.6.2 cast bar batch sets customGradient")
             check(type(batchCalls[2].map["casts.customGradient.c1"]), "table", "#2.6.2 cast batch passes c1 color table")
+            check(batchCalls[3].batch, true, "#2.6.2 full Look uses 1.23 batch Override")
+            check(batchCalls[3].scope, "UnitFrames", "#2.6.2 full Look targets UnitFrames")
             check(ui:Get("InfoPanel", "xp.color"), "custom", "#2.6.2 Spitfire Theme activates custom XP colors")
             check(ui:Get("UnitFrames", "casts.fill"), "customGradient", "#2.6.2 Spitfire Theme activates custom cast gradient")
-            check(ui:Get("UnitFrames", "look.style"), "Palettes:flagon", "#2.6.2 Spitfire Theme pairs Flagon frame style")
+            check(ui:Get("UnitFrames", "player.height"), 32, "#2.6.2 Spitfire Theme applies Hot-Rod player.height = 32")
+            check(ui:Get("UnitFrames", "target.height"), 32, "#2.6.2 Spitfire Theme applies Hot-Rod target.height = 32")
+            check(ui:Get("UnitFrames", "player.portraitShape"), "angled", "#2.6.2 Spitfire Theme applies Hot-Rod player angled portrait")
+            check(ui:Get("UnitFrames", "target.portraitShape"), "angled", "#2.6.2 Spitfire Theme applies Hot-Rod target angled portrait")
 
-            -- Switching to Core Theme (Tidemark: XP colors + Slate frame style, no castGradient)
+            -- Switching to Core Theme (Tidemark: XP colors + full Slate Look on Player & Target, no castGradient)
             batchCalls = {}
             simulateApplyTheme("palettes_tidemark", { "accent", "accentColor", "windowTint", "windowTintColor" })
-            check(#batchCalls, 2, "#2.6.2 Tidemark Appearance Theme issues InfoPanel batch + look.style Override")
+            check(#batchCalls, 2, "#2.6.2 Tidemark Appearance Theme issues InfoPanel XP batch + UnitFrames Slate Look batch")
             check(ui:Get("InfoPanel", "xp.color"), "custom", "#2.6.2 Tidemark Theme keeps custom XP colors")
             check(ui:Get("UnitFrames", "casts.fill"), "solid", "#2.6.2 Tidemark Theme restores cast bar to solid")
-            check(ui:Get("UnitFrames", "look.style"), "Palettes:slate", "#2.6.2 Tidemark Theme pairs Slate frame style")
+            check(ui:Get("UnitFrames", "player.style"), "ribbon", "#2.6.2 Tidemark Theme applies Slate player.style = ribbon")
+            check(ui:Get("UnitFrames", "target.style"), "ribbon", "#2.6.2 Tidemark Theme applies Slate target.style = ribbon")
+            check(ui:Get("UnitFrames", "player.height"), 22, "#2.6.2 Tidemark Theme applies Slate player.height = 22")
+            check(ui:Get("UnitFrames", "target.height"), 22, "#2.6.2 Tidemark Theme applies Slate target.height = 22")
+            check(ui:Get("UnitFrames", "player.portrait"), "none", "#2.6.2 Tidemark Theme applies Slate portrait-free player")
+            check(ui:Get("UnitFrames", "target.portrait"), "none", "#2.6.2 Tidemark Theme applies Slate portrait-free target")
 
-            -- Switching to Outrun pairs Channel frame style
+            -- Switching to Outrun applies full Horizon Look on Player & Target
             simulateApplyTheme("palettes_outrun", { "accent", "accentColor", "windowTint", "windowTintColor" })
-            check(ui:Get("UnitFrames", "look.style"), "Palettes:channel", "#2.6.2 Outrun Theme pairs Channel frame style")
+            check(ui:Get("UnitFrames", "player.height"), 28, "#2.6.2 Outrun Theme applies Horizon player.height = 28")
+            check(ui:Get("UnitFrames", "target.height"), 28, "#2.6.2 Outrun Theme applies Horizon target.height = 28")
+            check(ui:Get("UnitFrames", "player.slantOuter"), true, "#2.6.2 Outrun Theme applies Horizon dual-slant player")
+            check(ui:Get("UnitFrames", "target.slantOuter"), true, "#2.6.2 Outrun Theme applies Horizon dual-slant target")
 
-            -- Switching back to Daylight releases all Appearance Theme bar & frameStyle Overrides cleanly
+            -- Switching back to Daylight releases all Appearance Theme bar & Look Overrides cleanly
             ui:Set("general", "accent", "daylight")
             check(#batchHeld, 0, "#2.6.2 switching to Daylight releases all held Overrides")
             check(ui:Get("InfoPanel", "xp.color"), "default", "#2.6.2 switching to Daylight restores xp.color")
             check(ui:Get("InfoPanel", "xp.bankedColor")[1], 0.4, "#2.6.2 switching to Daylight restores xp.bankedColor table")
-            check(ui:Get("UnitFrames", "look.style"), "daylight", "#2.6.2 switching to Daylight restores UnitFrames look.style")
 
             -- 5c. PalettesLooks live preview uses 1.23 batch Override (1 UnitFrames handle instead of N)
             batchCalls = {}

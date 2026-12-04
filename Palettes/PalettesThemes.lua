@@ -202,7 +202,7 @@ local GLOW_STYLES = {
 -- ---------------------------------------------------------------------
 -- 3. Companion Unit-Frame Styles (DaylightUI API 1.8: view.AddFrameStyle)
 -- Derived directly from Palettes' battle-tested PalettesLooks.lua silhouettes
--- (crest 46/11, beam 42/10, flagon 32/8, channel 28/7, slate 22/4).
+-- (crest 46, beam 42, ledger 36, monolith 34, flagon 32, channel 28, slate 22).
 -- ---------------------------------------------------------------------
 
 local FRAME_STYLES = {
@@ -231,6 +231,32 @@ local FRAME_STYLES = {
             target = { height = 42, powerHeight = 10, tabHeight = 16 },
             focus = { height = 32, powerHeight = 8, tabHeight = 15 },
             party = { height = 28, powerHeight = 7, tabHeight = 14, spacing = 42 },
+        },
+    },
+    {
+        key = "ledger",
+        label = "Ledger",
+        desc = "Ledger: clean 36px classic bar with top name row and deep 10px inner power readout.",
+        row = true,
+        line = false,
+        sizes = {
+            player = { height = 36, powerHeight = 10, tabHeight = 16 },
+            target = { height = 36, powerHeight = 10, tabHeight = 16 },
+            focus = { height = 28, powerHeight = 8, tabHeight = 14 },
+            party = { height = 26, powerHeight = 7, tabHeight = 13, spacing = 42 },
+        },
+    },
+    {
+        key = "monolith",
+        label = "Monolith",
+        desc = "Monolith: sturdy 34px slab with classic framed tab and 9px inner power bar.",
+        row = false,
+        line = false,
+        sizes = {
+            player = { height = 34, powerHeight = 9, tabHeight = 16 },
+            target = { height = 34, powerHeight = 9, tabHeight = 16 },
+            focus = { height = 28, powerHeight = 7, tabHeight = 14 },
+            party = { height = 26, powerHeight = 6, tabHeight = 13, spacing = 42 },
         },
     },
     {
@@ -280,7 +306,8 @@ local FRAME_STYLES = {
 -- ---------------------------------------------------------------------
 -- 4. Curated Appearance Theme Definitions (6 Core + 6 Novelty)
 -- Zero-overlap gallery: each theme owns a distinct color world, bar texture,
--- motion, glow, and paired UnitFrames frame style from PalettesLooks.lua.
+-- motion, glow, and exact paired PalettesLooks.lua Look (applied to BOTH
+-- Player and Target frames via batch Override).
 -- Uses DaylightUI's native shellStyle = "daylight" and preserves the player's
 -- DaylightUI font.
 -- ---------------------------------------------------------------------
@@ -290,7 +317,7 @@ local APPEARANCE_THEMES = {
     {
         key = "palettes_ember", palette = "ember", category = "core",
         accentKey = "ember",
-        frameStyle = "beam", customFrameStyle = true,
+        lookId = "beam",
         gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "grain", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "weighted",
@@ -299,12 +326,12 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 5, shadowPx = 6,
         borderAlpha = 1.0, shadowAlpha = 0.42, windowAlpha = 0.90,
         heavyBorder = false, gradientBorder = false,
-        desc = "Warm ember slate, grain bars, Beam frames, weighted motion, and hearth pulse glow.",
+        desc = "Warm ember slate, grain bars, Beam player/target frames, weighted motion, and hearth pulse glow.",
     },
     {
         key = "palettes_alliance", palette = "sapphire-crown", category = "core",
         accentKey = "alliance",
-        frameStyle = "crest", customFrameStyle = true,
+        lookId = "crest",
         gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "brushed", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "crisp",
@@ -313,12 +340,12 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 4, shadowPx = 5,
         borderAlpha = 1.0, shadowAlpha = 0.38, windowAlpha = 0.88,
         heavyBorder = false, gradientBorder = false,
-        desc = "Royal navy surfaces, brushed bars, Crest frames, crisp motion, and shine glow.",
+        desc = "Royal navy surfaces, brushed bars, Crest player/target frames, crisp motion, and shine glow.",
     },
     {
         key = "palettes_horde", palette = "ironbanner", category = "core",
         accentKey = "horde",
-        frameStyle = "crest", customFrameStyle = true,
+        lookId = "monolith",
         gameText = false, textOutline = "THICKOUTLINE", textShadow = true,
         barTexture = "grain", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "weighted",
@@ -327,12 +354,12 @@ local APPEARANCE_THEMES = {
         borderPx = 3, cornerPx = 2, shadowPx = 6,
         borderAlpha = 1.0, shadowAlpha = 0.45, windowAlpha = 0.92,
         heavyBorder = true, gradientBorder = false,
-        desc = "Blackened iron surfaces, heavy dark borders, Crest frames, weighted motion, and hearth pulse glow.",
+        desc = "Blackened iron surfaces, heavy dark borders, Monolith player/target frames, weighted motion, and hearth pulse glow.",
     },
     {
         key = "palettes_tidemark", palette = "tide", category = "core",
         accentKey = "tidemark",
-        frameStyle = "slate", customFrameStyle = true,
+        lookId = "slate",
         gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "silk", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "crisp",
@@ -341,12 +368,12 @@ local APPEARANCE_THEMES = {
         borderPx = 1, cornerPx = 2, shadowPx = 0,
         borderAlpha = 0.95, shadowAlpha = 0.25, windowAlpha = 0.86,
         heavyBorder = false, gradientBorder = false,
-        desc = "Deep sea-slate surfaces, silk bars, hairline borders, Slate frames, crisp motion, and calm breathing glow.",
+        desc = "Deep sea-slate surfaces, silk bars, hairline borders, Slate player/target frames, crisp motion, and calm breathing glow.",
     },
     {
         key = "palettes_kirintor", palette = "kirintor", category = "core",
         accentKey = "kirintor",
-        frameStyle = "channel", customFrameStyle = true,
+        lookId = "channel",
         gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "glass", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "drift",
@@ -355,13 +382,13 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 6, shadowPx = 4,
         borderAlpha = 1.0, shadowAlpha = 0.36, windowAlpha = 0.88,
         heavyBorder = false, gradientBorder = true,
-        desc = "Arcane violet stone, glass bars, Channel frames, drifting windows, gradient borders, and stardust glow.",
+        desc = "Arcane violet stone, glass bars, Channel player/target frames, drifting windows, gradient borders, and stardust glow.",
     },
     -- 3 Original Novelty themes (preserved in original order for stability)
     {
         key = "palettes_spitfire", palette = "spitfire", category = "novelty",
         accentKey = "spitfire",
-        frameStyle = "flagon", customFrameStyle = true,
+        lookId = "hotrod",
         gameText = false, textOutline = "THICKOUTLINE", textShadow = true,
         barTexture = "slant", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "swoop",
@@ -370,12 +397,12 @@ local APPEARANCE_THEMES = {
         borderPx = 3, cornerPx = 4, shadowPx = 5,
         borderAlpha = 1.0, shadowAlpha = 0.45, windowAlpha = 0.90,
         heavyBorder = true, gradientBorder = true,
-        desc = "Volcanic charcoal, slant bars, Flagon frames, heavy flame-gradient borders, swoop motion, and scanline glow.",
+        desc = "Volcanic charcoal, slant bars, Hot-Rod player/target frames, heavy flame-gradient borders, swoop motion, and scanline glow.",
     },
     {
         key = "palettes_outrun", palette = "outrun", category = "novelty",
         accentKey = "outrun",
-        frameStyle = "channel", customFrameStyle = true,
+        lookId = "horizon",
         gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "glass", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "swoop",
@@ -384,12 +411,12 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 6, shadowPx = 4,
         borderAlpha = 1.0, shadowAlpha = 0.42, windowAlpha = 0.86,
         heavyBorder = false, gradientBorder = true,
-        desc = "Midnight violet grid, glass bars, Channel frames, sunset-gradient borders, swoop motion, and scanline glow.",
+        desc = "Midnight violet grid, glass bars, Horizon player/target frames, sunset-gradient borders, swoop motion, and scanline glow.",
     },
     {
         key = "palettes_starlight", palette = "starlight", category = "novelty",
         accentKey = "starlight",
-        frameStyle = "channel", customFrameStyle = true,
+        lookId = "starlight_ribbon",
         gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "tube", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "drift",
@@ -398,13 +425,13 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 8, shadowPx = 4,
         borderAlpha = 1.0, shadowAlpha = 0.38, windowAlpha = 0.86,
         heavyBorder = false, gradientBorder = true,
-        desc = "Starry midnight indigo, tube bars, Channel frames, rose-gold gradient borders, drifting windows, and stardust glow.",
+        desc = "Starry midnight indigo, tube bars, Starlight Ribbon player/target frames, rose-gold gradient borders, drifting windows, and stardust glow.",
     },
     -- 4 Curated Additions (1 Core + 3 Novelty)
     {
         key = "palettes_pine", palette = "pine", category = "core",
         accentKey = "pine",
-        frameStyle = "slate", customFrameStyle = true,
+        lookId = "ledger",
         gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "silk", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "drift",
@@ -413,12 +440,12 @@ local APPEARANCE_THEMES = {
         borderPx = 1, cornerPx = 6, shadowPx = 4,
         borderAlpha = 0.95, shadowAlpha = 0.34, windowAlpha = 0.88,
         heavyBorder = false, gradientBorder = false,
-        desc = "Deep evergreen slate, silk bars, Slate frames, soft rounded corners, drifting motion, and breathing glow.",
+        desc = "Deep evergreen slate, silk bars, Ledger player/target frames, soft rounded corners, drifting motion, and breathing glow.",
     },
     {
         key = "palettes_mutagen", palette = "mutagen", category = "novelty",
         accentKey = "mutagen",
-        frameStyle = "flagon", customFrameStyle = true,
+        lookId = "biotank",
         gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "slant", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "swoop",
@@ -427,12 +454,12 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 3, shadowPx = 5,
         borderAlpha = 1.0, shadowAlpha = 0.44, windowAlpha = 0.90,
         heavyBorder = true, gradientBorder = true,
-        desc = "Alchemical fel darks, slant bars, Flagon frames, heavy acid-gradient borders, swoop motion, and caustic glow.",
+        desc = "Alchemical fel darks, slant bars, Bio-Tank player/target frames, heavy acid-gradient borders, swoop motion, and caustic glow.",
     },
     {
         key = "palettes_marquee", palette = "marquee", category = "novelty",
         accentKey = "marquee",
-        frameStyle = "flagon", customFrameStyle = true,
+        lookId = "marquee",
         gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "tube", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "swoop",
@@ -441,12 +468,12 @@ local APPEARANCE_THEMES = {
         borderPx = 2, cornerPx = 6, shadowPx = 5,
         borderAlpha = 1.0, shadowAlpha = 0.42, windowAlpha = 0.88,
         heavyBorder = false, gradientBorder = true,
-        desc = "Cinema velvet darks, tube bars, Flagon frames, warm gold-gradient borders, swoop motion, and marquee bulb glow.",
+        desc = "Cinema velvet darks, tube bars, Marquee player/target frames, warm gold-gradient borders, swoop motion, and marquee bulb glow.",
     },
     {
         key = "palettes_console", palette = "console", category = "novelty",
         accentKey = "console",
-        frameStyle = "slate", customFrameStyle = true,
+        lookId = "console",
         gameText = false, textOutline = "OUTLINE", textShadow = true,
         barTexture = "silk", barBack = "daylight", windowBar = "general", windowBack = "general",
         windowMotion = "snap",
@@ -455,7 +482,7 @@ local APPEARANCE_THEMES = {
         borderPx = 1, cornerPx = 0, shadowPx = 3,
         borderAlpha = 1.0, shadowAlpha = 0.36, windowAlpha = 0.90,
         heavyBorder = false, gradientBorder = true,
-        desc = "Phosphor CRT terminal, silk bars, crisp square corners, Slate frames, instant snap motion, and scanline glow.",
+        desc = "Phosphor CRT terminal, silk bars, crisp square corners, Console player/target frames, instant snap motion, and scanline glow.",
     },
 }
 
@@ -472,7 +499,9 @@ local function pluginPrefix(view)
 end
 
 function ns.appearanceThemeFrameStyle(spec, pluginName)
-    if type(spec) ~= "table" or type(spec.frameStyle) ~= "string" or spec.frameStyle == "" then return nil end
+    if type(spec) ~= "table" then return nil end
+    if type(spec.lookId) == "string" and spec.lookId ~= "" then return spec.lookId end
+    if type(spec.frameStyle) ~= "string" or spec.frameStyle == "" then return nil end
     if spec.customFrameStyle then
         local name = (type(pluginName) == "string" and pluginName ~= "") and pluginName or ns.appearanceThemePluginName or "Palettes"
         return name .. ":" .. spec.frameStyle
@@ -480,47 +509,78 @@ function ns.appearanceThemeFrameStyle(spec, pluginName)
     return spec.frameStyle
 end
 
-local themeFrameStyleHandle = nil
-local themeFrameStyleValue = nil
+local themeFrameLookHandles = nil
+local themeFrameLookId = nil
 
 function ns.releaseAppearanceThemeFrameStyle(d)
-    local handle = themeFrameStyleHandle
-    themeFrameStyleHandle = nil
-    themeFrameStyleValue = nil
-    if not handle then return end
+    local list = themeFrameLookHandles
+    themeFrameLookHandles = nil
+    themeFrameLookId = nil
+    if type(list) ~= "table" or #list == 0 then return end
     local api = type(d) == "table" and d.API or nil
-    if type(api) == "table" and type(api.Off) == "function" then
-        pcall(api.Off, handle)
+    if type(api) ~= "table" or type(api.Off) ~= "function" then return end
+    local function dropAll()
+        for i = #list, 1, -1 do
+            pcall(api.Off, list[i])
+        end
+    end
+    if type(d.Batch) == "function" then
+        pcall(d.Batch, dropAll)
+    else
+        dropAll()
     end
 end
 
 function ns.applyAppearanceThemeFrameStyle(spec, d, pluginName)
-    local wantStyle = ns.appearanceThemeFrameStyle(spec, pluginName)
-    if type(wantStyle) ~= "string" or wantStyle == "" then
+    local wantLook = type(spec) == "table" and type(spec.lookId) == "string" and spec.lookId or nil
+    if not wantLook or wantLook == "" then
         ns.releaseAppearanceThemeFrameStyle(d)
         return false
     end
-    if themeFrameStyleHandle and themeFrameStyleValue == wantStyle then
+    if themeFrameLookHandles and themeFrameLookId == wantLook then
         return true
     end
     ns.releaseAppearanceThemeFrameStyle(d)
+    if type(ns.lookOverrideMap) ~= "function" then return false end
+    local map = ns.lookOverrideMap(wantLook)
+    if type(map) ~= "table" or next(map) == nil then return false end
+
     local api = type(d) == "table" and d.API or nil
     if type(api) ~= "table" or type(api.For) ~= "function" then return false end
     local okV, view = pcall(api.For, "Palettes")
     if not okV or type(view) ~= "table" or type(view.Override) ~= "function" then return false end
-    local ok, handle = pcall(view.Override, "UnitFrames", "look.style", wantStyle)
-    if ok and type(handle) == "table" then
-        themeFrameStyleHandle = handle
-        themeFrameStyleValue = wantStyle
+
+    local useBatch = api.major == 1 and type(api.minor) == "number" and api.minor >= 23
+    local held = {}
+    if useBatch then
+        local ok, handle = pcall(view.Override, "UnitFrames", map)
+        if ok and type(handle) == "table" then
+            held[1] = handle
+        end
+    else
+        local function applyEach()
+            for k, v in pairs(map) do
+                local ok, handle = pcall(view.Override, "UnitFrames", k, v)
+                if ok and type(handle) == "table" then held[#held + 1] = handle end
+            end
+        end
+        if type(d.Batch) == "function" then
+            pcall(d.Batch, applyEach)
+        else
+            applyEach()
+        end
+    end
+    if #held > 0 then
+        themeFrameLookHandles = held
+        themeFrameLookId = wantLook
         return true
     end
     return false
 end
 
 function ns.onAppearanceThemeUnitFrameSetting(path)
-    if path == "look.style" then
-        themeFrameStyleHandle = nil
-        themeFrameStyleValue = nil
+    if path == "look.style" or path == "player.style" or path == "target.style" then
+        themeFrameLookId = nil
     end
 end
 

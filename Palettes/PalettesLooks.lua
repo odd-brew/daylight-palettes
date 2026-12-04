@@ -1847,6 +1847,22 @@ local function extraPairs(id, saved)
     return list
 end
 
+function ns.lookOverrideMap(id)
+    if type(id) ~= "string" or type(FRAME_VALUES[id]) ~= "table" then return nil end
+    local map = {}
+    local list = lookPairs(id)
+    for i = 1, #list do
+        map[list[i][1]] = list[i][2]
+    end
+    if LOOK_SPECS[id] and LOOK_SPECS[id].barFxStyle then
+        local extras = extraPairs(id)
+        for i = 1, #extras do
+            map[extras[i][1]] = extras[i][2]
+        end
+    end
+    return map
+end
+
 local function writeFrameValues(values)
     if type(values) ~= "table" then return true end
     local list = {}
